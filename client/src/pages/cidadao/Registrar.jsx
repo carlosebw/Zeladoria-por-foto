@@ -100,7 +100,7 @@ export default function Registrar() {
   // ligado alguns segundos e guarda o melhor ponto, mostrando a precisão melhorar na tela.
   function pegarLocalizacao() {
     if (!navigator.geolocation || !window.isSecureContext) {
-      setLocal({ estado: 'erro', msg: 'A localização só funciona em endereço seguro (https ou localhost). Informe o bairro.' });
+      setLocal({ estado: 'erro', msg: 'A localização só funciona em endereço seguro (https ou localhost). Toque em "Escolher endereço".' });
       return;
     }
     pararGps();
@@ -128,13 +128,13 @@ export default function Registrar() {
       (e) =>
         concluir(
           e.code === 1
-            ? 'Você não permitiu o uso da localização. Libere nas configurações do navegador ou informe só o bairro.'
-            : 'Não foi possível pegar a localização. Tente em um lugar aberto ou informe só o bairro.',
+            ? 'Você não permitiu o uso da localização. Libere nas configurações do navegador ou toque em "Escolher endereço".'
+            : 'Não foi possível pegar a localização. Tente em um lugar aberto ou toque em "Escolher endereço".',
         ),
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
     );
     limiteGps.current = setTimeout(
-      () => concluir('A localização demorou demais. Tente em um lugar aberto ou informe só o bairro.'),
+      () => concluir('A localização demorou demais. Tente em um lugar aberto ou toque em "Escolher endereço".'),
       TEMPO_GPS_MS,
     );
   }
@@ -172,20 +172,20 @@ export default function Registrar() {
   async function enviar(e) {
     e.preventDefault();
     setErro('');
-    if (!foto && !semFoto) return setErro('Tire uma foto do problema ou toque em "enviar sem foto".');
     if (!descricao.trim()) return setErro('Descreva o problema em poucas palavras.');
     if (!bairro.trim()) return setErro('Informe o bairro.');
+    if (local.estado !== 'ok') return setErro('Informe a localização: toque em "Estou no local" ou em "Escolher endereço".');
     if (!aceite) return setErro('Confirme o aviso de privacidade.');
     if (foraKm != null) return setErro(`A localização está fora de ${cidade.nome}. Remova a localização ou troque de cidade.`);
     setEnviando(true);
     try {
       const r = await api.criarOcorrencia({
-        foto: semFoto ? null : foto,
+        foto: semFoto ? null : foto, // foto é opcional; sem ela a confiança da triagem cai
         // CPF, telefone, e-mail e placa saem do texto antes de sair do celular.
         descricao: mascararDadosPessoais(descricao).texto,
         bairro,
         endereco: mascararDadosPessoais(endereco).texto,
-        localizacao: local.estado === 'ok' ? local.valor : null,
+        localizacao: local.valor,
         consentimentoVersao: CONSENTIMENTO_VERSAO,
         municipioIbge: cidade.ibge,
         site,
@@ -216,7 +216,7 @@ export default function Registrar() {
         ...b,
         estado: itens.length ? 'ok' : 'erro',
         itens,
-        msg: itens.length ? '' : `Nada encontrado em ${cidade.nome}. Tente escrever de outro jeito ou informe só o bairro.`,
+        msg: itens.length ? '' : `Nada encontrado em ${cidade.nome}. Tente escrever de outro jeito, uma esquina ou um lugar conhecido.`,
       }));
     } catch (e) {
       if (minha === buscaAtual.current) setBusca((b) => ({ ...b, estado: 'erro', itens: [], msg: e.message }));
@@ -299,7 +299,7 @@ export default function Registrar() {
       ) : (
         <button type="button" className="btn-foto" onClick={() => inputFoto.current?.click()}>
           <Icone nome="camera" tamanho={36} />
-          <strong>Tirar foto</strong>
+          <strong>Tirar foto (opcional)</strong>
           <span>Mostre só o problema, sem pessoas nem placas</span>
         </button>
       )}
@@ -368,13 +368,18 @@ export default function Registrar() {
       </label>
 
       <div className="campo">
-        <span className="campo-rotulo">Localização (opcional)</span>
+        <span className="campo-rotulo">Localização do problema</span>
         {local.estado === 'ok' && <CartaoLocal valor={local.valor} aoAtualizar={pegarLocalizacao} aoBuscar={abrirBusca} aoRemover={() => setLocal({ estado: 'nenhum' })} />}
         {foraKm != null && (
-          <p className="aviso aviso-alerta" role="alert">
-            Sua localização está a cerca de {foraKm} km de {cidade.nome}, fora da cidade. A prefeitura só atende problemas dentro do
-            município. Remova a localização e informe o bairro, ou troque de cidade no topo da tela.
-          </p>
+          <div className="aviso aviso-alerta" role="alert">
+            <p>
+              Sua localização está a cerca de {foraKm} km de {cidade.nome}, fora da cidade. A prefeitura só atende problemas dentro do
+              município. Escolha o endereço do problema ou troque de cidade no topo da tela.
+            </p>
+            <button type="button" className="btn btn-secundario btn-pequeno" onClick={abrirBusca}>
+              <Icone nome="lupa" tamanho={16} /> Escolher endereço
+            </button>
+          </div>
         )}
         {local.estado === 'buscando' && (
           <div className="local-card buscando" role="status" aria-live="polite">

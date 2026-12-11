@@ -154,6 +154,7 @@ export default function OcorrenciaDetalhe() {
                     <Icone nome="lupa" tamanho={16} /> Ampliar
                   </span>
                 </button>
+                {o.foto_credito && <p className="dica foto-credito">{o.foto_credito}</p>}
                 {ampliada && <FotoAmpliada src={o.foto} aoFechar={() => setAmpliada(false)} />}
               </>
             ) : (

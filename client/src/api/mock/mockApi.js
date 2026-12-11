@@ -8,6 +8,7 @@ import {
   PALAVRAS_FOTO_INVALIDA,
   OCORRENCIAS_SEED,
   fotoExemplo,
+  fotoDemo,
 } from './mockData.js';
 import {
   CATEGORIAS,
@@ -37,7 +38,7 @@ import {
   kmForaDaCidade,
 } from '../../utils.js';
 
-const KEY = 'olhovivo_mock_v1';
+const KEY = 'olhovivo_mock_v3'; // v3: exemplos com fotos reais (a chave nova recria a demo no navegador)
 const esperar = (ms = 200) => new Promise((r) => setTimeout(r, ms));
 
 // ---------------- Estado das ocorrências ----------------
@@ -55,7 +56,8 @@ function estadoInicial() {
       protocolo: s.protocolo,
       criada_em: historico[0].em,
       atualizada_em: historico[historico.length - 1].em,
-      foto: s.semFoto ? null : fotoExemplo(s.ia.tipo, CATEGORIAS[s.ia.tipo]),
+      foto: s.semFoto ? null : s.fotoArquivo ? fotoDemo(s.fotoArquivo) : fotoExemplo(s.ia.tipo, CATEGORIAS[s.ia.tipo]),
+      foto_credito: s.fotoCredito ? `Foto: ${s.fotoCredito}, Wikimedia Commons` : null,
       descricao: s.descricao,
       bairro: s.bairro,
       endereco: s.endereco,
@@ -317,6 +319,11 @@ export async function criarOcorrencia({ foto, descricao, bairro, endereco, local
   if (site.trim()) return { id: 0, protocolo: protocoloNovo(), confirmacao: false };
   if (!descricao?.trim()) throw new Error('Descreva o problema em poucas palavras.');
   if (!bairro?.trim()) throw new Error('Informe o bairro.');
+  if (!Number.isFinite(localizacao?.lat) || !Number.isFinite(localizacao?.lng)) {
+    const e = new Error('Informe a localização do problema.');
+    e.codigo = 'localizacao_obrigatoria';
+    throw e;
+  }
   if (!consentimentoVersao) throw new Error('Confirme o aviso de privacidade.');
   if (!buscarPrefeitura(municipioIbge)) {
     const e = new Error('Cidade não atendida. Escolha uma cidade da lista.');

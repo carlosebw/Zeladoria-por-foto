@@ -458,3 +458,27 @@ a.coluna:hover .coluna-cheia { filter: brightness(0.92); }
 @media (max-width: 380px) {
   .local-opcoes { grid-template-columns: 1fr; }
 }
+
+/* Sem rolagem lateral: "1fr" cresce até caber o conteúdo mais largo (tabela, gráfico, texto longo).
+   minmax(0, 1fr) deixa cada coluna encolher, e o conteúdo largo rola dentro do próprio cartão. */
+.gestao { grid-template-columns: 236px minmax(0, 1fr); }
+.gestao-lateral, .gestao-corpo, .gestao-main, .pagina > * { min-width: 0; }
+.indicadores { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tres-colunas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.duas-colunas { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+.cartao { min-width: 0; }
+.cartao > .tabela-wrap, .cartao .tabela-wrap { max-width: 100%; }
+.pagina-titulo, .pagina-titulo .dica { overflow-wrap: anywhere; }
+@media (max-width: 1100px) {
+  .indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tres-colunas, .duas-colunas { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .gestao { grid-template-columns: minmax(0, 1fr); }
+  .gestao-marca { padding: 12px 14px; }
+  .gestao-menu a { white-space: nowrap; flex-shrink: 0; }
+  .gestao-cabecalho { flex-wrap: wrap; }
+}
+@media (max-width: 480px) {
+  .indicadores { grid-template-columns: minmax(0, 1fr); }
+}

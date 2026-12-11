@@ -43,7 +43,7 @@ ok(`radar drenagem: ${rd.vigentes} vigentes, ${rd.vence_90d} vencem em 90 dias, 
 assert.equal(radar.linhas.find((l) => l.categoria === 'iluminacao').vigentes, 0);
 
 const foto = { blob: null, dataUrl: 'data:image/jpeg;base64,AAAA' };
-const base = { foto, consentimentoVersao: 'v1', municipioIbge: '4209102' };
+const base = { foto, consentimentoVersao: 'v1', municipioIbge: '4209102', localizacao: { lat: -26.293, lng: -48.877, precisao_m: 15 } }; // Glória
 
 const n1 = await api.criarOcorrencia({ ...base, descricao: 'Bueiro entupido alagando a rua perto da escola', bairro: 'Glória', endereco: 'esquina' });
 assert.equal(n1.confirmacao, false);
@@ -65,6 +65,8 @@ await assert.rejects(() => api.criarOcorrencia({ ...base, descricao: 'selfie na 
 ok('foto inválida recusada');
 await assert.rejects(() => api.criarOcorrencia({ ...base, descricao: 'buraco', bairro: '' }), /bairro/);
 ok('bairro obrigatório');
+await assert.rejects(() => api.criarOcorrencia({ ...base, localizacao: null, descricao: 'buraco', bairro: 'Centro' }), (e) => e.codigo === 'localizacao_obrigatoria');
+ok('localização obrigatória');
 
 await api.atualizarOcorrencia(n1.id, { tipo: 'drenagem', prioridade: 'alta', status: 'em_analise' });
 await api.atualizarOcorrencia(n1.id, { contrato_id: c88.id_pncp, status_contrato: 'encontrado', status: 'encaminhada' });

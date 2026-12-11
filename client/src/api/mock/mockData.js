@@ -64,6 +64,9 @@ const COR = {
   lixo: '#5A6B2F',
   outros: '#64748B',
 };
+// Fotos reais do Wikimedia Commons (as mesmas do seed do back, seed/fotos/). Créditos: public/fotos-demo/CREDITOS.md.
+export const fotoDemo = (arquivo) => `/fotos-demo/${arquivo}`;
+
 export function fotoExemplo(categoria, rotulo) {
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420">` +
@@ -79,6 +82,8 @@ export function fotoExemplo(categoria, rotulo) {
 export const OCORRENCIAS_SEED = [
   {
     id: 1,
+    fotoArquivo: 'bueiro.jpg',
+    fotoCredito: 'Ellin Beltz, CC BY-SA 3.0',
     protocolo: 'ZEL-EXEMPLO1',
     diasAtras: 2,
     descricao: 'Boca de lobo entupida, a água está invadindo a calçada quando chove.',
@@ -91,6 +96,8 @@ export const OCORRENCIAS_SEED = [
   },
   {
     id: 2,
+    fotoArquivo: 'buraco.jpg',
+    fotoCredito: 'Santeri Viinamäki, CC BY-SA 4.0',
     protocolo: 'ZEL-EXEMPLO2',
     diasAtras: 4,
     descricao: 'Lajotas soltas no meio da rua, carros desviando.',
@@ -103,6 +110,8 @@ export const OCORRENCIAS_SEED = [
   },
   {
     id: 3,
+    fotoArquivo: 'poste.jpg',
+    fotoCredito: 'Joydeep, CC BY-SA 3.0',
     protocolo: 'ZEL-EXEMPLO3',
     diasAtras: 1,
     descricao: 'Poste apagado na esquina, rua muito escura à noite.',
@@ -115,6 +124,8 @@ export const OCORRENCIAS_SEED = [
   },
   {
     id: 4,
+    fotoArquivo: 'placa.jpg',
+    fotoCredito: 'Kenneth Allen, CC BY-SA 2.0',
     protocolo: 'ZEL-EXEMPLO4',
     diasAtras: 6,
     descricao: 'Mato alto na margem da via, cobrindo a placa de pare.',
@@ -131,6 +142,8 @@ export const OCORRENCIAS_SEED = [
   },
   {
     id: 5,
+    fotoArquivo: 'lajota.jpg',
+    fotoCredito: 'Alan Stanton, CC BY-SA 2.0',
     protocolo: 'ZEL-EXEMPLO5',
     diasAtras: 3,
     descricao: 'Calçada quebrada, idosos tropeçando.',
@@ -143,6 +156,8 @@ export const OCORRENCIAS_SEED = [
   },
   {
     id: 6,
+    fotoArquivo: 'lixo.jpg',
+    fotoCredito: 'Syced, CC0',
     protocolo: 'ZEL-EXEMPLO6',
     diasAtras: 10,
     descricao: 'Entulho descartado na beira da rua.',
@@ -158,6 +173,8 @@ export const OCORRENCIAS_SEED = [
   },
   {
     id: 7,
+    fotoArquivo: 'arvore.jpg',
+    fotoCredito: 'Retired electrician, CC0',
     protocolo: 'ZEL-EXEMPLO7',
     diasAtras: 0,
     descricao: 'Tem alguma coisa estranha na rua.',
