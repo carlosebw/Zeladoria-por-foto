@@ -113,3 +113,15 @@ test('ocorrências ficam separadas por município, inclusive na duplicata', asyn
   assert.equal((await patch(bl.id, { contrato_id: CONTRATO_JOINVILLE }, BLUMENAU)).status, 400);
   assert.equal((await patch(bl.id, { status_contrato: 'nao_encontrado_no_pncp' }, BLUMENAU)).status, 200);
 });
+
+test('pontoNaMalha: Polygon com buraco e MultiPolygon', async () => {
+  const { pontoNaMalha } = await import('../dados/malhas.js');
+  const quadrado = (x, y, l) => [[x, y], [x + l, y], [x + l, y + l], [x, y + l], [x, y]];
+  const poly = { features: [{ geometry: { type: 'Polygon', coordinates: [quadrado(0, 0, 10), quadrado(4, 4, 2)] } }] };
+  assert.equal(pontoNaMalha(poly, 1, 1), true);
+  assert.equal(pontoNaMalha(poly, 5, 5), false, 'dentro do buraco');
+  assert.equal(pontoNaMalha(poly, 11, 1), false);
+  const multi = { features: [{ geometry: { type: 'MultiPolygon', coordinates: [[quadrado(0, 0, 1)], [[...quadrado(5, 5, 1)]]] } }] };
+  assert.equal(pontoNaMalha(multi, 5.5, 5.5), true);
+  assert.equal(pontoNaMalha(multi, 3, 3), false);
+});

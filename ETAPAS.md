@@ -107,7 +107,7 @@ Enquanto o back não existe, o mock do front guarda as ocorrências no `localSto
   - `vencido`: já venceu.
 - Datas: `AAAA-MM-DD`. Data e hora: ISO com fuso, por exemplo `2026-12-11T10:58:17-03:00`.
 - `dias_para_vencer` é calculado pelo back no dia da chamada, no fuso de Brasília.
-- Erro: status HTTP 4xx ou 5xx com corpo `{ "erro": "mensagem para a tela" }`. Alguns erros trazem também `"codigo"`, para a tela reagir sem depender do texto: `foto_invalida`, `limite_envios`, `login_invalido`, `limite_login`, `nao_autenticado`, `prefeitura_invalida`, `sem_acesso_prefeitura`.
+- Erro: status HTTP 4xx ou 5xx com corpo `{ "erro": "mensagem para a tela" }`. Alguns erros trazem também `"codigo"`, para a tela reagir sem depender do texto: `foto_invalida`, `fora_do_municipio`, `limite_envios`, `login_invalido`, `limite_login`, `nao_autenticado`, `prefeitura_invalida`, `sem_acesso_prefeitura`.
 
 ### Várias prefeituras
 O produto atende várias prefeituras. Joinville é a primeira da demo. O cadastro fica em `server/config/prefeituras.json`, com `{ ibge, nome, uf, cnpj, fixture }`. `fixture` é o caminho do recorte do PNCP já baixado (a partir da raiz do repositório), ou `null` quando o recorte ainda não foi carregado. Hoje: Joinville (4209102, com recorte) e Blumenau (4202404, CNPJ 83108357000115, sem recorte).
@@ -310,7 +310,7 @@ Recebe `multipart/form-data` com:
 - `endereco`: ponto de referência, opcional.
 - `consentimento_versao`: obrigatório.
 - `municipio_ibge`: obrigatório, de uma prefeitura de `GET /api/prefeituras`. Fora da lista: 400 `prefeitura_invalida`.
-- `lat`, `lng` e `precisao_m`: opcionais, todos juntos.
+- `lat`, `lng` e `precisao_m`: opcionais, todos juntos. Quando vêm, o ponto precisa cair dentro do município, conferido pela malha do IBGE (`https://servicodados.ibge.gov.br/api/v3/malhas/municipios/{ibge}?formato=application/vnd.geo+json`). A malha é baixada uma vez e fica em `server/data/malhas/{ibge}.json` (as de Joinville e Blumenau já estão no repositório). Fora do limite: 422 `{ "erro": "Essa localização fica fora de {cidade}. Confira a cidade escolhida.", "codigo": "fora_do_municipio" }`. Se a malha não puder ser baixada, o envio passa sem a conferência.
 
 Campo obrigatório faltando devolve 400. Foto que não mostra um problema na rua devolve 422 com `{ "erro": "...", "codigo": "foto_invalida" }`.
 

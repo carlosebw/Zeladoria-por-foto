@@ -295,3 +295,12 @@ test('retenção: resolvida há mais de 90 dias perde foto, descrição e locali
   assert.match((await obter(aberta.id)).foto, /^data:image/, 'aberta não é tocada');
   assert.equal(await aplicarRetencao(somar(200)), 0, 'não repete');
 });
+
+test('localização fora do município: 422 fora_do_municipio; sem localização não confere', async () => {
+  const r = await criar({ descricao: 'Poste apagado', bairro: 'Centro', lat: '-26.9194', lng: '-49.0661', precisao_m: '10' }); // centro de Blumenau
+  assert.equal(r.status, 422);
+  assert.deepEqual(await r.json(), { erro: 'Essa localização fica fora de Joinville. Confira a cidade escolhida.', codigo: 'fora_do_municipio' });
+  const blu = await criar({ descricao: 'Poste apagado', bairro: 'Centro', lat: '-26.9194', lng: '-49.0661', precisao_m: '10', municipio_ibge: '4202404' });
+  assert.equal(blu.status, 201);
+  assert.equal((await criar({ descricao: 'Poste apagado', bairro: 'Velha', municipio_ibge: '4202404' })).status, 201);
+});

@@ -5,6 +5,7 @@ import { httpErro } from '../erros.js';
 import { triar } from '../ia/index.js';
 import { contratoExiste } from '../dados/contratos.js';
 import { buscarPrefeitura } from '../dados/prefeituras.js';
+import { dentroDoMunicipio } from '../dados/malhas.js';
 import {
   registrarOcorrencia, buscarPorProtocolo, buscarPorId, listarOcorrencias, atualizarOcorrencia,
   protocoloFalso, proximoId,
@@ -102,6 +103,10 @@ export async function prepararEnvio(fotoBuffer, body) {
   const endereco = texto(body, 'endereco', { obrigatorio: false });
   const consentimentoVersao = texto(body, 'consentimento_versao');
   const local = localizacao(body);
+  // Com localização, ela precisa cair dentro do município escolhido (malha do IBGE).
+  if (local && (await dentroDoMunicipio(prefeitura.ibge, local)) === false) {
+    throw httpErro(422, `Essa localização fica fora de ${prefeitura.nome}. Confira a cidade escolhida.`, 'fora_do_municipio');
+  }
 
   const t = await triar({ fotoBuffer, mimeType, descricao: descricaoOriginal, prefeitura: prefeitura.nome });
   if (t.foto_valida === false) {
