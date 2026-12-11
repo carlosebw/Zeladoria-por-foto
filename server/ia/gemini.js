@@ -15,7 +15,8 @@ export const INSTRUCAO =
   'Se a foto não mostrar um problema urbano, use tipo outros e explique na justificativa. ' +
   // Acréscimo para os campos novos da seção 4:
   'Em confianca, informe de 0 a 1 o quanto você tem certeza da classificação. ' +
-  'Use foto_valida false quando a foto não mostrar um problema urbano.';
+  'Use foto_valida false quando a foto não mostrar um problema urbano. ' +
+  'Escreva a justificativa em português correto, com acentuação.';
 
 const SCHEMA = {
   type: 'OBJECT',
