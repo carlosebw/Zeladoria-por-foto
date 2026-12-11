@@ -291,6 +291,7 @@ Faz uma chamada pequena ao PNCP (`pagina=1&tamanhoPagina=10`) com timeout de 15 
 - `ia.resumo` é um título objetivo de até 80 caracteres para o fiscal, sem dados pessoais. A lista de ocorrências da Gestão usa como título de cada linha. A IA o escreve; se ela passar de 80 caracteres, o back corta na última palavra inteira, com reticências. No modo `regra`, o resumo são os primeiros 80 caracteres da descrição do cidadão.
 - `confirmacoes` conta quantas outras pessoas relataram o mesmo problema (ver `POST /api/ocorrencias`).
 - `historico` só recebe novos passos. Cada mudança de `status` acrescenta `{ status, em }`, e nenhum passo é apagado.
+- **Retenção de 90 dias:** ao subir e a cada hora, o back limpa as ocorrências resolvidas há mais de 90 dias: `foto` e `localizacao` viram `null`, `endereco` vira `""` e `descricao` vira `"[eliminado pela política de retenção]"`. Ficam tipo, bairro, datas, status e `ia`, para os indicadores. A ocorrência ganha `eliminado_em` (data e hora) e o histórico recebe `{ status, em, evento: "dados pessoais apagados (retenção de 90 dias)" }`. Igual ao mock do front.
 - `consentimento` guarda a versão do aviso que o cidadão aceitou.
 - `ia` guarda a sugestão original e nunca muda.
 - `tipo` e `prioridade` guardam a decisão do fiscal. Ficam `null` até ele confirmar. Enquanto isso, as telas usam a sugestão da IA.

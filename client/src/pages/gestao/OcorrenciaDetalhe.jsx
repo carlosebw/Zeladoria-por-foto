@@ -213,7 +213,7 @@ export default function OcorrenciaDetalhe() {
             <ol className="historico">
               {o.historico.map((h, i) => (
                 <li key={i}>
-                  <StatusEtiqueta valor={h.status} /> <span className="dica">{fmtDataHora(h.em)}</span>
+                  {h.evento ? <strong>{h.evento}</strong> : <StatusEtiqueta valor={h.status} />} <span className="dica">{fmtDataHora(h.em)}</span>
                 </li>
               ))}
             </ol>

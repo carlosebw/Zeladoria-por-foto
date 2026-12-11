@@ -21,6 +21,14 @@ export default function Lgpd() {
         </p>
       </div>
 
+      <section className="cartao">
+        <h2>Retenção de 90 dias</h2>
+        <p>
+          Ao subir e a cada hora, o back apaga a foto, a descrição, o ponto de referência e a localização das ocorrências resolvidas há mais de
+          90 dias. Ficam o tipo, o bairro, as datas e o status, para os indicadores. O histórico da ocorrência registra "dados pessoais apagados
+          (retenção de 90 dias)".
+        </p>
+      </section>
       <div className="resumo-radar lgpd-resumo">
         {Object.keys(ROTULO).map((k) => (
           <button

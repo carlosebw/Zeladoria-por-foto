@@ -134,6 +134,33 @@ export function registrarOcorrencia({ municipioIbge, foto, descricao, bairro, en
   });
 }
 
+// Retenção (LGPD): 90 dias depois de resolvida, apaga foto, descrição, ponto de referência e
+// localização. Ficam tipo, bairro, datas, status e triagem, sem dado pessoal, para os indicadores.
+// Igual ao mock do front (mesmos campos e o mesmo texto no lugar da descrição).
+export const DIAS_RETENCAO = 90;
+export const TEXTO_ELIMINADO = '[eliminado pela política de retenção]';
+export const EVENTO_RETENCAO = 'dados pessoais apagados (retenção de 90 dias)';
+const precisaEliminar = (o, hoje) => {
+  if (o.status !== 'resolvida' || o.eliminado_em) return false;
+  const resolvida = [...o.historico].reverse().find((h) => h.status === 'resolvida' && !h.evento);
+  return Boolean(resolvida) && diasEntre(resolvida.em.slice(0, 10), hoje) > DIAS_RETENCAO;
+};
+// Devolve quantas ocorrências foram limpas. Só grava se houver alguma.
+export async function aplicarRetencao(hoje = hojeBrasilia()) {
+  if (!carregar().ocorrencias.some((o) => precisaEliminar(o, hoje))) return 0;
+  return mudar((s) => {
+    const agora = agoraIsoBrasilia();
+    let n = 0;
+    for (const o of s.ocorrencias) {
+      if (!precisaEliminar(o, hoje)) continue;
+      Object.assign(o, { foto: null, descricao: TEXTO_ELIMINADO, endereco: '', localizacao: null, eliminado_em: agora });
+      o.historico.push({ status: o.status, em: agora, evento: EVENTO_RETENCAO });
+      n++;
+    }
+    return n;
+  });
+}
+
 // Para o seed da demo.
 export const totalOcorrencias = () => carregar().ocorrencias.length;
 export function limparOcorrencias() {

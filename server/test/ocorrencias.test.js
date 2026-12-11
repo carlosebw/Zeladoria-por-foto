@@ -278,3 +278,20 @@ test('descrição gravada sem telefone, e-mail, CPF nem placa', async () => {
   assert.ok(!o.ia.resumo.includes('98888'));
   assert.equal(o.ia.tipo, 'lixo');
 });
+
+test('retenção: resolvida há mais de 90 dias perde foto, descrição e localização', async () => {
+  const { aplicarRetencao, TEXTO_ELIMINADO, EVENTO_RETENCAO } = await import('../dados/ocorrencias.js');
+  const r = await criarJson({ descricao: 'Galho caído, fone 47 3433-1234', bairro: 'Itaum', lat: '-26.33', lng: '-48.85', precisao_m: '9' });
+  const aberta = await criarJson({ descricao: 'Galho caído na rua', bairro: 'Floresta' });
+  assert.equal((await patch(r.id, { status: 'resolvida' })).status, 200);
+  const somar = (d) => new Date(Date.now() + d * 86_400_000).toISOString().slice(0, 10);
+  assert.equal(await aplicarRetencao(somar(90)), 0, 'com 90 dias ainda não apaga');
+  assert.ok(await aplicarRetencao(somar(91)) >= 1);
+  const o = await obter(r.id);
+  assert.deepEqual([o.foto, o.descricao, o.endereco, o.localizacao], [null, TEXTO_ELIMINADO, '', null]);
+  assert.deepEqual([o.ia.tipo, o.bairro, o.status], ['poda', 'Itaum', 'resolvida']);
+  assert.ok(o.eliminado_em);
+  assert.deepEqual(o.historico.at(-1), { status: 'resolvida', em: o.eliminado_em, evento: EVENTO_RETENCAO });
+  assert.match((await obter(aberta.id)).foto, /^data:image/, 'aberta não é tocada');
+  assert.equal(await aplicarRetencao(somar(200)), 0, 'não repete');
+});
