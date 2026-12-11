@@ -22,10 +22,12 @@ import {
   fmtDataHora,
   fmtMoeda,
   haQuanto,
+  kmForaDaCidade,
   prioridadeEfetiva,
   somarDias,
 } from '../../utils.js';
 import { rascunhoParaEmpresa, rascunhoSemContrato } from './notificacao.js';
+import { sugerirContratos } from './dados.js';
 
 export default function OcorrenciaDetalhe() {
   const { id } = useParams();
@@ -39,7 +41,11 @@ export default function OcorrenciaDetalhe() {
   const [salvando, setSalvando] = useState(false);
   const [msg, setMsg] = useState('');
   const [ampliada, setAmpliada] = useState(false);
+  const [outras, setOutras] = useState([]); // demais ocorrências: contratos já usados no mesmo bairro
 
+  useEffect(() => {
+    api.listarOcorrencias().then(setOutras).catch(() => setOutras([]));
+  }, []);
   useEffect(() => {
     let ativo = true;
     api
@@ -103,7 +109,8 @@ export default function OcorrenciaDetalhe() {
   const grupos = contratos.dados?.por_empresa || [];
   const todos = grupos.flatMap((g) => g.contratos);
   const contrato = todos.find((c) => c.id_pncp === escolhido) || null;
-  const semContratoNoPncp = tipo === 'outros' || (contratos.dados && contratos.dados.total === 0);
+  const sugeridos = o && todos.length ? sugerirContratos(todos, outras, o, tipo) : [];
+  const escolhidoForaDaSugestao = Boolean(escolhido) && !sugeridos.some((s) => s.contrato.id_pncp === escolhido);  const semContratoNoPncp = tipo === 'outros' || (contratos.dados && contratos.dados.total === 0);
   const classificacaoConfirmada = Boolean(o.tipo);
   const confianca = o.ia?.confianca;
 
@@ -173,6 +180,11 @@ export default function OcorrenciaDetalhe() {
                     {o.localizacao.precisao_m > 100 && (
                       <Etiqueta cor="laranja" title="Precisão do GPS acima de 100 m">
                         baixa precisão
+                      </Etiqueta>
+                    )}
+                    {kmForaDaCidade(o.municipio_ibge, o.localizacao) != null && (
+                      <Etiqueta cor="vermelho" title="O ponto do GPS fica fora da área do município">
+                        fora da cidade ({kmForaDaCidade(o.municipio_ibge, o.localizacao)} km)
                       </Etiqueta>
                     )}
                   </>
@@ -284,42 +296,37 @@ export default function OcorrenciaDetalhe() {
             {grupos.length > 0 && (
               <>
                 <p className="dica">
-                  {contratos.dados.total} contratos vigentes de {grupos.length} {grupos.length === 1 ? 'empresa' : 'empresas'}. O PNCP não informa a
-                  regional: escolha o contrato que cobre o local.
+                  O PNCP não informa a regional de cada contrato. Sugestão: o contrato já usado neste bairro e, de cada empresa, o de vigência
+                  mais longa. Confira se cobre o local.
                 </p>
-                <div className="empresas">
-                  {grupos.map((g) => (
-                    <details key={g.cnpj} className="empresa" open={grupos.length <= 2 || g.contratos.some((c) => c.id_pncp === escolhido)}>
-                      <summary>
-                        <strong>{g.nome}</strong>
-                        <span className="dica">
-                          CNPJ {fmtCnpj(g.cnpj)} · {g.contratos.length} contratos
-                        </span>
-                      </summary>
-                      <ul className="lista-contratos">
-                        {g.contratos.map((c) => (
-                          <li key={c.id_pncp} className={c.id_pncp === escolhido ? 'escolhido' : ''}>
-                            <label>
-                              <input type="radio" name="contrato" checked={c.id_pncp === escolhido} onChange={() => setEscolhido(c.id_pncp)} />
-                              <span className="contrato-linha">
-                                <span>
-                                  nº {c.numero} · {fmtMoeda(c.valor)}
-                                </span>
-                                <span className="dica">
-                                  vence em {fmtData(c.vigencia_fim)} ({c.dias_para_vencer} dias)
-                                </span>
-                              </span>
-                              <SituacaoEtiqueta valor={c.situacao} />
-                            </label>
-                            <a href={c.link} target="_blank" rel="noreferrer" title="Abrir a publicação no PNCP">
-                              <Icone nome="externo" tamanho={16} />
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    </details>
+                <ul className="lista-contratos sugeridos">
+                  {sugeridos.map((s) => (
+                    <ItemContrato key={s.contrato.id_pncp} c={s.contrato} motivo={s.motivo} escolhido={escolhido} aoEscolher={setEscolhido} />
                   ))}
-                </div>
+                </ul>
+                <details className="todos-contratos" open={escolhidoForaDaSugestao}>
+                  <summary>
+                    Ver todos os {contratos.dados.total} contratos de {categoriaNome(tipo).toLowerCase()} ({grupos.length}{' '}
+                    {grupos.length === 1 ? 'empresa' : 'empresas'})
+                  </summary>
+                  <div className="empresas">
+                    {grupos.map((g) => (
+                      <details key={g.cnpj} className="empresa" open={g.contratos.some((c) => c.id_pncp === escolhido)}>
+                        <summary>
+                          <strong>{g.nome}</strong>
+                          <span className="dica">
+                            CNPJ {fmtCnpj(g.cnpj)} · {g.contratos.length} contratos
+                          </span>
+                        </summary>
+                        <ul className="lista-contratos">
+                          {g.contratos.map((c) => (
+                            <ItemContrato key={c.id_pncp} c={c} escolhido={escolhido} aoEscolher={setEscolhido} />
+                          ))}
+                        </ul>
+                      </details>
+                    ))}
+                  </div>
+                </details>
               </>
             )}
             <div className="acoes">
@@ -397,6 +404,29 @@ export default function OcorrenciaDetalhe() {
   );
 }
 
+// Uma linha de contrato com o botão de escolha. `motivo` aparece nas sugestões.
+function ItemContrato({ c, motivo, escolhido, aoEscolher }) {
+  return (
+    <li className={c.id_pncp === escolhido ? 'escolhido' : ''}>
+      <label>
+        <input type="radio" name="contrato" checked={c.id_pncp === escolhido} onChange={() => aoEscolher(c.id_pncp)} />
+        <span className="contrato-linha">
+          {motivo && <strong>{c.empresa.nome}</strong>}
+          <span>
+            nº {c.numero} · {fmtMoeda(c.valor)}
+          </span>
+          <span className="dica">
+            vence em {fmtData(c.vigencia_fim)} ({c.dias_para_vencer} dias){motivo ? ` · ${motivo}` : ''}
+          </span>
+        </span>
+        <SituacaoEtiqueta valor={c.situacao} />
+      </label>
+      <a href={c.link} target="_blank" rel="noreferrer" title="Abrir a publicação no PNCP">
+        <Icone nome="externo" tamanho={16} />
+      </a>
+    </li>
+  );
+}
 // Política de retenção (LGPD, art. 15 e 16): o fiscal vê quando a foto e o texto deixam de existir.
 function textoRetencao(o) {
   if (o.eliminado_em) return `Foto, descrição e localização eliminadas em ${fmtDataHora(o.eliminado_em)}.`;

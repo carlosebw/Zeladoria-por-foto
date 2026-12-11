@@ -1,6 +1,6 @@
 // Cálculos da Gestão feitos sobre os dados das rotas (sem rota nova no back).
 import { PESO_PRIORIDADE } from '../../constants.js';
-import { categoriaEfetiva, hojeISO, prioridadeEfetiva, somarDias } from '../../utils.js';
+import { categoriaEfetiva, hojeISO, prioridadeEfetiva, semAcento, somarDias } from '../../utils.js';
 
 export const aberta = (o) => o.status !== 'resolvida';
 
@@ -52,4 +52,32 @@ export function achatarContratos(resposta) {
   return (resposta?.por_empresa || [])
     .flatMap((g) => g.contratos)
     .sort((a, b) => a.vigencia_fim.localeCompare(b.vigencia_fim) || a.id_pncp.localeCompare(b.id_pncp));
+}
+
+// Contratos sugeridos para uma ocorrência. O PNCP não informa a regional de cada contrato,
+// então a sugestão usa o que dá para saber:
+// 1. contrato que o fiscal já vinculou a outra ocorrência do mesmo tipo no mesmo bairro;
+// 2. depois, um por empresa: o de vigência mais longa (menos risco de vencer antes do serviço).
+export function sugerirContratos(contratos, ocorrencias, o, tipo, max = 3) {
+  const porId = new Map(contratos.map((c) => [c.id_pncp, c]));
+  const usos = {};
+  for (const x of ocorrencias) {
+    if (x.id === o.id || !porId.has(x.contrato_id) || categoriaEfetiva(x) !== tipo) continue;
+    if (semAcento(x.bairro || '') !== semAcento(o.bairro || '')) continue;
+    usos[x.contrato_id] = (usos[x.contrato_id] || 0) + 1;
+  }
+  const sugestoes = Object.entries(usos)
+    .sort((a, b) => b[1] - a[1])
+    .map(([id, n]) => ({
+      contrato: porId.get(id),
+      motivo: `já usado em ${n} ${n === 1 ? 'ocorrência' : 'ocorrências'} deste tipo no bairro ${o.bairro}`,
+    }));
+  const empresas = new Set(sugestoes.map((s) => s.contrato.empresa.cnpj));
+  const porVigencia = [...contratos].sort((a, b) => b.vigencia_fim.localeCompare(a.vigencia_fim));
+  for (const c of porVigencia) {
+    if (empresas.has(c.empresa.cnpj)) continue;
+    empresas.add(c.empresa.cnpj);
+    sugestoes.push({ contrato: c, motivo: 'contrato da empresa com vigência mais longa' });
+  }
+  return sugestoes.slice(0, max);
 }

@@ -24,7 +24,8 @@ function useRelogio() {
 }
 
 export default function GestaoLayout() {
-  const [ativaIbge, setAtivaIbge] = useState(() => api.prefeituraAtiva()?.ibge || null);
+  // A sessão fica presa à prefeitura escolhida no login. Para trocar: Sair e entrar de novo.
+  const ativaIbge = api.prefeituraAtiva()?.ibge || null;
   const [meta, setMeta] = useState(null);
   const agora = useRelogio();
   const navigate = useNavigate();
@@ -57,14 +58,6 @@ export default function GestaoLayout() {
   }
 
   const ativa = sessao.prefeituras.find((p) => p.ibge === ativaIbge) || api.prefeituraAtiva();
-
-  // Troca a prefeitura ativa: todas as chamadas passam a mandar o novo X-Prefeitura.
-  function trocarPrefeitura(ibge) {
-    api.trocarPrefeitura(ibge);
-    setAtivaIbge(ibge);
-    setAoVivo(null);
-    navigate('/gestao');
-  }
 
   function sair() {
     api.sair();
@@ -111,19 +104,6 @@ export default function GestaoLayout() {
           <div>
             <div className="gestao-prefeitura">
               <strong className="gestao-orgao">Prefeitura de {ativa?.nome || '—'}</strong>
-              {sessao.prefeituras.length > 1 && (
-                <label className="seletor-prefeitura">
-                  <span className="oculto-visual">Prefeitura</span>
-                  <select value={ativaIbge || ''} onChange={(e) => trocarPrefeitura(e.target.value)} aria-label="Trocar de prefeitura">
-                    {sessao.prefeituras.map((p) => (
-                      <option key={p.ibge} value={p.ibge}>
-                        {p.nome} · {p.uf}
-                        {p.contratos_carregados ? '' : ' (sem recorte)'}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
             </div>
             <span className="dica">
               Secretaria de obras ·{' '}
@@ -159,7 +139,7 @@ export default function GestaoLayout() {
               <Icone nome="usuarios" tamanho={16} /> {sessao.usuario}
             </span>
             <button type="button" className="btn btn-secundario btn-pequeno" onClick={sair}>
-              Sair
+              Sair / trocar prefeitura
             </button>
           </div>
         </header>

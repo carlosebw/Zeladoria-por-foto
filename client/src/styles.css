@@ -436,3 +436,7 @@ a.coluna:hover .coluna-cheia { filter: brightness(0.92); }
 .tabela-lgpd td:first-child { width: 26%; }
 .tabela-lgpd td:nth-child(3) { width: 22%; }
 .tabela-lgpd td:last-child { width: 90px; }
+
+/* Contratos sugeridos no detalhe da ocorrência */
+.lista-contratos.sugeridos { border: 1px solid var(--borda); border-radius: 10px; max-height: none; margin-bottom: 10px; }
+.todos-contratos > summary { cursor: pointer; color: var(--azul); font-size: 0.88rem; padding: 4px 0 8px; }

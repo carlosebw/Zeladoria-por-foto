@@ -45,6 +45,12 @@ export const CONSENTIMENTO_TEXTO =
 // Sem foto a classificação depende só do texto: a confiança cai e o fiscal revisa.
 export const FATOR_CONFIANCA_SEM_FOTO = 0.7;
 
+// Área aproximada de cada município (retângulo com folga), por código IBGE. Serve para recusar
+// localização fora da cidade escolhida (ex.: GPS em Florianópolis num registro para Joinville).
+export const AREAS_MUNICIPIO = {
+  '4209102': { nome: 'Joinville', centro: { lat: -26.3045, lng: -48.8487 }, lat: [-26.5, -26.0], lng: [-49.3, -48.65] },
+  '4202404': { nome: 'Blumenau', centro: { lat: -26.9194, lng: -49.0661 }, lat: [-27.12, -26.68], lng: [-49.35, -48.9] },
+};
 // Política de retenção (LGPD, art. 15 e 16): foto e descrição são eliminadas depois da resolução.
 // O protocolo, o tipo, o bairro e as datas ficam, sem dado pessoal, para estatística e prestação de contas.
 export const DIAS_RETENCAO_APOS_RESOLUCAO = 90;

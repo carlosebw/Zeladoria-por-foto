@@ -3,7 +3,7 @@ import { Link, useOutletContext } from 'react-router-dom';
 import { api } from '../../api/index.js';
 import { CONSENTIMENTO_TEXTO, CONSENTIMENTO_VERSAO } from '../../constants.js';
 import { Erro, Icone } from '../../components/ui.jsx';
-import { arredondarCoordenada, copiarTexto, mascararDadosPessoais, prepararFoto } from '../../utils.js';
+import { arredondarCoordenada, copiarTexto, kmForaDaCidade, mascararDadosPessoais, prepararFoto } from '../../utils.js';
 
 const LIMITE = 280;
 const Reconhecimento = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
@@ -55,6 +55,8 @@ export default function Registrar() {
   const textoAntes = useRef(''); // o que já estava escrito quando o ditado começou
   const vigiaGps = useRef(null);
   const limiteGps = useRef(null);
+  // GPS fora da cidade escolhida (ex.: em Florianópolis registrando para Joinville): não deixa enviar com esse ponto.
+  const foraKm = local.estado === 'ok' ? kmForaDaCidade(cidade.ibge, local.valor) : null;
 
   useEffect(
     () => () => {
@@ -169,6 +171,7 @@ export default function Registrar() {
     if (!descricao.trim()) return setErro('Descreva o problema em poucas palavras.');
     if (!bairro.trim()) return setErro('Informe o bairro.');
     if (!aceite) return setErro('Confirme o aviso de privacidade.');
+    if (foraKm != null) return setErro(`A localização está fora de ${cidade.nome}. Remova a localização ou troque de cidade.`);
     setEnviando(true);
     try {
       const r = await api.criarOcorrencia({
@@ -321,6 +324,12 @@ export default function Registrar() {
       <div className="campo">
         <span className="campo-rotulo">Localização (opcional)</span>
         {local.estado === 'ok' && <CartaoLocal valor={local.valor} aoAtualizar={pegarLocalizacao} aoRemover={() => setLocal({ estado: 'nenhum' })} />}
+        {foraKm != null && (
+          <p className="aviso aviso-alerta" role="alert">
+            Sua localização está a cerca de {foraKm} km de {cidade.nome}, fora da cidade. A prefeitura só atende problemas dentro do
+            município. Remova a localização e informe o bairro, ou troque de cidade no topo da tela.
+          </p>
+        )}
         {local.estado === 'buscando' && (
           <div className="local-card buscando" role="status" aria-live="polite">
             <div className="local-titulo">

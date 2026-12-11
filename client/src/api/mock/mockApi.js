@@ -34,6 +34,7 @@ import {
   categoriaEfetiva,
   mascararDadosPessoais,
   arredondarCoordenada,
+  kmForaDaCidade,
 } from '../../utils.js';
 
 const KEY = 'olhovivo_mock_v1';
@@ -320,6 +321,12 @@ export async function criarOcorrencia({ foto, descricao, bairro, endereco, local
   if (!buscarPrefeitura(municipioIbge)) {
     const e = new Error('Cidade não atendida. Escolha uma cidade da lista.');
     e.codigo = 'prefeitura_invalida';
+    throw e;
+  }
+  const km = kmForaDaCidade(municipioIbge, localizacao);
+  if (km != null) {
+    const e = new Error(`A localização está a cerca de ${km} km de ${buscarPrefeitura(municipioIbge).nome}, fora da cidade.`);
+    e.codigo = 'fora_da_cidade';
     throw e;
   }
   const temFoto = Boolean(foto?.dataUrl);

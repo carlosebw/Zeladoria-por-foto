@@ -57,6 +57,20 @@ export function definirPrefeituraAtiva(ibge) {
   if (lerSessao()?.prefeituras.some((p) => p.ibge === ibge)) sessaoArm()?.setItem(CHAVE_ATIVA, ibge);
 }
 
+// Login por prefeitura: a pessoa escolhe a prefeitura antes de entrar e a sessão fica presa a ela.
+// Devolve false (e apaga a sessão) quando o usuário não tem acesso a essa prefeitura.
+export function fixarPrefeitura(ibge) {
+  const s = lerSessao();
+  const p = s?.prefeituras.find((x) => x.ibge === ibge);
+  if (!p) {
+    apagarSessao();
+    return false;
+  }
+  sessaoArm()?.setItem(CHAVE, JSON.stringify({ ...s, prefeituras: [p] }));
+  sessaoArm()?.setItem(CHAVE_ATIVA, ibge);
+  return true;
+}
+
 // Cidade escolhida pelo cidadão: { ibge, nome, uf } ou null.
 export const lerCidade = () => lerJson(localArm(), CHAVE_CIDADE);
 export function guardarCidade(c) {

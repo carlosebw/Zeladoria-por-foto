@@ -1,5 +1,5 @@
 // Funções puras usadas pelas telas e pelo mock.
-import { CONFIANCA_MINIMA } from './constants.js';
+import { AREAS_MUNICIPIO, CONFIANCA_MINIMA } from './constants.js';
 
 const FUSO = 'America/Sao_Paulo';
 
@@ -66,6 +66,15 @@ export function distanciaMetros(a, b) {
   const dLng = rad(b.lng - a.lng);
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+// Localização fora da área do município? Devolve a distância em km até o centro, ou null quando está
+// dentro (ou quando a cidade não tem área cadastrada).
+export function kmForaDaCidade(ibge, local) {
+  const area = AREAS_MUNICIPIO[ibge];
+  if (!area || !local) return null;
+  const dentro = local.lat >= area.lat[0] && local.lat <= area.lat[1] && local.lng >= area.lng[0] && local.lng <= area.lng[1];
+  return dentro ? null : Math.round(distanciaMetros(area.centro, local) / 1000);
 }
 
 // Redesenha a foto num canvas: reduz o tamanho e apaga os metadados EXIF (inclusive GPS).

@@ -99,7 +99,21 @@ for (const m of [/\[telefone removido\]/, /\[e-mail removido\]/, /\[placa removi
 assert.deepEqual([op1.localizacao.lat, op1.localizacao.lng], [-26.3044, -48.8461]);
 ok(`dados pessoais removidos: "${op1.descricao}" e localização ${op1.localizacao.lat}, ${op1.localizacao.lng}`);
 
-const vivo = await api.consultarPncpAoVivo();
+// Localização fora da cidade escolhida (GPS em Florianópolis, registro para Joinville): recusada.
+await assert.rejects(
+  () => api.criarOcorrencia({ ...base, descricao: 'Buraco na rua', bairro: 'Centro', localizacao: { lat: -27.5954, lng: -48.548, precisao_m: 10 } }),
+  (e) => e.codigo === 'fora_da_cidade' && /km de Joinville/.test(e.message),
+);
+ok('localização em Florianópolis recusada para Joinville');
+// Contratos sugeridos: o já usado no bairro vem primeiro, depois um por empresa.
+const { sugerirContratos } = await vite.ssrLoadModule('/src/pages/gestao/dados.js');
+const contratosDren = dren.por_empresa.flatMap((g) => g.contratos);
+const sug = sugerirContratos(contratosDren, [{ ...o1, id: -1, contrato_id: c88.id_pncp }], { id: 999, bairro: 'GLORIA' }, 'drenagem');
+assert.equal(sug[0].contrato.id_pncp, c88.id_pncp);
+assert.match(sug[0].motivo, /bairro/);
+assert.equal(new Set(sug.map((s) => s.contrato.empresa.cnpj)).size, sug.length);
+assert.ok(sug.length <= 3);
+ok(`sugestão de contrato: ${sug.map((s) => `${s.contrato.numero} (${s.motivo})`).join('; ')}`);const vivo = await api.consultarPncpAoVivo();
 ok(`PNCP ao vivo: ${JSON.stringify(vivo)}`);
 
 await vite.close();
