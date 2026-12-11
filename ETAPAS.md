@@ -107,7 +107,35 @@ Enquanto o back não existe, o mock do front guarda as ocorrências no `localSto
   - `vencido`: já venceu.
 - Datas: `AAAA-MM-DD`. Data e hora: ISO com fuso, por exemplo `2026-12-11T10:58:17-03:00`.
 - `dias_para_vencer` é calculado pelo back no dia da chamada, no fuso de Brasília.
-- Erro: status HTTP 4xx ou 5xx com corpo `{ "erro": "mensagem para a tela" }`.
+- Erro: status HTTP 4xx ou 5xx com corpo `{ "erro": "mensagem para a tela" }`. Alguns erros trazem também `"codigo"`, para a tela reagir sem depender do texto: `foto_invalida`, `limite_envios`, `login_invalido`, `limite_login`, `nao_autenticado`.
+
+### Quem precisa de login
+| Rota | Acesso |
+|---|---|
+| `POST /api/ocorrencias`, `GET /api/protocolos/:protocolo` | Cidadão, anônimo |
+| `GET /api/meta`, `GET /api/saude`, `POST /api/login` | Livre |
+| `GET /api/ocorrencias`, `GET /api/ocorrencias/:id`, `PATCH /api/ocorrencias/:id`, `GET /api/contratos`, `GET /api/radar`, `GET /api/pncp/ao-vivo` | Gestão: exigem `Authorization: Bearer <token>` |
+
+### `POST /api/login` (tela da Gestão)
+Recebe JSON:
+```json
+{ "usuario": "admin", "senha": "..." }
+```
+Devolve o token, que vale 8 horas:
+```json
+{ "token": "2Qm9...43 caracteres", "usuario": "admin", "expira_em": "2026-12-11T21:30:00-03:00" }
+```
+- Usuário ou senha errados: 401 `{ "erro": "Usuário ou senha inválidos.", "codigo": "login_invalido" }`.
+- Campo faltando: 400.
+- Depois de 5 tentativas erradas do mesmo IP em 15 minutos: 429 `{ "erro": "Muitas tentativas de login. Tente de novo em alguns minutos.", "codigo": "limite_login" }`, com o cabeçalho `Retry-After` em segundos. Enquanto durar, nem a senha certa entra.
+- O token fica só na memória do back. Reiniciar o back derruba todas as sessões.
+- O usuário `admin` é criado com `npm run criar-admin` (em `server/`), que lê `ADMIN_SENHA` do `server/.env`. A senha fica em `data/usuarios.json` só como hash scrypt com salt.
+
+Rota da Gestão sem token, com token inválido ou vencido: 401 com o cabeçalho `WWW-Authenticate: Bearer` e
+```json
+{ "erro": "Faça login para acessar a Gestão.", "codigo": "nao_autenticado" }
+```
+A tela deve apagar o token guardado e voltar para o login.
 
 ### Contrato normalizado
 É o mesmo formato de cada item de `contratos_joinville_2026.json`. A API acrescenta `dias_para_vencer` e `situacao`.
@@ -150,7 +178,7 @@ O campo `regional` é sempre `null`, porque o PNCP não informa a regional. O fr
 }
 ```
 
-### `GET /api/contratos?categoria=drenagem`
+### `GET /api/contratos?categoria=drenagem` (Gestão, exige login)
 Devolve só os contratos vigentes da categoria, agrupados por CNPJ e ordenados pelo fim da vigência. `categoria` é opcional: sem ela (`GET /api/contratos`), devolve todas as categorias e `"categoria": null`. Uma categoria fora da lista devolve 400.
 ```json
 {
@@ -168,9 +196,9 @@ Devolve só os contratos vigentes da categoria, agrupados por CNPJ e ordenados p
 ```
 Uma categoria sem contrato devolve `"total": 0` e `"por_empresa": []`. O front mostra "não encontrado no PNCP".
 
-O mesmo CNPJ aparece com grafias diferentes no PNCP, como "KURCHAKI COMERCIO..." e "KURCHAKI COM...". O back agrupa pelo CNPJ e usa a grafia mais frequente em `nome`.
+O mesmo CNPJ aparece com grafias diferentes no PNCP, como "KURCHAKI COMERCIO..." e "KURCHAKI COM...". O back agrupa pelo CNPJ e usa a grafia mais frequente, contada na fixture inteira, tanto no `nome` do grupo quanto no `empresa.nome` de cada contrato.
 
-### `GET /api/radar`
+### `GET /api/radar` (Gestão, exige login)
 Traz uma linha por categoria, inclusive as que têm zero contratos.
 ```json
 {
@@ -190,8 +218,8 @@ Traz uma linha por categoria, inclusive as que têm zero contratos.
 }
 ```
 
-### `GET /api/pncp/ao-vivo`
-Faz uma chamada pequena ao PNCP (`pagina=1&tamanhoPagina=10`) com timeout de 15 s.
+### `GET /api/pncp/ao-vivo` (Gestão, exige login)
+Faz uma chamada pequena ao PNCP (`pagina=1&tamanhoPagina=10`) com timeout de 15 s. Responde sempre 200: a falha vem no corpo, com `ok: false`.
 ```json
 { "ok": true, "total_registros": 2723, "ms": 700 }
 ```
@@ -246,6 +274,11 @@ Recebe `multipart/form-data` com:
 
 O município é fixo (Joinville). Campo obrigatório faltando devolve 400. Foto que não mostra um problema na rua devolve 422 com `{ "erro": "...", "codigo": "foto_invalida" }`.
 
+Anti-spam, sem coletar dado do cidadão:
+- **Limite:** 5 envios por IP a cada 10 minutos, contando qualquer tentativa (inclusive as recusadas). Acima disso: 429 `{ "erro": "Muitos envios em pouco tempo. Tente de novo em alguns minutos.", "codigo": "limite_envios" }`, com `Retry-After`. O IP só fica na memória do back para a contagem: não vai para arquivo nem para log.
+- **Isca:** o formulário tem um campo `site` escondido. Pessoa não vê e não preenche. Se ele chegar preenchido, o back responde 201 com um protocolo falso e não grava nada.
+- **Proxy do Vite:** o back só enxerga o IP de cada celular se o proxy mandar o `X-Forwarded-For` (`xfwd: true` no `vite.config.js`). Sem isso, todos os envios parecem vir do mesmo IP e somam no mesmo limite.
+
 O back classifica e procura se o mesmo problema já está registrado: mesmo tipo (exceto `outros`), ainda aberto, criado nos últimos 7 dias, e mesmo bairro (sem acento e sem diferenciar maiúsculas) ou a até 150 m quando os dois têm localização.
 - **Se achar:** soma 1 em `confirmacoes` do registro que já existe, não grava a foto nova e devolve o protocolo dele com `"confirmacao": true`.
 - **Se não achar:** grava a ocorrência nova e devolve:
@@ -269,13 +302,13 @@ Devolve só o que o cidadão precisa ver: sem triagem, contrato, foto nem locali
 }
 ```
 
-### `GET /api/ocorrencias` (tela do fiscal)
+### `GET /api/ocorrencias` (tela do fiscal, exige login)
 Lista de ocorrências no formato acima, ordenada por prioridade (alta, média, baixa) e, dentro de cada uma, da mais antiga para a mais nova. A ordenação usa a prioridade do fiscal ou, se ela ainda for `null`, a da IA.
 
-### `GET /api/ocorrencias/:id` (tela do fiscal)
+### `GET /api/ocorrencias/:id` (tela do fiscal, exige login)
 Devolve uma ocorrência no formato acima. Id inexistente devolve 404.
 
-### `PATCH /api/ocorrencias/:id` (tela do fiscal)
+### `PATCH /api/ocorrencias/:id` (tela do fiscal, exige login)
 Todos os campos são opcionais. Valores fora das listas devolvem 400. A resposta é a ocorrência atualizada.
 ```json
 { "tipo": "drenagem", "prioridade": "alta", "contrato_id": "83169623000110-2-000088/2026", "status_contrato": "encontrado", "status": "encaminhada" }

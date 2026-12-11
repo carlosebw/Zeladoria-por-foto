@@ -6,7 +6,27 @@ import { triar } from '../ia/index.js';
 import { contratoExiste } from '../dados/contratos.js';
 import {
   registrarOcorrencia, buscarPorProtocolo, buscarPorId, listarOcorrencias, atualizarOcorrencia,
+  protocoloFalso, proximoId,
 } from '../dados/ocorrencias.js';
+import { criarLimitador } from '../limite.js';
+
+export const LIMITE_ENVIOS = { max: 5, janelaMs: 10 * 60 * 1000 };
+const MSG_LIMITE = 'Muitos envios em pouco tempo. Tente de novo em alguns minutos.';
+
+// Conta os envios por IP antes de ler o arquivo, para quem passou do limite não gastar
+// upload nem IA. O IP só serve de chave em memória: não é gravado nem vai para o log.
+function limitarEnvios(limitador) {
+  return (req, res, next) => {
+    const ip = req.ip || 'desconhecido';
+    const espera = limitador.espera(ip);
+    if (espera) {
+      res.set('Retry-After', String(espera));
+      return next(httpErro(429, MSG_LIMITE, 'limite_envios'));
+    }
+    limitador.registrar(ip);
+    next();
+  };
+}
 
 const MAX_FOTO = 8 * 1024 * 1024;
 const LIMITES_TEXTO = { descricao: 280, bairro: 80, endereco: 200, consentimento_versao: 40 };
@@ -114,11 +134,17 @@ function idDaRota(req) {
   return id;
 }
 
-export function rotasOcorrencias() {
+export function rotasOcorrencias({ exigirLogin, limiteEnvios = LIMITE_ENVIOS }) {
   const r = Router();
+  const envios = criarLimitador(limiteEnvios);
 
-  // Tela do cidadão
-  r.post('/ocorrencias', receberFoto, async (req, res) => {
+  // Tela do cidadão (anônima)
+  r.post('/ocorrencias', limitarEnvios(envios), receberFoto, async (req, res) => {
+    // Isca: o campo "site" fica escondido na tela, então só robô preenche.
+    // Responde como se tivesse dado certo, sem gravar nada e sem chamar a IA.
+    if (typeof req.body?.site === 'string' && req.body.site.trim()) {
+      return res.status(201).json({ id: proximoId(), protocolo: protocoloFalso(), confirmacao: false });
+    }
     if (!req.file) throw httpErro(400, 'Envie a foto no campo "foto".');
     const mimeType = tipoReal(req.file.buffer);
     if (!mimeType) throw httpErro(400, 'A foto precisa ser uma imagem (JPEG, PNG ou WebP).');
@@ -154,16 +180,16 @@ export function rotasOcorrencias() {
     });
   });
 
-  // Tela do fiscal
-  r.get('/ocorrencias', (req, res) => res.json(listarOcorrencias()));
+  // Tela do fiscal (exige login)
+  r.get('/ocorrencias', exigirLogin, (req, res) => res.json(listarOcorrencias()));
 
-  r.get('/ocorrencias/:id', (req, res) => {
+  r.get('/ocorrencias/:id', exigirLogin, (req, res) => {
     const o = buscarPorId(idDaRota(req));
     if (!o) throw httpErro(404, 'Ocorrência não encontrada.');
     res.json(o);
   });
 
-  r.patch('/ocorrencias/:id', async (req, res) => {
+  r.patch('/ocorrencias/:id', exigirLogin, async (req, res) => {
     const id = idDaRota(req);
     const mudancas = validarPatch(req.body);
     res.json(await atualizarOcorrencia(id, mudancas));

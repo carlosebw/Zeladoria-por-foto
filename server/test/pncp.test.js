@@ -1,21 +1,16 @@
 // GET /api/pncp/ao-vivo com um PNCP falso. Nunca devolve 404: a falha vai no corpo.
 import test, { before, after, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { once } from 'node:events';
 import { consultarPncpAoVivo, urlAoVivo } from '../pncp/aoVivo.js';
-import { criarApp } from '../app.js';
+import { pastaTemporaria, subirApp } from './ajuda.js';
 
+const tmp = pastaTemporaria();
 const fetchReal = globalThis.fetch;
 afterEach(() => { globalThis.fetch = fetchReal; });
 
-let base;
-let servidor;
-before(async () => {
-  servidor = criarApp().listen(0);
-  await once(servidor, 'listening');
-  base = `http://127.0.0.1:${servidor.address().port}/api`;
-});
-after(() => servidor.close());
+let app;
+before(async () => { app = await subirApp(); });
+after(async () => { await app.fechar(); tmp.apagar(); });
 
 // Troca só as chamadas ao PNCP; as chamadas ao servidor de teste seguem reais.
 function pncpFalso(fn) {
@@ -31,7 +26,7 @@ test('a URL usa a janela e o CNPJ da fixture, com tamanhoPagina=10', () => {
 
 test('sucesso devolve ok, total_registros e ms', async () => {
   pncpFalso(async () => new Response(JSON.stringify({ totalRegistros: 2723, data: [] }), { status: 200 }));
-  const r = await fetch(`${base}/pncp/ao-vivo`);
+  const r = await app.comLogin('/pncp/ao-vivo');
   assert.equal(r.status, 200);
   const j = await r.json();
   assert.deepEqual(Object.keys(j), ['ok', 'total_registros', 'ms']);
@@ -48,7 +43,7 @@ test('falhas devolvem 200 com { ok: false, erro } citando o cache', async () => 
   ];
   for (const [fn, re] of casos) {
     pncpFalso(fn);
-    const r = await fetch(`${base}/pncp/ao-vivo`);
+    const r = await app.comLogin('/pncp/ao-vivo');
     assert.equal(r.status, 200);
     const j = await r.json();
     assert.deepEqual(Object.keys(j), ['ok', 'erro']);

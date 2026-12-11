@@ -3,10 +3,11 @@ import { CATEGORIAS } from '../dominio.js';
 import { contratosDaCategoria, radar } from '../dados/contratos.js';
 import { consultarPncpAoVivo } from '../pncp/aoVivo.js';
 
-export function rotasContratos() {
+// Rotas da Gestão: todas exigem login.
+export function rotasContratos({ exigirLogin }) {
   const r = Router();
 
-  r.get('/contratos', (req, res) => {
+  r.get('/contratos', exigirLogin, (req, res) => {
     const bruto = req.query.categoria;
     // Sem categoria (ou vazia): todas, com "categoria": null.
     if (bruto === undefined || bruto === '') return res.json(contratosDaCategoria(null));
@@ -17,10 +18,10 @@ export function rotasContratos() {
     res.json(contratosDaCategoria(categoria));
   });
 
-  r.get('/radar', (req, res) => res.json(radar()));
+  r.get('/radar', exigirLogin, (req, res) => res.json(radar()));
 
   // Sempre 200: o resultado (ok ou falha) vai no corpo, como na seção 4.
-  r.get('/pncp/ao-vivo', async (req, res) => res.json(await consultarPncpAoVivo()));
+  r.get('/pncp/ao-vivo', exigirLogin, async (req, res) => res.json(await consultarPncpAoVivo()));
 
   return r;
 }

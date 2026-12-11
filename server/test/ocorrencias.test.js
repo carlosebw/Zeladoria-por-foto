@@ -1,27 +1,25 @@
 // Testes da seção 6 do ETAPAS.md para ocorrências. Usam um arquivo temporário, não o data/.
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { once } from 'node:events';
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
+import { readFileSync, readdirSync } from 'node:fs';
+import { pastaTemporaria, subirApp } from './ajuda.js';
 
-const pasta = mkdtempSync(path.join(tmpdir(), 'zel-test-'));
-const ARQ = path.join(pasta, 'ocorrencias.json');
-process.env.OCORRENCIAS_ARQUIVO = ARQ;
+const tmp = pastaTemporaria();
+const pasta = tmp.pasta;
+const ARQ = process.env.OCORRENCIAS_ARQUIVO;
 delete process.env.IA_API_KEY; // aqui a triagem é sempre por regra
-const { criarApp } = await import('../app.js');
 
 let base;
-let servidor;
+let comLogin;
+let app;
 before(async () => {
-  servidor = criarApp().listen(0);
-  await once(servidor, 'listening');
-  base = `http://127.0.0.1:${servidor.address().port}/api`;
+  // Limite de envios alto: estes testes criam muitas ocorrências do mesmo IP.
+  app = await subirApp({ limiteEnvios: { max: 1000, janelaMs: 60_000 } });
+  ({ base, comLogin } = app);
 });
-after(() => {
-  servidor.close();
-  rmSync(pasta, { recursive: true, force: true });
+after(async () => {
+  await app.fechar();
+  tmp.apagar();
 });
 
 const JPEG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(60)]);
@@ -42,8 +40,8 @@ function formulario(campos = {}) {
 }
 const criar = (campos) => fetch(`${base}/ocorrencias`, { method: 'POST', body: formulario(campos) });
 const criarJson = async (campos) => (await criar(campos)).json();
-const obter = async (id) => (await fetch(`${base}/ocorrencias/${id}`)).json();
-const patch = (id, body) => fetch(`${base}/ocorrencias/${id}`, {
+const obter = async (id) => (await comLogin(`/ocorrencias/${id}`)).json();
+const patch = (id, body) => comLogin(`/ocorrencias/${id}`, {
   method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
 });
 
@@ -171,10 +169,10 @@ test('duplicata: ocorrência resolvida não recebe confirmação', async () => {
 });
 
 test('lista ordenada por prioridade (fiscal ou IA) e depois por data', async () => {
-  let lista = await (await fetch(`${base}/ocorrencias`)).json();
+  let lista = await (await comLogin('/ocorrencias')).json();
   assert.equal(lista[0].id, alta.id);
   await patch(media.id, { prioridade: 'alta' }); // duas alta: vale a mais antiga
-  lista = await (await fetch(`${base}/ocorrencias`)).json();
+  lista = await (await comLogin('/ocorrencias')).json();
   assert.deepEqual(lista.slice(0, 2).map((o) => o.id), [media.id, alta.id]);
 });
 
@@ -217,7 +215,7 @@ test('PATCH grava a decisão do fiscal, nunca muda ia e o histórico só cresce'
 test('arquivo em disco é JSON válido e sem temporários sobrando', () => {
   const j = JSON.parse(readFileSync(ARQ, 'utf8'));
   assert.equal(j.ocorrencias.length, j.proximo_id - 1);
-  assert.deepEqual(readdirSync(pasta), ['ocorrencias.json']);
+  assert.deepEqual(readdirSync(pasta).sort(), ['ocorrencias.json', 'usuarios.json']);
 });
 
 test('gravações simultâneas não se perdem', async () => {

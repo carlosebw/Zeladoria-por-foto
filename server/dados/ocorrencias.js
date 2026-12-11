@@ -1,10 +1,11 @@
 // Ocorrências em data/ocorrencias.json, sem banco.
 // Escrita atômica: grava num arquivo temporário e troca pelo rename.
 // As mudanças passam por uma fila, uma por vez, para duas requisições não se atropelarem.
-import { existsSync, mkdirSync, readFileSync, renameSync, promises as fs } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { randomBytes, randomInt } from 'node:crypto';
+import { randomInt } from 'node:crypto';
+import { gravarJsonAtomico } from './arquivo.js';
 import { PRIORIDADES } from '../dominio.js';
 import { agoraIsoBrasilia, hojeBrasilia, diasEntre } from './datas.js';
 import { httpErro } from '../erros.js';
@@ -41,41 +42,13 @@ function carregar() {
   return estado;
 }
 
-const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
-
-async function gravarAtomico(texto) {
-  const arq = arquivo();
-  const tmp = `${arq}.${process.pid}.${randomBytes(4).toString('hex')}.tmp`;
-  const fh = await fs.open(tmp, 'w');
-  try {
-    await fh.writeFile(texto, 'utf8');
-    await fh.sync();
-  } finally {
-    await fh.close();
-  }
-  // No Windows, o rename falha por um instante se outro programa estiver lendo o arquivo.
-  for (let tentativa = 0; ; tentativa++) {
-    try {
-      await fs.rename(tmp, arq);
-      return;
-    } catch (e) {
-      if (tentativa < 5 && ['EPERM', 'EBUSY', 'EACCES'].includes(e.code)) {
-        await esperar(50 * (tentativa + 1));
-        continue;
-      }
-      await fs.rm(tmp, { force: true });
-      throw e;
-    }
-  }
-}
-
 // Aplica a mudança numa cópia, grava e só então troca o estado em memória.
 // Se a gravação falhar, a memória continua igual ao disco.
 function mudar(fn) {
   const p = fila.then(async () => {
     const novo = structuredClone(carregar());
     const resultado = fn(novo);
-    await gravarAtomico(JSON.stringify(novo, null, 2));
+    await gravarJsonAtomico(arquivo(), novo);
     estado = novo;
     return resultado;
   });
@@ -156,6 +129,12 @@ export function registrarOcorrencia({ foto, descricao, bairro, endereco, localiz
     return { id, protocolo, confirmacao: false };
   });
 }
+
+// Para a resposta falsa da isca: um protocolo com o mesmo formato, que não existe.
+export function protocoloFalso() {
+  return novoProtocolo(new Set(carregar().ocorrencias.map((o) => o.protocolo)));
+}
+export const proximoId = () => carregar().proximo_id;
 
 export function buscarPorProtocolo(protocolo) {
   return carregar().ocorrencias.find((o) => o.protocolo === protocolo) || null;
