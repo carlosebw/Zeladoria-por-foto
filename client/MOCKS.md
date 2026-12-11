@@ -22,7 +22,7 @@ O front roda sem back. Tudo que é falso está em `src/api/mock/`. Nenhuma tela 
 | MOCK-6 | Triagem da IA por palavras da descrição. Regras em `REGRAS_TRIAGEM_MOCK` | `mockData.js` e `mockApi.js` (`triarMock`) | Provedor de visão do back (ou a triagem fixa do modo simulado) |
 | MOCK-7 | Senha do painel: `demo` | `mockData.js` | Senha do `.env` do back (questão aberta 1 da spec) |
 | MOCK-8 | Borrar rostos e placas: **não é feito**. A foto só é reduzida a 640 px | `mockApi.js` (`arquivoParaDataUrl`) | Pipeline de imagem do back (`sharp`) |
-| MOCK-9 | Banco: estado no `localStorage` (chave `zel_mock_db_v2`) e login no `sessionStorage`. Cidadão e painel só compartilham dados na mesma aba/navegador | `mockApi.js` | SQLite no back |
+| MOCK-9 | Banco: estado no `localStorage` (chave `zel_mock_db_v2`) e login no `sessionStorage`. Cidadão e painel só compartilham dados no mesmo navegador. Abas diferentes funcionam, mas a lista do painel não se atualiza sozinha: troque de tela ou recarregue (F5) | `mockApi.js` | SQLite no back |
 | MOCK-10 | `GET meta`: sempre `modoSimulado: true`, `dataRecorte` = hoje | `mockApi.js` (`obterMeta`) | `GET /api/painel/meta`, com a data real da última coleta |
 | MOCK-11 | Resumo: limite de lacuna fixo em 3, calculado no front mockado | `mockApi.js` (`obterResumo`) | `GET /api/painel/resumo` (o limite vem do back) |
 | MOCK-12 | Seletor de UF lista os 27 estados, mas só SC tem municípios no mock | `constants.js` e `mockData.js` | O back devolve municípios de qualquer UF |

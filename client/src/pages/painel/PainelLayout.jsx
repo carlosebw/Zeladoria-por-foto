@@ -21,9 +21,10 @@ export default function PainelLayout() {
 
   if (!autenticado) return <Navigate to="/painel/entrar" replace />;
 
+  // Ao sair, volta para a tela padrão (app do cidadão).
   function sair() {
     api.sair();
-    navigate('/painel/entrar');
+    navigate('/');
   }
 
   return (

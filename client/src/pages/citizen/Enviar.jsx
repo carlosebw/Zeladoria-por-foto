@@ -16,6 +16,7 @@ export default function Enviar() {
   const [uf, setUf] = useState('SC');
   const [municipios, setMunicipios] = useState([]);
   const [municipioIbge, setMunicipioIbge] = useState('');
+  const [carregandoMun, setCarregandoMun] = useState(true);
   const [foto, setFoto] = useState(null);
   const [fotoLocal, setFotoLocal] = useState('');
   const [descricao, setDescricao] = useState('');
@@ -29,7 +30,10 @@ export default function Enviar() {
   useEffect(() => {
     let ativo = true;
     setMunicipioIbge('');
-    api.listarMunicipios(uf).then((lista) => ativo && setMunicipios(lista || []));
+    setCarregandoMun(true);
+    api.listarMunicipios(uf)
+      .then((lista) => ativo && setMunicipios(lista || []))
+      .finally(() => ativo && setCarregandoMun(false));
     return () => { ativo = false; };
   }, [uf]);
 
@@ -154,7 +158,7 @@ export default function Enviar() {
           <option value="">Selecione…</option>
           {municipios.map((m) => <option key={m.ibge} value={m.ibge}>{m.nome}</option>)}
         </select>
-        {municipios.length === 0 && <span className="dica">Nenhum município disponível para este estado no modo de exemplo. Use SC.</span>}
+        {!carregandoMun && municipios.length === 0 && <span className="dica">Nenhum município disponível para este estado no modo de exemplo. Use SC.</span>}
       </label>
 
       <input

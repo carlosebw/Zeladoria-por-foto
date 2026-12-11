@@ -1,6 +1,6 @@
 // API mockada. Mesmas funções e formatos de retorno de realApi.js.
-// O estado fica em memória e é gravado no localStorage, então o app do cidadão
-// e o painel (na mesma aba/navegador) enxergam as mesmas ocorrências.
+// O estado fica no localStorage e é relido a cada operação, então o app do cidadão
+// e o painel, em abas do mesmo navegador, enxergam as mesmas ocorrências.
 import {
   MUNICIPIOS_MOCK,
   MUNICIPIOS_PAINEL_MOCK,
@@ -35,7 +35,9 @@ function gravar(estado) {
     console.warn('[mock] não foi possível gravar no localStorage', e);
   }
 }
-let db = carregar();
+// Cada operação relê o localStorage. Assim uma aba não sobrescreve o que a outra gravou.
+const lerDb = () => carregar();
+const PREVIA_VALIDADE_MS = 30 * 60 * 1000;
 
 const esperar = (ms = 300) => new Promise((r) => setTimeout(r, ms));
 const semAcento = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -153,13 +155,20 @@ export async function criarPrevia({ foto, descricao, municipioIbge }) {
       ? { categoria: 'outros', prioridade: 'media', justificativa: 'Triagem pendente: análise manual.' }
       : { categoria: triagem.categoria, prioridade: triagem.prioridade, justificativa: triagem.justificativa },
   };
-  db.previas[previaId] = previa;
+  const db = lerDb();
+  const agora = Date.now();
+  // Prévias não confirmadas expiram, como no back (design.md, seção 8).
+  for (const [k, p] of Object.entries(db.previas)) {
+    if (!p.criadaEm || agora - p.criadaEm > PREVIA_VALIDADE_MS) delete db.previas[k];
+  }
+  db.previas[previaId] = { ...previa, criadaEm: agora };
   gravar(db);
   return previa;
 }
 
 export async function confirmarPrevia(previaId) {
   await esperar(500);
+  const db = lerDb();
   const previa = db.previas[previaId];
   if (!previa) throw new Error('Esta prévia expirou. Envie a foto de novo.');
   const id = db.proximoId++;
@@ -193,7 +202,7 @@ export async function confirmarPrevia(previaId) {
 export async function consultarProtocolo(protocolo) {
   await esperar(300);
   const alvo = (protocolo || '').trim().toUpperCase();
-  const o = db.ocorrencias.find((x) => x.protocolo === alvo);
+  const o = lerDb().ocorrencias.find((x) => x.protocolo === alvo);
   if (!o) return null;
   return { protocolo: o.protocolo, status: o.status, atualizadaEm: o.atualizadaEm };
 }
@@ -218,7 +227,7 @@ export async function listarMunicipiosPainel() {
 
 export async function listarOcorrencias({ municipioIbge }) {
   await esperar(200);
-  return db.ocorrencias
+  return lerDb().ocorrencias
     .filter((o) => o.municipioIbge === municipioIbge)
     .map(itemLista)
     .sort((a, b) => {
@@ -229,7 +238,7 @@ export async function listarOcorrencias({ municipioIbge }) {
 
 export async function obterOcorrencia(id) {
   await esperar(150);
-  const o = db.ocorrencias.find((x) => x.id === Number(id));
+  const o = lerDb().ocorrencias.find((x) => x.id === Number(id));
   if (!o) return null;
   return {
     ...itemLista(o),
@@ -241,6 +250,7 @@ export async function obterOcorrencia(id) {
 
 export async function atualizarOcorrencia(id, { aceitar, categoriaFinal, prioridadeFinal, status }) {
   await esperar(300);
+  const db = lerDb();
   const o = db.ocorrencias.find((x) => x.id === Number(id));
   if (!o) throw new Error('Ocorrência não encontrada.');
   if (aceitar) {
@@ -263,7 +273,7 @@ export async function atualizarOcorrencia(id, { aceitar, categoriaFinal, priorid
 
 export async function obterResumo({ municipioIbge }) {
   await esperar(200);
-  const abertas = db.ocorrencias.filter((o) => o.municipioIbge === municipioIbge && o.status !== 'resolvida');
+  const abertas = lerDb().ocorrencias.filter((o) => o.municipioIbge === municipioIbge && o.status !== 'resolvida');
   const linhas = Object.keys(CATEGORIAS).map((categoria) => {
     const total = abertas.filter((o) => categoriaEfetiva(o) === categoria).length;
     const contratacao = contratacaoDe(municipioIbge, categoria);
@@ -281,5 +291,5 @@ export async function obterResumo({ municipioIbge }) {
 // Apenas para testes manuais: apaga o estado mockado e volta ao seed.
 export function reiniciarMock() {
   localStorage.removeItem(KEY);
-  db = carregar();
+  carregar();
 }
