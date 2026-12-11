@@ -1,5 +1,7 @@
 # Design: Zeladoria por Foto
 
+> **Versão anterior (etapa 1). Não use como plano.** Esta spec descreve o app do cidadão com Florianópolis e Araranguá, IBGE, licitações e SQLite. O escopo atual é o fiscal de contrato, com Joinville como caso da demo e só a API de contratos do PNCP. Veja [README.md](../../../README.md) e [ETAPAS.md](../../../ETAPAS.md).
+
 Os critérios da banca aparecem como tags **[C1]** a **[C4]**, como em `requirements.md`.
 
 ## 1. Visão geral [C1]

@@ -1,0 +1,1741 @@
+{
+    "meta":  {
+                 "fonte":  "PNCP, API de consulta de contratos",
+                 "endpoint":  "https://pncp.gov.br/api/consulta/v1/contratos?dataInicial=20260101\u0026dataFinal=20261211\u0026cnpjOrgao=83169623000110\u0026pagina=N\u0026tamanhoPagina=500",
+                 "municipio":  "Joinville",
+                 "municipio_ibge":  "4209102",
+                 "cnpj_orgao":  "83169623000110",
+                 "janela":  [
+                                "2026-01-01",
+                                "2026-12-11"
+                            ],
+                 "data_recorte":  "2026-12-11",
+                 "baixado_em":  "2026-12-11T10:58:17-03:00",
+                 "total_registros":  2723,
+                 "total_fixture":  95,
+                 "descartados":  {
+                                     "nao_pessoa_juridica":  24,
+                                     "sem_categoria":  2595,
+                                     "material":  4,
+                                     "obra":  0,
+                                     "manual":  4,
+                                     "vencido":  1
+                                 },
+                 "correcoes_manuais":  [
+                                           "Roçada e calçadas de unidades da Secretaria de Educação, não de via pública."
+                                       ],
+                 "regras":  "Só contratos de serviço (sem compra de material e sem obra pontual), de pessoa jurídica, vigentes na data do recorte e com categoria casada por palavra-chave no objeto. O campo regional não existe no PNCP."
+             },
+    "contratos":  [
+                      {
+                          "id_pncp":  "83169623000110-2-000093/2026",
+                          "numero":  "049/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "POLARIS SERVICOS E CONSTRUCOES LTDA-IR 1.2%",
+                                          "cnpj":  "12547887000111"
+                                      },
+                          "valor":  226787.51,
+                          "vigencia_inicio":  "2026-01-21",
+                          "vigencia_fim":  "2027-01-21",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/93"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000095/2026",
+                          "numero":  "050/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "POLARIS SERVICOS E CONSTRUCOES LTDA-IR 1.2%",
+                                          "cnpj":  "12547887000111"
+                                      },
+                          "valor":  287249.54,
+                          "vigencia_inicio":  "2026-01-21",
+                          "vigencia_fim":  "2027-01-21",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/95"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000237/2026",
+                          "numero":  "132/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "POLARIS SERVICOS E CONSTRUCOES LTDA-IR 1.2%",
+                                          "cnpj":  "12547887000111"
+                                      },
+                          "valor":  386885.15,
+                          "vigencia_inicio":  "2026-02-11",
+                          "vigencia_fim":  "2027-02-11",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/237"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000247/2026",
+                          "numero":  "162/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "POLARIS SERVICOS E CONSTRUCOES LTDA-IR 1.2%",
+                                          "cnpj":  "12547887000111"
+                                      },
+                          "valor":  77335.8,
+                          "vigencia_inicio":  "2026-02-13",
+                          "vigencia_fim":  "2027-02-13",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/247"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000419/2026",
+                          "numero":  "235/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "POLARIS SERVICOS E CONSTRUCOES LTDA-IR 1.2%",
+                                          "cnpj":  "12547887000111"
+                                      },
+                          "valor":  273321.75,
+                          "vigencia_inicio":  "2026-03-12",
+                          "vigencia_fim":  "2027-03-12",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/419"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000458/2026",
+                          "numero":  "245/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "POLARIS SERVICOS E CONSTRUCOES LTDA-IR 1.2%",
+                                          "cnpj":  "12547887000111"
+                                      },
+                          "valor":  360630.14,
+                          "vigencia_inicio":  "2026-03-19",
+                          "vigencia_fim":  "2027-03-19",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/458"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000462/2026",
+                          "numero":  "242/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "POLARIS SERVICOS E CONSTRUCOES LTDA-IR 1.2%",
+                                          "cnpj":  "12547887000111"
+                                      },
+                          "valor":  150090.97,
+                          "vigencia_inicio":  "2026-03-19",
+                          "vigencia_fim":  "2027-03-19",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/462"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000463/2026",
+                          "numero":  "250/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "POLARIS SERVICOS E CONSTRUCOES LTDA-IR 1.2%",
+                                          "cnpj":  "12547887000111"
+                                      },
+                          "valor":  190218.44,
+                          "vigencia_inicio":  "2026-03-19",
+                          "vigencia_fim":  "2027-03-19",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/463"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000478/2026",
+                          "numero":  "252/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "POLARIS SERVICOS E CONSTRUCOES LTDA-IR 1.2%",
+                                          "cnpj":  "12547887000111"
+                                      },
+                          "valor":  59740.2,
+                          "vigencia_inicio":  "2026-03-23",
+                          "vigencia_fim":  "2027-03-23",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/478"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000617/2026",
+                          "numero":  "266/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "VMT PRESTADORA DE SERVIÇOS LTDA",
+                                          "cnpj":  "06910596000143"
+                                      },
+                          "valor":  130681.11,
+                          "vigencia_inicio":  "2026-04-13",
+                          "vigencia_fim":  "2027-04-13",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/617"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000720/2026",
+                          "numero":  "328/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "POLARIS SERVICOS E CONSTRUCOES LTDA-IR 1.2%",
+                                          "cnpj":  "12547887000111"
+                                      },
+                          "valor":  205796.3,
+                          "vigencia_inicio":  "2026-04-16",
+                          "vigencia_fim":  "2027-04-16",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/720"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000764/2026",
+                          "numero":  "367/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "POLARIS SERVICOS E CONSTRUCOES LTDA-IR 1.2%",
+                                          "cnpj":  "12547887000111"
+                                      },
+                          "valor":  173968.8,
+                          "vigencia_inicio":  "2026-04-24",
+                          "vigencia_fim":  "2027-04-24",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/764"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000931/2026",
+                          "numero":  "381/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "POLARIS SERVICOS E CONSTRUCOES LTDA-IR 1.2%",
+                                          "cnpj":  "12547887000111"
+                                      },
+                          "valor":  399808.28,
+                          "vigencia_inicio":  "2026-05-08",
+                          "vigencia_fim":  "2027-05-08",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/931"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001127/2026",
+                          "numero":  "436/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "POLARIS SERVICOS E CONSTRUCOES LTDA-IR 1.2%",
+                                          "cnpj":  "12547887000111"
+                                      },
+                          "valor":  480900.79,
+                          "vigencia_inicio":  "2026-05-26",
+                          "vigencia_fim":  "2027-05-26",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1127"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001128/2026",
+                          "numero":  "437/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "POLARIS SERVICOS E CONSTRUCOES LTDA-IR 1.2%",
+                                          "cnpj":  "12547887000111"
+                                      },
+                          "valor":  543801.76,
+                          "vigencia_inicio":  "2026-05-26",
+                          "vigencia_fim":  "2027-05-26",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1128"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001124/2026",
+                          "numero":  "441/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "POLARIS SERVICOS E CONSTRUCOES LTDA-IR 1.2%",
+                                          "cnpj":  "12547887000111"
+                                      },
+                          "valor":  430012.8,
+                          "vigencia_inicio":  "2026-05-27",
+                          "vigencia_fim":  "2027-05-27",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1124"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001126/2026",
+                          "numero":  "439/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "VMT PRESTADORA DE SERVIÇOS LTDA",
+                                          "cnpj":  "06910596000143"
+                                      },
+                          "valor":  875130.07,
+                          "vigencia_inicio":  "2026-05-27",
+                          "vigencia_fim":  "2027-05-27",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1126"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001281/2026",
+                          "numero":  "504/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "POLARIS SERVICOS E CONSTRUCOES LTDA-IR 1.2%",
+                                          "cnpj":  "12547887000111"
+                                      },
+                          "valor":  360900.75,
+                          "vigencia_inicio":  "2026-06-12",
+                          "vigencia_fim":  "2027-06-12",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1281"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001299/2026",
+                          "numero":  "535/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "POLARIS SERVICOS E CONSTRUCOES LTDA-IR 1.2%",
+                                          "cnpj":  "12547887000111"
+                                      },
+                          "valor":  300015.98,
+                          "vigencia_inicio":  "2026-06-16",
+                          "vigencia_fim":  "2027-06-16",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1299"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001298/2026",
+                          "numero":  "544/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "POLARIS SERVICOS E CONSTRUCOES LTDA-IR 1.2%",
+                                          "cnpj":  "12547887000111"
+                                      },
+                          "valor":  344920.7,
+                          "vigencia_inicio":  "2026-06-17",
+                          "vigencia_fim":  "2027-06-17",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1298"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001370/2026",
+                          "numero":  "561/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "POLARIS SERVICOS E CONSTRUCOES LTDA-IR 1.2%",
+                                          "cnpj":  "12547887000111"
+                                      },
+                          "valor":  194881.6,
+                          "vigencia_inicio":  "2026-06-24",
+                          "vigencia_fim":  "2027-06-24",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1370"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001468/2026",
+                          "numero":  "641/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "POLARIS SERVICOS E CONSTRUCOES LTDA-IR 1.2%",
+                                          "cnpj":  "12547887000111"
+                                      },
+                          "valor":  221752.3,
+                          "vigencia_inicio":  "2026-07-02",
+                          "vigencia_fim":  "2027-07-02",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1468"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001469/2026",
+                          "numero":  "642/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "POLARIS SERVICOS E CONSTRUCOES LTDA-IR 1.2%",
+                                          "cnpj":  "12547887000111"
+                                      },
+                          "valor":  480390.9,
+                          "vigencia_inicio":  "2026-07-02",
+                          "vigencia_fim":  "2027-07-02",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1469"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001474/2026",
+                          "numero":  "655/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "POLARIS SERVICOS E CONSTRUCOES LTDA-IR 1.2%",
+                                          "cnpj":  "12547887000111"
+                                      },
+                          "valor":  352358.2,
+                          "vigencia_inicio":  "2026-07-03",
+                          "vigencia_fim":  "2027-07-03",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1474"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001475/2026",
+                          "numero":  "656/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "POLARIS SERVICOS E CONSTRUCOES LTDA-IR 1.2%",
+                                          "cnpj":  "12547887000111"
+                                      },
+                          "valor":  447719.6,
+                          "vigencia_inicio":  "2026-07-03",
+                          "vigencia_fim":  "2027-07-03",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1475"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001476/2026",
+                          "numero":  "657/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "POLARIS SERVICOS E CONSTRUCOES LTDA-IR 1.2%",
+                                          "cnpj":  "12547887000111"
+                                      },
+                          "valor":  210716.89,
+                          "vigencia_inicio":  "2026-07-03",
+                          "vigencia_fim":  "2027-07-03",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1476"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001477/2026",
+                          "numero":  "658/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "POLARIS SERVICOS E CONSTRUCOES LTDA-IR 1.2%",
+                                          "cnpj":  "12547887000111"
+                                      },
+                          "valor":  105102,
+                          "vigencia_inicio":  "2026-07-03",
+                          "vigencia_fim":  "2027-07-03",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1477"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001617/2026",
+                          "numero":  "686/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "VMT PRESTADORA DE SERVIÇOS LTDA",
+                                          "cnpj":  "06910596000143"
+                                      },
+                          "valor":  900732.5,
+                          "vigencia_inicio":  "2026-07-10",
+                          "vigencia_fim":  "2027-07-10",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1617"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001705/2026",
+                          "numero":  "814/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "POLARIS SERVICOS E CONSTRUCOES LTDA-IR 1.2%",
+                                          "cnpj":  "12547887000111"
+                                      },
+                          "valor":  160184,
+                          "vigencia_inicio":  "2026-07-24",
+                          "vigencia_fim":  "2027-07-24",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1705"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001767/2026",
+                          "numero":  "831/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "POLARIS SERVICOS E CONSTRUCOES LTDA-IR 1.2%",
+                                          "cnpj":  "12547887000111"
+                                      },
+                          "valor":  800423.3,
+                          "vigencia_inicio":  "2026-07-27",
+                          "vigencia_fim":  "2027-07-27",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1767"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001835/2026",
+                          "numero":  "842/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "POLARIS SERVICOS E CONSTRUCOES LTDA-IR 1.2%",
+                                          "cnpj":  "12547887000111"
+                                      },
+                          "valor":  299008.99,
+                          "vigencia_inicio":  "2026-07-31",
+                          "vigencia_fim":  "2027-07-31",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1835"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001837/2026",
+                          "numero":  "857/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "POLARIS SERVICOS E CONSTRUCOES LTDA-IR 1.2%",
+                                          "cnpj":  "12547887000111"
+                                      },
+                          "valor":  17950.06,
+                          "vigencia_inicio":  "2026-08-03",
+                          "vigencia_fim":  "2027-08-03",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1837"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001838/2026",
+                          "numero":  "858/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "VMT PRESTADORA DE SERVIÇOS LTDA",
+                                          "cnpj":  "06910596000143"
+                                      },
+                          "valor":  31159.48,
+                          "vigencia_inicio":  "2026-08-03",
+                          "vigencia_fim":  "2027-08-03",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1838"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001857/2026",
+                          "numero":  "875/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "VMT PRESTADORA DE SERVIÇOS LTDA",
+                                          "cnpj":  "06910596000143"
+                                      },
+                          "valor":  8005.4,
+                          "vigencia_inicio":  "2026-08-05",
+                          "vigencia_fim":  "2027-08-05",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1857"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001861/2026",
+                          "numero":  "871/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "POLARIS SERVICOS E CONSTRUCOES LTDA-IR 1.2%",
+                                          "cnpj":  "12547887000111"
+                                      },
+                          "valor":  94005.59,
+                          "vigencia_inicio":  "2026-08-05",
+                          "vigencia_fim":  "2027-08-05",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1861"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001900/2026",
+                          "numero":  "883/2026",
+                          "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "POLARIS SERVICOS E CONSTRUCOES LTDA-IR 1.2%",
+                                          "cnpj":  "12547887000111"
+                                      },
+                          "valor":  256317.5,
+                          "vigencia_inicio":  "2026-08-06",
+                          "vigencia_fim":  "2027-08-06",
+                          "compra_id_pncp":  "83169623000110-1-000143/2024",
+                          "trecho_casado":  "manutenção do calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1900"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000088/2026",
+                          "numero":  "052/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "EMPREITEIRA DE MAO DE OBRA ADRIMAR LTDA",
+                                          "cnpj":  "03574370000120"
+                                      },
+                          "valor":  150745.45,
+                          "vigencia_inicio":  "2026-01-20",
+                          "vigencia_fim":  "2027-01-20",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/88"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000089/2026",
+                          "numero":  "051/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "EMPREITEIRA DE MAO DE OBRA ADRIMAR LTDA",
+                                          "cnpj":  "03574370000120"
+                                      },
+                          "valor":  172740.35,
+                          "vigencia_inicio":  "2026-01-20",
+                          "vigencia_fim":  "2027-01-20",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/89"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000091/2026",
+                          "numero":  "054/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "KURCHAKI COMERCIO, TERRAPLENAGEM E LOCACAO DE MAQUINAS LTDA",
+                                          "cnpj":  "10985639000127"
+                                      },
+                          "valor":  235753.36,
+                          "vigencia_inicio":  "2026-01-20",
+                          "vigencia_fim":  "2027-01-20",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/91"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000120/2026",
+                          "numero":  "062/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "CCT CONSTRUTORA DE OBRAS LTDA",
+                                          "cnpj":  "02063876000102"
+                                      },
+                          "valor":  214899.23,
+                          "vigencia_inicio":  "2026-01-23",
+                          "vigencia_fim":  "2027-01-23",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/120"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000121/2026",
+                          "numero":  "063/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "CCT CONSTRUTORA DE OBRAS LTDA",
+                                          "cnpj":  "02063876000102"
+                                      },
+                          "valor":  406931.6,
+                          "vigencia_inicio":  "2026-01-23",
+                          "vigencia_fim":  "2027-01-23",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/121"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000145/2026",
+                          "numero":  "080/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "CCT CONSTRUTORA DE OBRAS LTDA",
+                                          "cnpj":  "02063876000102"
+                                      },
+                          "valor":  140823.66,
+                          "vigencia_inicio":  "2026-01-29",
+                          "vigencia_fim":  "2027-01-29",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/145"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000146/2026",
+                          "numero":  "079/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "CCT CONSTRUTORA DE OBRAS LTDA",
+                                          "cnpj":  "02063876000102"
+                                      },
+                          "valor":  110721.74,
+                          "vigencia_inicio":  "2026-01-29",
+                          "vigencia_fim":  "2027-01-29",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/146"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000246/2026",
+                          "numero":  "130/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "KURCHAKI COMERCIO, TERRAPLENAGEM E LOCACAO DE MAQUINAS LTDA",
+                                          "cnpj":  "10985639000127"
+                                      },
+                          "valor":  236440.85,
+                          "vigencia_inicio":  "2026-02-13",
+                          "vigencia_fim":  "2027-02-13",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/246"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000354/2026",
+                          "numero":  "202/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "CCT CONSTRUTORA DE OBRAS LTDA",
+                                          "cnpj":  "02063876000102"
+                                      },
+                          "valor":  467975.95,
+                          "vigencia_inicio":  "2026-03-02",
+                          "vigencia_fim":  "2027-03-02",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/354"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000416/2026",
+                          "numero":  "226/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "KURCHAKI COMERCIO, TERRAPLENAGEM E LOCACAO DE MAQUINAS LTDA",
+                                          "cnpj":  "10985639000127"
+                                      },
+                          "valor":  95599.22,
+                          "vigencia_inicio":  "2026-03-11",
+                          "vigencia_fim":  "2027-03-11",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/416"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000432/2026",
+                          "numero":  "238/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "EMPREITEIRA DE MAO DE OBRA ADRIMAR LTDA",
+                                          "cnpj":  "03574370000120"
+                                      },
+                          "valor":  735608.22,
+                          "vigencia_inicio":  "2026-03-13",
+                          "vigencia_fim":  "2027-03-13",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/432"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000442/2026",
+                          "numero":  "240/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "KURCHAKI COMERCIO, TERRAPLENAGEM E LOCACAO DE MAQUINAS LTDA",
+                                          "cnpj":  "10985639000127"
+                                      },
+                          "valor":  174530.65,
+                          "vigencia_inicio":  "2026-03-17",
+                          "vigencia_fim":  "2027-03-17",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/442"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000457/2026",
+                          "numero":  "249/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "KURCHAKI COMERCIO, TERRAPLENAGEM E LOCACAO DE MAQUINAS LTDA",
+                                          "cnpj":  "10985639000127"
+                                      },
+                          "valor":  120070,
+                          "vigencia_inicio":  "2026-03-19",
+                          "vigencia_fim":  "2027-03-19",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/457"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000540/2026",
+                          "numero":  "277/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "CCT CONSTRUTORA DE OBRAS LTDA",
+                                          "cnpj":  "02063876000102"
+                                      },
+                          "valor":  267924.75,
+                          "vigencia_inicio":  "2026-03-30",
+                          "vigencia_fim":  "2027-03-30",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/540"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000543/2026",
+                          "numero":  "276/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "CCT CONSTRUTORA DE OBRAS LTDA",
+                                          "cnpj":  "02063876000102"
+                                      },
+                          "valor":  95297.13,
+                          "vigencia_inicio":  "2026-03-30",
+                          "vigencia_fim":  "2027-03-30",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/543"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000554/2026",
+                          "numero":  "321/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "EMPREITEIRA DE MAO DE OBRA ADRIMAR LTDA",
+                                          "cnpj":  "03574370000120"
+                                      },
+                          "valor":  206719.1,
+                          "vigencia_inicio":  "2026-04-08",
+                          "vigencia_fim":  "2027-04-08",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/554"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000721/2026",
+                          "numero":  "336/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "KURCHAKI COMERCIO, TERRAPLENAGEM E LOCACAO DE MAQUINAS LTDA",
+                                          "cnpj":  "10985639000127"
+                                      },
+                          "valor":  250782.75,
+                          "vigencia_inicio":  "2026-04-16",
+                          "vigencia_fim":  "2027-04-16",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/721"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000763/2026",
+                          "numero":  "366/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "KURCHAKI COMERCIO, TERRAPLENAGEM E LOCACAO DE MAQUINAS LTDA",
+                                          "cnpj":  "10985639000127"
+                                      },
+                          "valor":  196835.89,
+                          "vigencia_inicio":  "2026-04-24",
+                          "vigencia_fim":  "2027-04-24",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/763"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000831/2026",
+                          "numero":  "372/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "KURCHAKI COM, TERRAPLENAGEM E LOCACAO DE MAQUINAS LTDA",
+                                          "cnpj":  "10985639000127"
+                                      },
+                          "valor":  186469.48,
+                          "vigencia_inicio":  "2026-04-27",
+                          "vigencia_fim":  "2027-04-27",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/831"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000984/2026",
+                          "numero":  "399/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "CCT CONSTRUTORA DE OBRAS LTDA",
+                                          "cnpj":  "02063876000102"
+                                      },
+                          "valor":  379495.72,
+                          "vigencia_inicio":  "2026-05-14",
+                          "vigencia_fim":  "2027-05-14",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/984"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001030/2026",
+                          "numero":  "403/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "CCT CONSTRUTORA DE OBRAS LTDA",
+                                          "cnpj":  "02063876000102"
+                                      },
+                          "valor":  85866.78,
+                          "vigencia_inicio":  "2026-05-14",
+                          "vigencia_fim":  "2027-05-14",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1030"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001069/2026",
+                          "numero":  "430/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "KURCHAKI COM, TERRAPLENAGEM E LOCACAO DE MAQUINAS LTDA",
+                                          "cnpj":  "10985639000127"
+                                      },
+                          "valor":  65530.05,
+                          "vigencia_inicio":  "2026-05-25",
+                          "vigencia_fim":  "2027-05-25",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1069"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001122/2026",
+                          "numero":  "442/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "EMPREITEIRA DE MAO DE OBRA ADRIMAR LTDA",
+                                          "cnpj":  "03574370000120"
+                                      },
+                          "valor":  218957.2,
+                          "vigencia_inicio":  "2026-05-27",
+                          "vigencia_fim":  "2027-05-27",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1122"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001123/2026",
+                          "numero":  "443/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "EMPREITEIRA DE MAO DE OBRA ADRIMAR LTDA",
+                                          "cnpj":  "03574370000120"
+                                      },
+                          "valor":  37679.2,
+                          "vigencia_inicio":  "2026-05-27",
+                          "vigencia_fim":  "2027-05-27",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1123"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001125/2026",
+                          "numero":  "445/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "KURCHAKI COM, TERRAPLENAGEM E LOCACAO DE MAQUINAS LTDA",
+                                          "cnpj":  "10985639000127"
+                                      },
+                          "valor":  128184.71,
+                          "vigencia_inicio":  "2026-05-27",
+                          "vigencia_fim":  "2027-05-27",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1125"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001165/2026",
+                          "numero":  "448/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "CCT CONSTRUTORA DE OBRAS LTDA",
+                                          "cnpj":  "02063876000102"
+                                      },
+                          "valor":  406493.53,
+                          "vigencia_inicio":  "2026-06-01",
+                          "vigencia_fim":  "2027-06-01",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1165"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001191/2026",
+                          "numero":  "463/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "CCT CONSTRUTORA DE OBRAS LTDA",
+                                          "cnpj":  "02063876000102"
+                                      },
+                          "valor":  114255.4,
+                          "vigencia_inicio":  "2026-06-03",
+                          "vigencia_fim":  "2027-06-03",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1191"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001216/2026",
+                          "numero":  "464/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "EMPREITEIRA DE MAO DE OBRA ADRIMAR LTDA",
+                                          "cnpj":  "03574370000120"
+                                      },
+                          "valor":  94745.43,
+                          "vigencia_inicio":  "2026-06-08",
+                          "vigencia_fim":  "2027-06-08",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1216"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001285/2026",
+                          "numero":  "506/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "EMPREITEIRA DE MAO DE OBRA ADRIMAR LTDA",
+                                          "cnpj":  "03574370000120"
+                                      },
+                          "valor":  735451.27,
+                          "vigencia_inicio":  "2026-06-12",
+                          "vigencia_fim":  "2027-06-12",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1285"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001297/2026",
+                          "numero":  "533/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "KURCHAKI COM, TERRAPLENAGEM E LOCACAO DE MAQUINAS LTDA",
+                                          "cnpj":  "10985639000127"
+                                      },
+                          "valor":  125000.02,
+                          "vigencia_inicio":  "2026-06-16",
+                          "vigencia_fim":  "2027-06-16",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1297"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001329/2026",
+                          "numero":  "555/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "KURCHAKI COM, TERRAPLENAGEM E LOCACAO DE MAQUINAS LTDA",
+                                          "cnpj":  "10985639000127"
+                                      },
+                          "valor":  302325.43,
+                          "vigencia_inicio":  "2026-06-18",
+                          "vigencia_fim":  "2027-06-18",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1329"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001430/2026",
+                          "numero":  "625/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "CCT CONSTRUTORA DE OBRAS LTDA",
+                                          "cnpj":  "02063876000102"
+                                      },
+                          "valor":  76231.01,
+                          "vigencia_inicio":  "2026-06-30",
+                          "vigencia_fim":  "2027-06-30",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1430"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001432/2026",
+                          "numero":  "626/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "CCT CONSTRUTORA DE OBRAS LTDA",
+                                          "cnpj":  "02063876000102"
+                                      },
+                          "valor":  120166.82,
+                          "vigencia_inicio":  "2026-06-30",
+                          "vigencia_fim":  "2027-06-30",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1432"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001472/2026",
+                          "numero":  "647/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "KURCHAKI COM, TERRAPLENAGEM E LOCACAO DE MAQUINAS LTDA",
+                                          "cnpj":  "10985639000127"
+                                      },
+                          "valor":  100410.26,
+                          "vigencia_inicio":  "2026-07-02",
+                          "vigencia_fim":  "2027-07-02",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1472"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001615/2026",
+                          "numero":  "665/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "EMPREITEIRA DE MAO DE OBRA ADRIMAR LTDA",
+                                          "cnpj":  "03574370000120"
+                                      },
+                          "valor":  981351.17,
+                          "vigencia_inicio":  "2026-07-07",
+                          "vigencia_fim":  "2027-07-07",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1615"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001536/2026",
+                          "numero":  "679/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "CCT CONSTRUTORA DE OBRAS LTDA",
+                                          "cnpj":  "02063876000102"
+                                      },
+                          "valor":  808349.4,
+                          "vigencia_inicio":  "2026-07-09",
+                          "vigencia_fim":  "2027-07-09",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1536"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001614/2026",
+                          "numero":  "680/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "EMPREITEIRA DE MAO DE OBRA ADRIMAR LTDA",
+                                          "cnpj":  "03574370000120"
+                                      },
+                          "valor":  26823.75,
+                          "vigencia_inicio":  "2026-07-09",
+                          "vigencia_fim":  "2027-07-09",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1614"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001616/2026",
+                          "numero":  "687/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "EMPREITEIRA DE MAO DE OBRA ADRIMAR LTDA",
+                                          "cnpj":  "03574370000120"
+                                      },
+                          "valor":  144085.5,
+                          "vigencia_inicio":  "2026-07-10",
+                          "vigencia_fim":  "2027-07-10",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1616"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001613/2026",
+                          "numero":  "722/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "EMPREITEIRA DE MAO DE OBRA ADRIMAR LTDA",
+                                          "cnpj":  "03574370000120"
+                                      },
+                          "valor":  175752.23,
+                          "vigencia_inicio":  "2026-07-16",
+                          "vigencia_fim":  "2027-07-16",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1613"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001664/2026",
+                          "numero":  "810/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "CCT CONSTRUTORA DE OBRAS LTDA",
+                                          "cnpj":  "02063876000102"
+                                      },
+                          "valor":  729912.5,
+                          "vigencia_inicio":  "2026-07-24",
+                          "vigencia_fim":  "2027-07-24",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1664"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001667/2026",
+                          "numero":  "817/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "KURCHAKI COM, TERRAPLENAGEM E LOCACAO DE MAQUINAS LTDA",
+                                          "cnpj":  "10985639000127"
+                                      },
+                          "valor":  286489.66,
+                          "vigencia_inicio":  "2026-07-24",
+                          "vigencia_fim":  "2027-07-24",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1667"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001873/2026",
+                          "numero":  "878/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "CCT CONSTRUTORA DE OBRAS LTDA",
+                                          "cnpj":  "02063876000102"
+                                      },
+                          "valor":  315600.95,
+                          "vigencia_inicio":  "2026-08-05",
+                          "vigencia_fim":  "2027-08-05",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1873"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001874/2026",
+                          "numero":  "873/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "CCT CONSTRUTORA DE OBRAS LTDA",
+                                          "cnpj":  "02063876000102"
+                                      },
+                          "valor":  829333.47,
+                          "vigencia_inicio":  "2026-08-05",
+                          "vigencia_fim":  "2027-08-05",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1874"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001897/2026",
+                          "numero":  "884/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "EMPREITEIRA DE MAO DE OBRA ADRIMAR LTDA",
+                                          "cnpj":  "03574370000120"
+                                      },
+                          "valor":  202250,
+                          "vigencia_inicio":  "2026-08-07",
+                          "vigencia_fim":  "2027-08-07",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1897"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001961/2026",
+                          "numero":  "911/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "CCT CONSTRUTORA DE OBRAS LTDA",
+                                          "cnpj":  "02063876000102"
+                                      },
+                          "valor":  107646.32,
+                          "vigencia_inicio":  "2026-08-14",
+                          "vigencia_fim":  "2027-08-14",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1961"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001985/2026",
+                          "numero":  "929/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "KURCHAKI COMERCIO, TERRAPLENAGEM E LOCACAO DE MAQUINAS LTDA",
+                                          "cnpj":  "10985639000127"
+                                      },
+                          "valor":  124975.54,
+                          "vigencia_inicio":  "2026-08-27",
+                          "vigencia_fim":  "2027-08-27",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1985"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-002090/2026",
+                          "numero":  "980/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "Empreiteira De Mao De Obra Adrimar Ltda.",
+                                          "cnpj":  "03574370000120"
+                                      },
+                          "valor":  490376.15,
+                          "vigencia_inicio":  "2026-09-11",
+                          "vigencia_fim":  "2027-09-11",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/2090"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-002091/2026",
+                          "numero":  "976/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "CCT CONSTRUTORA DE OBRAS LTDA",
+                                          "cnpj":  "02063876000102"
+                                      },
+                          "valor":  79480.51,
+                          "vigencia_inicio":  "2026-09-11",
+                          "vigencia_fim":  "2027-09-11",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/2091"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-002092/2026",
+                          "numero":  "977/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "CCT CONSTRUTORA DE OBRAS LTDA",
+                                          "cnpj":  "02063876000102"
+                                      },
+                          "valor":  106191.68,
+                          "vigencia_inicio":  "2026-09-11",
+                          "vigencia_fim":  "2027-09-11",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/2092"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-002095/2026",
+                          "numero":  "978/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "CCT CONSTRUTORA DE OBRAS LTDA",
+                                          "cnpj":  "02063876000102"
+                                      },
+                          "valor":  69355.07,
+                          "vigencia_inicio":  "2026-09-11",
+                          "vigencia_fim":  "2027-09-11",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/2095"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-002138/2026",
+                          "numero":  "988/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "Empreiteira De Mao De Obra Adrimar Ltda.",
+                                          "cnpj":  "03574370000120"
+                                      },
+                          "valor":  218461.5,
+                          "vigencia_inicio":  "2026-09-17",
+                          "vigencia_fim":  "2027-09-17",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/2138"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-002147/2026",
+                          "numero":  "993/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "KURCHAKI COMERCIO, TERRAPLENAGEM E LOCACAO DE MAQUINAS LTDA",
+                                          "cnpj":  "10985639000127"
+                                      },
+                          "valor":  149998.52,
+                          "vigencia_inicio":  "2026-09-21",
+                          "vigencia_fim":  "2027-09-21",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/2147"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-002226/2026",
+                          "numero":  "1024/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "Empreiteira De Mao De Obra Adrimar Ltda.",
+                                          "cnpj":  "03574370000120"
+                                      },
+                          "valor":  60002.88,
+                          "vigencia_inicio":  "2026-09-25",
+                          "vigencia_fim":  "2027-09-25",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/2226"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-002300/2026",
+                          "numero":  "1058/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "CCT CONSTRUTORA DE OBRAS LTDA",
+                                          "cnpj":  "02063876000102"
+                                      },
+                          "valor":  800000.14,
+                          "vigencia_inicio":  "2026-10-05",
+                          "vigencia_fim":  "2027-10-05",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/2300"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-002368/2026",
+                          "numero":  "989/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "KURCHAKI COMERCIO, TERRAPLENAGEM E LOCACAO DE MAQUINAS LTDA",
+                                          "cnpj":  "10985639000127"
+                                      },
+                          "valor":  433522.02,
+                          "vigencia_inicio":  "2026-10-09",
+                          "vigencia_fim":  "2027-10-09",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/2368"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-002369/2026",
+                          "numero":  "1075/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "KURCHAKI COMERCIO, TERRAPLENAGEM E LOCACAO DE MAQUINAS LTDA",
+                                          "cnpj":  "10985639000127"
+                                      },
+                          "valor":  385010.96,
+                          "vigencia_inicio":  "2026-10-09",
+                          "vigencia_fim":  "2027-10-09",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/2369"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-002478/2026",
+                          "numero":  "1138/2026",
+                          "objeto":  "Contratação eventual de serviços de reparos em redes de drenagem, para as Unidades Regionais de Obras.",
+                          "categoria":  "drenagem",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "CCT CONSTRUTORA DE OBRAS LTDA",
+                                          "cnpj":  "02063876000102"
+                                      },
+                          "valor":  69946.1,
+                          "vigencia_inicio":  "2026-10-16",
+                          "vigencia_fim":  "2027-10-16",
+                          "compra_id_pncp":  "83169623000110-1-000145/2024",
+                          "trecho_casado":  "reparos em redes de drenagem",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/2478"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000137/2026",
+                          "numero":  "014/2026",
+                          "objeto":  "Contratação de serviço continuado de roçada, para atender às necessidades das Unidades Regionais de Obras da SEINFRA",
+                          "categoria":  "poda",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "RAK PAISAGISMO LTDA.",
+                                          "cnpj":  "30704907000100"
+                                      },
+                          "valor":  201600,
+                          "vigencia_inicio":  "2026-01-26",
+                          "vigencia_fim":  "2027-03-26",
+                          "compra_id_pncp":  "83169623000110-1-000350/2025",
+                          "trecho_casado":  "roçada",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/137"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000138/2026",
+                          "numero":  "013/2026",
+                          "objeto":  "Contratação de serviço continuado de roçada, para atender às necessidades das Unidades Regionais de Obras da SEINFRA",
+                          "categoria":  "poda",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "RAK PAISAGISMO LTDA.",
+                                          "cnpj":  "30704907000100"
+                                      },
+                          "valor":  225000,
+                          "vigencia_inicio":  "2026-01-26",
+                          "vigencia_fim":  "2027-03-26",
+                          "compra_id_pncp":  "83169623000110-1-000350/2025",
+                          "trecho_casado":  "roçada",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/138"
+                      }
+                  ]
+}

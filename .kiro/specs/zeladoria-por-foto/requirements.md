@@ -1,5 +1,7 @@
 # Requisitos: Zeladoria por Foto
 
+> **Versão anterior (etapa 1). Não use como plano.** Esta spec descreve o app do cidadão com Florianópolis e Araranguá, IBGE, licitações e SQLite. O escopo atual é o fiscal de contrato, com Joinville como caso da demo e só a API de contratos do PNCP. Veja [README.md](../../../README.md) e [ETAPAS.md](../../../ETAPAS.md).
+
 Protótipo de hackathon. Cada requisito traz a tag do critério da banca que ele atende:
 
 - **[C1]** Clareza do problema
