@@ -151,7 +151,7 @@ O campo `regional` é sempre `null`, porque o PNCP não informa a regional. O fr
 ```
 
 ### `GET /api/contratos?categoria=drenagem`
-Devolve só os contratos vigentes da categoria, agrupados por CNPJ e ordenados pelo fim da vigência. Uma categoria fora da lista devolve 400.
+Devolve só os contratos vigentes da categoria, agrupados por CNPJ e ordenados pelo fim da vigência. `categoria` é opcional: sem ela (`GET /api/contratos`), devolve todas as categorias e `"categoria": null`. Uma categoria fora da lista devolve 400.
 ```json
 {
   "data_recorte": "2026-12-11",
@@ -210,14 +210,23 @@ Faz uma chamada pequena ao PNCP (`pagina=1&tamanhoPagina=10`) com timeout de 15 
   "descricao": "Boca de lobo entupida, água na pista",
   "bairro": "Centro",
   "endereco": "Rua ..., altura do nº ...",
+  "localizacao": { "lat": -26.30441, "lng": -48.84612, "precisao_m": 12 },
   "status": "recebida",
-  "ia": { "tipo": "drenagem", "prioridade": "alta", "justificativa": "Boca de lobo obstruída com risco de alagamento.", "modo": "ia" },
+  "ia": { "tipo": "drenagem", "prioridade": "alta", "justificativa": "Boca de lobo obstruída com risco de alagamento.", "modo": "ia", "confianca": 0.86 },
   "tipo": null,
   "prioridade": null,
   "contrato_id": null,
-  "status_contrato": null
+  "status_contrato": null,
+  "confirmacoes": 0,
+  "historico": [{ "status": "recebida", "em": "2026-12-11T14:30:00-03:00" }],
+  "consentimento": { "versao": "v1-2026-12-11", "em": "2026-12-11T14:30:00-03:00" }
 }
 ```
+- `localizacao` é opcional (`null` quando o cidadão não usa o GPS).
+- `ia.confianca` vai de 0 a 1. Abaixo de 0,6 a tela mostra "revisar".
+- `confirmacoes` conta quantas outras pessoas relataram o mesmo problema (ver `POST /api/ocorrencias`).
+- `historico` só recebe novos passos. Cada mudança de `status` acrescenta `{ status, em }`, e nenhum passo é apagado.
+- `consentimento` guarda a versão do aviso que o cidadão aceitou.
 - `ia` guarda a sugestão original e nunca muda.
 - `tipo` e `prioridade` guardam a decisão do fiscal. Ficam `null` até ele confirmar. Enquanto isso, as telas usam a sugestão da IA.
 - `status_contrato` vale `null`, `encontrado` ou `nao_encontrado_no_pncp`.
@@ -227,15 +236,37 @@ Faz uma chamada pequena ao PNCP (`pagina=1&tamanhoPagina=10`) com timeout de 15 
 `modo` vale `"regra"` quando a IA falhou ou não há chave. Nesse caso o back classificou por palavras da descrição, e a tela do fiscal mostra isso.
 
 ### `POST /api/ocorrencias` (tela do cidadão)
-Recebe `multipart/form-data` com `foto` (imagem de até 8 MB), `descricao` (até 280 caracteres), `bairro` e `endereco`. O município é fixo (Joinville). O back classifica, grava e devolve:
+Recebe `multipart/form-data` com:
+- `foto`: imagem de até 8 MB.
+- `descricao`: até 280 caracteres.
+- `bairro`: obrigatório.
+- `endereco`: ponto de referência, opcional.
+- `consentimento_versao`: obrigatório.
+- `lat`, `lng` e `precisao_m`: opcionais, todos juntos.
+
+O município é fixo (Joinville). Campo obrigatório faltando devolve 400. Foto que não mostra um problema na rua devolve 422 com `{ "erro": "...", "codigo": "foto_invalida" }`.
+
+O back classifica e procura se o mesmo problema já está registrado: mesmo tipo (exceto `outros`), ainda aberto, criado nos últimos 7 dias, e mesmo bairro (sem acento e sem diferenciar maiúsculas) ou a até 150 m quando os dois têm localização.
+- **Se achar:** soma 1 em `confirmacoes` do registro que já existe, não grava a foto nova e devolve o protocolo dele com `"confirmacao": true`.
+- **Se não achar:** grava a ocorrência nova e devolve:
 ```json
-{ "id": 1, "protocolo": "ZEL-7KQ2M9XA" }
+{ "id": 1, "protocolo": "ZEL-7KQ2M9XA", "confirmacao": false }
 ```
 
 ### `GET /api/protocolos/:protocolo` (tela do cidadão)
-Devolve só o que o cidadão precisa ver, sem a triagem interna. Protocolo inexistente devolve 404.
+Devolve só o que o cidadão precisa ver: sem triagem, contrato, foto nem localização. A busca não diferencia maiúsculas. Protocolo inexistente devolve 404.
 ```json
-{ "protocolo": "ZEL-7KQ2M9XA", "status": "encaminhada", "atualizada_em": "2026-12-11T14:40:00-03:00" }
+{
+  "protocolo": "ZEL-7KQ2M9XA",
+  "status": "encaminhada",
+  "criada_em": "2026-12-11T14:30:00-03:00",
+  "atualizada_em": "2026-12-11T14:40:00-03:00",
+  "historico": [
+    { "status": "recebida", "em": "2026-12-11T14:30:00-03:00" },
+    { "status": "encaminhada", "em": "2026-12-11T14:40:00-03:00" }
+  ],
+  "confirmacoes": 2
+}
 ```
 
 ### `GET /api/ocorrencias` (tela do fiscal)
@@ -255,6 +286,10 @@ Todos os campos são opcionais. Valores fora das listas devolvem 400. A resposta
 ## 5. Etapas
 
 Combinem o horário de fim de cada etapa. No fim de cada uma, os dois já devem ter dado push de tudo na `main`.
+
+**Estado em 11/12/2026:**
+- **FRONT:** etapas 0 a 3 prontas no modo demonstração (Olho Vivo Cidadão e Olho Vivo Gestão, `npm run teste` passando). Falta a integração com o back e a etapa 4.
+- **BACK:** em andamento.
 
 ### Etapa 0. Base
 

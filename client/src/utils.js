@@ -42,6 +42,9 @@ export const fmtMoeda = (v) => (v == null ? '—' : moeda.format(v));
 // AAAA-MM-DD para DD/MM/AAAA, sem passar por Date (evita erro de fuso).
 export const fmtData = (iso) => (iso ? iso.slice(0, 10).split('-').reverse().join('/') : '—');
 
+export const fmtCnpj = (c) =>
+  c && c.length === 14 ? `${c.slice(0, 2)}.${c.slice(2, 5)}.${c.slice(5, 8)}/${c.slice(8, 12)}-${c.slice(12)}` : c || '—';
+
 export const fmtDataHora = (iso) =>
   iso
     ? new Date(iso).toLocaleString('pt-BR', { timeZone: FUSO, dateStyle: 'short', timeStyle: 'short' })

@@ -1,39 +1,32 @@
-# Dados mockados do front
+# Modo demonstração do front
 
-O front roda sem back. Tudo que é falso está em `src/api/mock/`. Nenhuma tela importa os mocks diretamente: elas usam `api` de `src/api/index.js`.
+O front roda sem back. Tudo fica em `src/api/mock/`. Nenhuma tela importa o mock diretamente: as telas usam `api` de `src/api/index.js`, que escolhe entre `mock/mockApi.js` e `realApi.js`. As duas têm as mesmas funções e devolvem os JSONs da seção 4 do `ETAPAS.md`.
 
 ## Como alternar entre mock e back real
-
 1. Copie `.env.example` para `.env`.
 2. Mude para `VITE_USE_MOCKS=false`.
 3. Suba o back em `http://localhost:3001` (o proxy do Vite já aponta para lá).
 
-`src/api/realApi.js` tem as mesmas funções do mock, com o formato de retorno esperado em comentário. Ele ainda não foi testado, porque o back não existe.
+## O que é real e o que é exemplo
 
-## O que é mock
-
-| Id | O que é | Onde está | Como trocar pelo real |
+| Item | Situação no modo demonstração | Arquivo | No back real |
 |---|---|---|---|
-| MOCK-1 | Municípios de SC (4 nomes, códigos IBGE reais, lista parcial) | `mockData.js` | `GET /api/ibge/ufs/{UF}/municipios` no back, que usa a API do IBGE |
-| MOCK-2 | Municípios do seletor do painel (Florianópolis e Araranguá) | `mockData.js` | `GET /api/painel/municipios` (rota a criar no back, a partir da tabela `municipio`) |
-| MOCK-3 | Contratação: só Araranguá/iluminação tem registro (licitação de exemplo, link genérico do PNCP). O resto vira "sem contratação publicada" | `mockData.js` (`CONTRATACOES_MOCK`) | Tabela `contratacao` preenchida pela coleta do PNCP. Cada item tem `mock: true`, que gera a etiqueta "dado de exemplo" na tela |
-| MOCK-4 | Fotos de exemplo (SVG colorido) | `mockData.js` (`placeholderFoto`) | Fotos de `/seed/fotos`, já borradas pelo back |
-| MOCK-5 | 10 ocorrências iniciais (7 em Florianópolis, 3 em Araranguá) com protocolo `ZEL-EXEMPLOnn` | `mockData.js` (`OCORRENCIAS_SEED`) | Tabelas `ocorrencia` e `triagem`, criadas pelo seed do back |
-| MOCK-6 | Triagem da IA por palavras da descrição. Regras em `REGRAS_TRIAGEM_MOCK` | `mockData.js` e `mockApi.js` (`triarMock`) | Provedor de visão do back (ou a triagem fixa do modo simulado) |
-| MOCK-7 | Senha do painel: `demo` | `mockData.js` | Senha do `.env` do back (questão aberta 1 da spec) |
-| MOCK-8 | Borrar rostos e placas: **não é feito**. A foto só é reduzida a 640 px | `mockApi.js` (`arquivoParaDataUrl`) | Pipeline de imagem do back (`sharp`) |
-| MOCK-9 | Banco: estado no `localStorage` (chave `zel_mock_db_v2`) e login no `sessionStorage`. Cidadão e painel só compartilham dados no mesmo navegador. Abas diferentes funcionam, mas a lista do painel não se atualiza sozinha: troque de tela ou recarregue (F5) | `mockApi.js` | SQLite no back |
-| MOCK-10 | `GET meta`: sempre `modoSimulado: true`, `dataRecorte` = hoje | `mockApi.js` (`obterMeta`) | `GET /api/painel/meta`, com a data real da última coleta |
-| MOCK-11 | Resumo: limite de lacuna fixo em 3, calculado no front mockado | `mockApi.js` (`obterResumo`) | `GET /api/painel/resumo` (o limite vem do back) |
-| MOCK-12 | Seletor de UF lista os 27 estados, mas só SC tem municípios no mock | `constants.js` e `mockData.js` | O back devolve municípios de qualquer UF |
+| Contratos | **Reais.** 95 contratos de serviço vigentes de Joinville, do PNCP, recorte de 11/12/2026 | `contratos_joinville_2026.json` (gerado por `scripts/gerar-fixture-pncp.ps1`) | `GET /api/contratos` e `GET /api/radar` |
+| Metadados da fonte | **Reais**, do mesmo download | `contratos_joinville_2026.json` (`meta`) | `GET /api/meta` |
+| Consulta ao vivo | **Real.** O navegador chama o PNCP direto (CORS liberado), com timeout de 15 s | `mockApi.js` (`consultarPncpAoVivo`) | `GET /api/pncp/ao-vivo` |
+| MOCK-1 Classificação | Regras de palavras na descrição, com confiança fixa por regra. Aparece como "Sugestão automática (regra)" | `mockData.js` (`REGRAS_TRIAGEM`) | IA no back (`modo: "ia"`), com regra como reserva |
+| MOCK-2 Fotos das ocorrências de exemplo | SVG "FOTO DE EXEMPLO" | `mockData.js` (`fotoExemplo`) | Foto enviada pelo cidadão |
+| MOCK-3 Ocorrências | 7 de exemplo em Joinville, protocolos `ZEL-EXEMPLOn`, guardadas no `localStorage` (chave `olhovivo_mock_v1`) | `mockData.js` (`OCORRENCIAS_SEED`) | `data/ocorrencias.json` no back |
 
-## Truques para testar no mock
+O mock guarda tudo no navegador. Por isso o celular e o notebook não compartilham ocorrências no modo demonstração: use duas abas do mesmo navegador e recarregue a Gestão (F5) para ver o envio chegar.
 
-- Descrição com `selfie`, `festa`, `comida`, `gato`, `cachorro` ou `churrasco`: a foto é rejeitada (`foto_valida = false`).
-- Descrição com `pendente`: a ocorrência nasce com "triagem pendente".
-- Descrição com `poste`, `lampada`, `buraco`, `lixo`, `galho`, `calcada`: a categoria e a prioridade saem das regras de `REGRAS_TRIAGEM_MOCK`.
-- Para voltar ao seed: no console do navegador, `localStorage.removeItem('zel_mock_db_v2')` e recarregue a página.
+## Truques para testar
+- Descrição com `boca de lobo`, `bueiro`, `poste`, `buraco`, `lajota`, `calçada`, `mato` ou `entulho`: escolhe o tipo.
+- Palavras de risco (`risco`, `escola`, `alagando`, `acidente`, `idoso`…) sobem a prioridade para alta.
+- Descrição sem nenhuma dessas palavras: tipo `outros`, confiança de 30% e etiqueta "revisar".
+- `selfie`, `festa`, `comida`, `gato`, `cachorro` ou `churrasco`: a foto é recusada.
+- Mesmo tipo, mesmo bairro (ou até 150 m pelo GPS) e ainda aberta nos últimos 7 dias: vira confirmação do protocolo que já existe.
+- Para voltar ao estado inicial: botão "Reiniciar demonstração" no rodapé da Gestão.
 
-## Aviso importante
-
-Os dados de contratação mockados NÃO são dados do PNCP. A spec proíbe inventar contratos. Por isso a tela mostra "dado de exemplo" em cada um e o banner "dados de exemplo (mock)" fica no topo. Antes da apresentação, desligue o mock e use só dados reais.
+## Teste automático
+Dentro de `client/`, rode `npm run teste`. O script confere contratos, radar, criação, deduplicação, validações, mudança de status, a resposta pública do protocolo e a consulta ao vivo (precisa de internet).

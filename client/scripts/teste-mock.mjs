@@ -1,0 +1,86 @@
+// Teste do modo demonstração: `npm run teste` (dentro de client/).
+// Carrega o mock pelo Vite (resolve import.meta.env e o JSON) e confere o formato da seção 4 do ETAPAS.md.
+// A última verificação chama o PNCP de verdade, então precisa de internet.
+import { createServer } from 'vite';
+import assert from 'node:assert/strict';
+
+const raiz = process.argv[2];
+const mem = new Map();
+globalThis.localStorage = {
+  getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+  setItem: (k, v) => mem.set(k, String(v)),
+  removeItem: (k) => mem.delete(k),
+};
+
+const vite = await createServer({ root: raiz, logLevel: 'error', server: { middlewareMode: true }, appType: 'custom' });
+const api = await vite.ssrLoadModule('/src/api/mock/mockApi.js');
+const ok = (m) => console.log('OK  ', m);
+
+const meta = await api.obterMeta();
+assert.equal(meta.total_registros, 2723);
+ok(`meta: ${meta.total_registros} registros, recorte ${meta.data_recorte}`);
+
+const dren = await api.listarContratos({ categoria: 'drenagem' });
+assert.equal(dren.total, 57);
+assert.equal(dren.por_empresa.length, 3);
+const kur = dren.por_empresa.find((g) => g.cnpj === '10985639000127');
+assert.equal(new Set(kur.contratos.map((c) => c.empresa.nome)).size, 1);
+ok(`drenagem: ${dren.total} contratos, ${dren.por_empresa.length} empresas, KURCHAKI com 1 grafia (${kur.contratos.length} contratos)`);
+
+const c88 = dren.por_empresa.flatMap((g) => g.contratos).find((c) => c.id_pncp === '83169623000110-2-000088/2026');
+ok(`contrato 88: vence ${c88.vigencia_fim}, ${c88.dias_para_vencer} dias, ${c88.situacao}`);
+
+const todos = await api.listarContratos();
+assert.equal(todos.total, 95);
+ok(`todos: ${todos.total}`);
+
+await assert.rejects(() => api.listarContratos({ categoria: 'xyz' }));
+ok('categoria inválida recusada');
+
+const radar = await api.obterRadar();
+const rd = radar.linhas.find((l) => l.categoria === 'drenagem');
+ok(`radar drenagem: ${rd.vigentes} vigentes, ${rd.vence_90d} vencem em 90 dias, próximo ${rd.proximo_vencimento}`);
+assert.equal(radar.linhas.find((l) => l.categoria === 'iluminacao').vigentes, 0);
+
+const foto = { blob: null, dataUrl: 'data:image/jpeg;base64,AAAA' };
+const base = { foto, consentimentoVersao: 'v1' };
+
+const n1 = await api.criarOcorrencia({ ...base, descricao: 'Bueiro entupido alagando a rua perto da escola', bairro: 'Glória', endereco: 'esquina' });
+assert.equal(n1.confirmacao, false);
+const o1 = await api.obterOcorrencia(n1.id);
+assert.equal(o1.ia.tipo, 'drenagem');
+assert.equal(o1.ia.prioridade, 'alta');
+ok(`nova: ${n1.protocolo} -> ${o1.ia.tipo}/${o1.ia.prioridade} (confiança ${o1.ia.confianca})`);
+
+const n2 = await api.criarOcorrencia({ ...base, descricao: 'Boca de lobo cheia de lixo', bairro: 'gloria' });
+assert.equal(n2.confirmacao, true);
+assert.equal(n2.protocolo, n1.protocolo);
+ok(`repetida: somada ao ${n2.protocolo} (confirmações: ${(await api.obterOcorrencia(n1.id)).confirmacoes})`);
+
+const n3 = await api.criarOcorrencia({ ...base, descricao: 'Poste apagado', bairro: 'Glória' });
+assert.equal(n3.confirmacao, false);
+ok(`outro tipo no mesmo bairro: novo protocolo ${n3.protocolo}`);
+
+await assert.rejects(() => api.criarOcorrencia({ ...base, descricao: 'selfie na festa', bairro: 'Centro' }), /não parece/);
+ok('foto inválida recusada');
+await assert.rejects(() => api.criarOcorrencia({ ...base, descricao: 'buraco', bairro: '' }), /bairro/);
+ok('bairro obrigatório');
+
+await api.atualizarOcorrencia(n1.id, { tipo: 'drenagem', prioridade: 'alta', status: 'em_analise' });
+await api.atualizarOcorrencia(n1.id, { contrato_id: c88.id_pncp, status_contrato: 'encontrado', status: 'encaminhada' });
+await assert.rejects(() => api.atualizarOcorrencia(n1.id, { status: 'xyz' }));
+const pub = await api.consultarProtocolo(n1.protocolo.toLowerCase());
+assert.equal(pub.status, 'encaminhada');
+assert.deepEqual(pub.historico.map((h) => h.status), ['recebida', 'em_analise', 'encaminhada']);
+assert.equal(pub.ia, undefined);
+assert.equal(pub.contrato_id, undefined);
+assert.equal(pub.foto, undefined);
+ok(`protocolo público: ${pub.status}, histórico ${pub.historico.map((h) => h.status).join(' > ')}, sem triagem/contrato/foto`);
+assert.equal(await api.consultarProtocolo('ZEL-NAOEXISTE'), null);
+ok('protocolo inexistente: null');
+
+const vivo = await api.consultarPncpAoVivo();
+ok(`PNCP ao vivo: ${JSON.stringify(vivo)}`);
+
+await vite.close();
+console.log('TUDO OK');

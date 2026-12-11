@@ -1,6 +1,10 @@
-# Zeladoria por Foto
+# Olho Vivo
 
-Protótipo de hackathon (prova de conceito). Tema: "De dados públicos a um novo produto".
+Protótipo de hackathon (prova de conceito), time 11. Tema: "De dados públicos a um novo produto". O repositório ainda se chama Zeladoria-por-foto.
+
+Duas áreas:
+- **Olho Vivo Cidadão:** app no celular para registrar o problema e acompanhar o protocolo.
+- **Olho Vivo Gestão:** sistema da secretaria de obras, com cara de ERP.
 
 Um app para prefeituras que liga cada problema na rua ao contrato de manutenção que cobre aquele serviço, usando os contratos publicados no PNCP. O produto é genérico: cada prefeitura entra pelo seu CNPJ. O caso da demo é Joinville/SC.
 
@@ -106,7 +110,7 @@ App nativo, login, modo offline, multa e medição, licitações, IBGE, ligaçã
 
 | Pasta ou arquivo | Situação |
 |---|---|
-| `client/` | Front em React + Vite, ainda com dados mockados. As telas do cidadão e do painel são da etapa 1 e vão ser simplificadas para o escopo atual. |
+| `client/` | Front em React + Vite. As telas do Olho Vivo Cidadão e do Olho Vivo Gestão estão prontas no modo demonstração, com os contratos reais e as ocorrências de exemplo. Ver `client/MOCKS.md`. |
 | `server/` | Back em Node + Express. Ainda não existe. |
 | `scripts/gerar-fixture-pncp.ps1` | Gera o arquivo de contratos reais a partir do PNCP. |
 | `.kiro/specs/` e `PROMPT.md` | Versão anterior (app do cidadão, Florianópolis e Araranguá). Não valem para o escopo atual. |
