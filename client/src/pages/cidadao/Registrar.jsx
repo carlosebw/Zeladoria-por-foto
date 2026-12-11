@@ -8,6 +8,32 @@ import { copiarTexto, prepararFoto } from '../../utils.js';
 const LIMITE = 280;
 const Reconhecimento = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
 
+const PRECISAO_BOA = 30; // metros
+const PRECISAO_MEDIA = 100;
+const TEMPO_GPS_MS = 8000;
+
+const MSG_VOZ = {
+  'not-allowed': 'Você não permitiu o microfone. Libere nas configurações do navegador ou escreva a descrição.',
+  'service-not-allowed': 'O navegador não liberou o ditado. Escreva a descrição.',
+  'no-speech': 'Não ouvi nada. Toque no microfone e fale de novo.',
+  'audio-capture': 'Nenhum microfone encontrado. Escreva a descrição.',
+  network: 'O ditado precisa de internet. Escreva a descrição.',
+  aborted: '',
+};
+
+const fmtTempo = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+// Precisão do GPS em linguagem simples.
+function sobrePrecisao(m) {
+  if (m <= PRECISAO_BOA) return { nivel: 'boa', titulo: 'Precisão boa', texto: `O ponto marcado está a até ${m} m de onde você está.` };
+  if (m <= PRECISAO_MEDIA) return { nivel: 'media', titulo: 'Precisão média', texto: `O ponto pode estar a até ${m} m de onde você está.` };
+  return {
+    nivel: 'baixa',
+    titulo: 'Precisão baixa',
+    texto: `O ponto pode estar a até ${m} m de onde você está, mais ou menos um quarteirão. Confira o bairro e o ponto de referência.`,
+  };
+}
+
 export default function Registrar() {
   const [foto, setFoto] = useState(null); // { blob, dataUrl }
   const [descricao, setDescricao] = useState('');
@@ -19,11 +45,31 @@ export default function Registrar() {
   const [erro, setErro] = useState('');
   const [resultado, setResultado] = useState(null);
   const [ouvindo, setOuvindo] = useState(false);
+  const [segundos, setSegundos] = useState(0);
+  const [erroVoz, setErroVoz] = useState('');
   const [site, setSite] = useState(''); // isca anti-spam: pessoa não vê nem preenche
   const inputFoto = useRef(null);
   const reconhecimento = useRef(null);
+  const textoAntes = useRef(''); // o que já estava escrito quando o ditado começou
+  const vigiaGps = useRef(null);
+  const limiteGps = useRef(null);
 
-  useEffect(() => () => reconhecimento.current?.abort?.(), []);
+  useEffect(
+    () => () => {
+      reconhecimento.current?.abort?.();
+      pararGps();
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+
+  // Cronômetro do ditado.
+  useEffect(() => {
+    if (!ouvindo) return undefined;
+    setSegundos(0);
+    const t = setInterval(() => setSegundos((s) => s + 1), 1000);
+    return () => clearInterval(t);
+  }, [ouvindo]);
 
   async function aoEscolherFoto(e) {
     const arquivo = e.target.files?.[0];
@@ -36,44 +82,81 @@ export default function Registrar() {
     }
   }
 
+  function pararGps() {
+    if (vigiaGps.current != null) navigator.geolocation?.clearWatch(vigiaGps.current);
+    vigiaGps.current = null;
+    clearTimeout(limiteGps.current);
+  }
+
+  // O primeiro ponto do celular costuma vir da rede, com precisão ruim. Por isso o GPS fica
+  // ligado alguns segundos e guarda o melhor ponto, mostrando a precisão melhorar na tela.
   function pegarLocalizacao() {
     if (!navigator.geolocation || !window.isSecureContext) {
       setLocal({ estado: 'erro', msg: 'A localização só funciona em endereço seguro (https ou localhost). Informe o bairro.' });
       return;
     }
+    pararGps();
     setLocal({ estado: 'buscando' });
-    navigator.geolocation.getCurrentPosition(
-      (p) =>
-        setLocal({
-          estado: 'ok',
-          valor: {
-            lat: Number(p.coords.latitude.toFixed(5)),
-            lng: Number(p.coords.longitude.toFixed(5)),
-            precisao_m: Math.round(p.coords.accuracy),
-          },
-        }),
-      () => setLocal({ estado: 'erro', msg: 'Não foi possível pegar a localização. Informe o bairro.' }),
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+    let melhor = null;
+    const concluir = (msgSemPonto) => {
+      pararGps();
+      setLocal(melhor ? { estado: 'ok', valor: melhor } : { estado: 'erro', msg: msgSemPonto });
+    };
+    vigiaGps.current = navigator.geolocation.watchPosition(
+      (p) => {
+        const v = {
+          lat: Number(p.coords.latitude.toFixed(5)),
+          lng: Number(p.coords.longitude.toFixed(5)),
+          precisao_m: Math.round(p.coords.accuracy),
+        };
+        if (!melhor || v.precisao_m < melhor.precisao_m) {
+          melhor = v;
+          setLocal({ estado: 'buscando', valor: v });
+        }
+        if (v.precisao_m <= PRECISAO_BOA) concluir();
+      },
+      (e) =>
+        concluir(
+          e.code === 1
+            ? 'Você não permitiu o uso da localização. Libere nas configurações do navegador ou informe só o bairro.'
+            : 'Não foi possível pegar a localização. Tente em um lugar aberto ou informe só o bairro.',
+        ),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
+    );
+    limiteGps.current = setTimeout(
+      () => concluir('A localização demorou demais. Tente em um lugar aberto ou informe só o bairro.'),
+      TEMPO_GPS_MS,
     );
   }
 
+  // Ditado: o texto aparece enquanto a pessoa fala (resultados parciais) e a tela mostra
+  // que o microfone está ligado. Para sozinho depois de uma pausa; tocar de novo continua o texto.
   function ditar() {
     if (ouvindo) {
       reconhecimento.current?.stop();
       return;
     }
+    setErroVoz('');
     const r = new Reconhecimento();
     r.lang = 'pt-BR';
-    r.interimResults = false;
+    r.interimResults = true;
+    r.continuous = false;
+    r.maxAlternatives = 1;
+    textoAntes.current = descricao.trim();
     r.onresult = (ev) => {
-      const texto = Array.from(ev.results).map((x) => x[0].transcript).join(' ');
-      setDescricao((d) => `${d ? `${d} ` : ''}${texto}`.slice(0, LIMITE));
+      const falado = Array.from(ev.results).map((x) => x[0].transcript).join(' ').trim();
+      const junto = [textoAntes.current, falado].filter(Boolean).join(' ');
+      setDescricao(junto.slice(0, LIMITE));
     };
+    r.onerror = (ev) => setErroVoz(MSG_VOZ[ev.error] || 'Não foi possível usar o ditado. Escreva a descrição.');
     r.onend = () => setOuvindo(false);
-    r.onerror = () => setOuvindo(false);
     reconhecimento.current = r;
-    setOuvindo(true);
-    r.start();
+    try {
+      r.start();
+      setOuvindo(true);
+    } catch {
+      setErroVoz('Não foi possível ligar o microfone. Escreva a descrição.');
+    }
   }
 
   async function enviar(e) {
@@ -106,6 +189,8 @@ export default function Registrar() {
   }
 
   function recomecar() {
+    pararGps();
+    reconhecimento.current?.abort?.();
     setFoto(null);
     setDescricao('');
     setBairro('');
@@ -156,13 +241,16 @@ export default function Registrar() {
             maxLength={LIMITE}
             value={descricao}
             onChange={(e) => setDescricao(e.target.value)}
-            placeholder="Ex.: boca de lobo entupida, água invadindo a calçada"
+            readOnly={ouvindo}
+            className={ouvindo ? 'gravando' : ''}
+            placeholder={ouvindo ? 'Pode falar…' : 'Ex.: boca de lobo entupida, água invadindo a calçada'}
           />
           {podeDitar && (
             <button
               type="button"
               className={`btn-icone ${ouvindo ? 'ativo' : ''}`}
               onClick={ditar}
+              aria-pressed={ouvindo}
               aria-label={ouvindo ? 'Parar de ditar' : 'Ditar a descrição'}
               title={ouvindo ? 'Parar de ditar' : 'Ditar a descrição'}
             >
@@ -170,8 +258,20 @@ export default function Registrar() {
             </button>
           )}
         </div>
+        {ouvindo && (
+          <div className="gravando-status" role="status" aria-live="polite">
+            <span className="gravando-ponto" aria-hidden="true" />
+            <span className="gravando-ondas" aria-hidden="true">
+              <i /><i /><i /><i /><i />
+            </span>
+            <span>
+              <strong>Ouvindo {fmtTempo(segundos)}</strong> · fale a descrição. Toque no microfone para parar.
+            </span>
+          </div>
+        )}
+        {erroVoz && <span className="dica dica-erro">{erroVoz}</span>}
         <span className="dica">
-          {ouvindo ? 'Ouvindo… fale a descrição. O áudio não é gravado. ' : ''}
+          {ouvindo ? 'O áudio não é gravado nem enviado à prefeitura, só o texto. ' : ''}
           {descricao.length}/{LIMITE}
         </span>
       </label>
@@ -188,16 +288,26 @@ export default function Registrar() {
 
       <div className="campo">
         <span className="campo-rotulo">Localização (opcional)</span>
-        {local.estado === 'ok' ? (
-          <p className="aviso aviso-ok">
-            <Icone nome="pin" tamanho={18} /> Localização registrada (precisão de {local.valor.precisao_m} m).
-          </p>
-        ) : (
-          <button type="button" className="btn btn-secundario" onClick={pegarLocalizacao} disabled={local.estado === 'buscando'}>
-            <Icone nome="pin" tamanho={18} /> {local.estado === 'buscando' ? 'Buscando…' : 'Usar minha localização'}
+        {local.estado === 'ok' && <CartaoLocal valor={local.valor} aoAtualizar={pegarLocalizacao} aoRemover={() => setLocal({ estado: 'nenhum' })} />}
+        {local.estado === 'buscando' && (
+          <div className="local-card buscando" role="status" aria-live="polite">
+            <div className="local-titulo">
+              <span className="girando" aria-hidden="true" />
+              <strong>Buscando sua localização…</strong>
+            </div>
+            <p className="dica">
+              {local.valor
+                ? `Precisão atual: ${local.valor.precisao_m} m. Melhorando por alguns segundos…`
+                : 'Se o navegador perguntar, toque em "Permitir".'}
+            </p>
+          </div>
+        )}
+        {(local.estado === 'nenhum' || local.estado === 'erro') && (
+          <button type="button" className="btn btn-secundario" onClick={pegarLocalizacao}>
+            <Icone nome="pin" tamanho={18} /> {local.estado === 'erro' ? 'Tentar de novo' : 'Usar minha localização'}
           </button>
         )}
-        {local.estado === 'erro' && <span className="dica">{local.msg}</span>}
+        {local.estado === 'erro' && <span className="dica dica-erro">{local.msg}</span>}
       </div>
 
       {/* Isca anti-spam: fora da tela, fora do Tab e escondida do leitor de tela. Só robô preenche. */}
@@ -222,6 +332,39 @@ export default function Registrar() {
         Voltar
       </Link>
     </form>
+  );
+}
+
+// Mostra o que foi registrado, em linguagem simples, e o que a pessoa pode fazer.
+function CartaoLocal({ valor, aoAtualizar, aoRemover }) {
+  const p = sobrePrecisao(valor.precisao_m);
+  // Só abre o mapa se a pessoa tocar no link: nada é enviado a outro site antes disso.
+  const mapa = `https://www.openstreetmap.org/?mlat=${valor.lat}&mlon=${valor.lng}#map=18/${valor.lat}/${valor.lng}`;
+  return (
+    <div className={`local-card ${p.nivel}`} role="status">
+      <div className="local-titulo">
+        <Icone nome={p.nivel === 'baixa' ? 'alerta' : 'check'} tamanho={18} />
+        <strong>Localização registrada · {p.titulo}</strong>
+      </div>
+      <p>{p.texto}</p>
+      {p.nivel !== 'boa' && (
+        <p className="dica">Para melhorar: ligue o GPS do celular, fique em um lugar aberto e toque em "Atualizar".</p>
+      )}
+      <p className="dica">
+        A prefeitura usa o ponto para achar o local e juntar avisos do mesmo problema. Ele não aparece para outras pessoas.
+      </p>
+      <div className="local-acoes">
+        <a className="btn btn-secundario btn-pequeno" href={mapa} target="_blank" rel="noreferrer noopener">
+          <Icone nome="externo" tamanho={16} /> Ver no mapa
+        </a>
+        <button type="button" className="btn btn-secundario btn-pequeno" onClick={aoAtualizar}>
+          <Icone nome="pin" tamanho={16} /> Atualizar
+        </button>
+        <button type="button" className="botao-link" onClick={aoRemover}>
+          Remover localização
+        </button>
+      </div>
+    </div>
   );
 }
 
