@@ -1,11 +1,8 @@
 // ============================================================
 // DADOS DO MODO DEMONSTRAÇÃO. Veja client/MOCKS.md.
-// - Contratos: REAIS, tirados do PNCP por scripts/gerar-fixture-pncp.ps1.
+// - Contratos: REAIS (src/api/contratosLocais.js lê a fixture do PNCP).
 // - Ocorrências, fotos e classificação: de exemplo.
 // ============================================================
-import FIXTURE from './contratos_joinville_2026.json';
-
-export const FIXTURE_CONTRATOS = FIXTURE;
 
 // MOCK-1: classificação por regras de palavras na descrição. Real: IA no back.
 // A ordem importa: a primeira regra que casar vence.
@@ -167,5 +164,18 @@ export const OCORRENCIAS_SEED = [
     passos: [['recebida', 0]],
     confirmacoes: 0,
     ia: { tipo: 'outros', prioridade: 'media', justificativa: 'A descrição não permite identificar o tipo de problema com segurança.', modo: 'regra', confianca: 0.3 },
+  },
+  {
+    id: 8,
+    protocolo: 'ZEL-EXEMPLO8',
+    diasAtras: 1,
+    semFoto: true,
+    descricao: 'Buraco grande no asfalto da avenida, carros freando em cima. Estou dirigindo, não deu para tirar foto.',
+    bairro: 'Boa Vista',
+    endereco: 'Avenida, sentido centro',
+    status: 'recebida',
+    passos: [['recebida', 1]],
+    confirmacoes: 1,
+    ia: { tipo: 'buraco', prioridade: 'alta', justificativa: 'Buraco em via com tráfego, com risco de acidente. Registro sem foto: classificado só pelo texto.', modo: 'regra', confianca: 0.52 },
   },
 ];

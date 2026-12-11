@@ -14,7 +14,7 @@ export default function CidadaoLayout() {
         <Outlet />
       </main>
       <footer className="cidadao-rodape">
-        <span>Prefeitura de Joinville</span>
+        <Link to="/privacidade">Privacidade</Link>
         <Link to="/gestao">Acesso da prefeitura</Link>
       </footer>
     </div>

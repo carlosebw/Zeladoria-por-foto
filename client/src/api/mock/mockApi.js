@@ -1,29 +1,39 @@
 // API do modo demonstração. Mesmas funções e formatos de realApi.js (ETAPAS.md, seção 4).
-// Contratos: reais (fixture do PNCP). Ocorrências: localStorage, relido a cada operação,
+// Contratos: reais (contratosLocais.js). Ocorrências: localStorage, relido a cada operação,
 // para as telas do cidadão e da gestão verem os mesmos dados em abas do mesmo navegador.
+import { REGRAS_TRIAGEM, PALAVRAS_RISCO, PALAVRAS_FOTO_INVALIDA, OCORRENCIAS_SEED, fotoExemplo } from './mockData.js';
 import {
-  FIXTURE_CONTRATOS,
-  REGRAS_TRIAGEM,
-  PALAVRAS_RISCO,
-  PALAVRAS_FOTO_INVALIDA,
-  OCORRENCIAS_SEED,
-  fotoExemplo,
-} from './mockData.js';
-import { CATEGORIAS, LIMITACOES_PADRAO, STATUS, PRIORIDADES } from '../../constants.js';
+  CATEGORIAS,
+  DIAS_RETENCAO_APOS_RESOLUCAO,
+  FATOR_CONFIANCA_SEM_FOTO,
+  PRIORIDADES,
+  STATUS,
+} from '../../constants.js';
+import { MUNICIPIO_DEMO } from '../../municipios.js';
 import { apagarSessao, guardarSessao, lerSessao } from '../sessao.js';
 import {
+  adicionarMunicipioPorCnpj as adicionarLocal,
+  contratosLocais,
+  importarMunicipio as importarLocal,
+  listarMunicipiosLocais,
+  metaLocal,
+  pncpAoVivoLocal,
+  radarLocal,
+} from '../contratosLocais.js';
+import {
   agoraISO,
-  diasParaVencer,
-  situacaoContrato,
-  semAcento,
-  distanciaMetros,
-  diasEntre,
-  hojeISO,
+  arredondarCoordenada,
   categoriaEfetiva,
+  diasEntre,
+  distanciaMetros,
+  hojeISO,
+  mascararDadosPessoais,
+  semAcento,
 } from '../../utils.js';
 
-const KEY = 'olhovivo_mock_v1';
+const KEY = 'olhovivo_mock_v2';
 const esperar = (ms = 200) => new Promise((r) => setTimeout(r, ms));
+export const TEXTO_ELIMINADO = '[eliminado pela política de retenção]';
 
 // ---------------- Estado das ocorrências ----------------
 
@@ -38,9 +48,10 @@ function estadoInicial() {
     return {
       id: s.id,
       protocolo: s.protocolo,
+      municipio: MUNICIPIO_DEMO,
       criada_em: historico[0].em,
       atualizada_em: historico[historico.length - 1].em,
-      foto: fotoExemplo(s.ia.tipo, CATEGORIAS[s.ia.tipo]),
+      foto: s.semFoto ? null : fotoExemplo(s.ia.tipo, CATEGORIAS[s.ia.tipo]),
       descricao: s.descricao,
       bairro: s.bairro,
       endereco: s.endereco,
@@ -60,16 +71,35 @@ function estadoInicial() {
   return { ocorrencias, proximoId: 100 };
 }
 
+// Retenção (LGPD, art. 15 e 16): depois de X dias da resolução, apaga foto, descrição, referência e localização.
+// Ficam protocolo, tipo, bairro e datas, sem dado pessoal, para estatística e prestação de contas.
+function aplicarRetencao(estado) {
+  let mudou = false;
+  const hoje = hojeISO();
+  for (const o of estado.ocorrencias) {
+    if (o.status !== 'resolvida' || o.eliminado_em) continue;
+    const resolvida = [...o.historico].reverse().find((h) => h.status === 'resolvida');
+    if (!resolvida || diasEntre(resolvida.em.slice(0, 10), hoje) < DIAS_RETENCAO_APOS_RESOLUCAO) continue;
+    Object.assign(o, { foto: null, descricao: TEXTO_ELIMINADO, endereco: '', localizacao: null, eliminado_em: agoraISO() });
+    mudou = true;
+  }
+  return mudou;
+}
+
 function ler() {
+  let estado = null;
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) estado = JSON.parse(raw);
   } catch {
     /* estado corrompido: recria abaixo */
   }
-  const novo = estadoInicial();
-  gravar(novo);
-  return novo;
+  if (!estado) {
+    estado = estadoInicial();
+    gravar(estado);
+  }
+  if (aplicarRetencao(estado)) gravar(estado);
+  return estado;
 }
 
 function gravar(estado) {
@@ -87,39 +117,39 @@ export function reiniciarDemo() {
 
 // ---------------- Classificação (simula a IA) ----------------
 
-function classificar(descricao) {
+function classificar(descricao, temFoto) {
   const texto = semAcento(descricao);
-  if (PALAVRAS_FOTO_INVALIDA.test(texto)) return { valida: false };
+  if (temFoto && PALAVRAS_FOTO_INVALIDA.test(texto)) return { valida: false };
   const regra = REGRAS_TRIAGEM.find((r) => r.re.test(texto));
   const risco = PALAVRAS_RISCO.test(texto);
-  if (!regra) {
-    return {
-      valida: true,
-      ia: {
+  const ia = regra
+    ? {
+        tipo: regra.categoria,
+        prioridade: risco ? 'alta' : regra.prioridade,
+        justificativa: risco ? `${regra.justificativa} Há sinal de risco na descrição.` : regra.justificativa,
+        modo: 'regra',
+        confianca: risco ? 0.86 : 0.74,
+      }
+    : {
         tipo: 'outros',
         prioridade: risco ? 'alta' : 'media',
         justificativa: 'A descrição não permite identificar o tipo de problema com segurança.',
         modo: 'regra',
         confianca: 0.3,
-      },
-    };
+      };
+  if (!temFoto) {
+    // Sem foto a classificação depende só do texto: confiança menor e revisão do fiscal.
+    ia.confianca = Math.round(ia.confianca * FATOR_CONFIANCA_SEM_FOTO * 100) / 100;
+    ia.justificativa = `${ia.justificativa} Registro sem foto: classificado só pelo texto.`;
   }
-  return {
-    valida: true,
-    ia: {
-      tipo: regra.categoria,
-      prioridade: risco ? 'alta' : regra.prioridade,
-      justificativa: risco ? `${regra.justificativa} Há sinal de risco na descrição.` : regra.justificativa,
-      modo: 'regra',
-      confianca: risco ? 0.86 : 0.74,
-    },
-  };
+  return { valida: true, ia };
 }
 
 // Mesmo problema já registrado? (governança: unicidade)
-// Critério: mesmo tipo, ainda aberta, nos últimos 7 dias, e mesmo bairro ou a até 150 m.
+// Critério: mesma cidade, mesmo tipo, ainda aberta, nos últimos 7 dias, e mesmo bairro ou a até 150 m.
 function acharDuplicada(ocorrencias, nova) {
   return ocorrencias.find((o) => {
+    if ((o.municipio || MUNICIPIO_DEMO) !== nova.municipio) return false;
     if (o.status === 'resolvida') return false;
     if (categoriaEfetiva(o) !== nova.ia.tipo || nova.ia.tipo === 'outros') return false;
     if (diasEntre(o.criada_em.slice(0, 10), hojeISO()) > 7) return false;
@@ -135,143 +165,79 @@ function protocoloNovo() {
   return `ZEL-${cod}`;
 }
 
-// ---------------- Contratos ----------------
+// ---------------- Municípios e contratos ----------------
 
-function contratosVigentes() {
-  const hoje = hojeISO();
-  return FIXTURE_CONTRATOS.contratos
-    .map((c) => {
-      const dias = diasParaVencer(c.vigencia_fim, hoje);
-      return { ...c, dias_para_vencer: dias, situacao: situacaoContrato(dias) };
-    })
-    .filter((c) => c.dias_para_vencer >= 0)
-    .sort((a, b) => a.vigencia_fim.localeCompare(b.vigencia_fim) || a.id_pncp.localeCompare(b.id_pncp));
+// No modo demonstração todas as cidades recebem ocorrências (ficam no navegador).
+export async function listarMunicipios() {
+  await esperar(50);
+  return listarMunicipiosLocais().map((m) => ({ ...m, ocorrencias: true }));
 }
 
-// O mesmo CNPJ aparece com grafias diferentes no PNCP: usa a mais frequente.
-function nomePorCnpj(contratos) {
-  const contagem = {};
-  for (const c of contratos) {
-    const k = c.empresa.cnpj;
-    contagem[k] = contagem[k] || {};
-    contagem[k][c.empresa.nome] = (contagem[k][c.empresa.nome] || 0) + 1;
-  }
-  const nomes = {};
-  for (const [cnpj, porNome] of Object.entries(contagem)) {
-    nomes[cnpj] = Object.entries(porNome).sort((a, b) => b[1] - a[1])[0][0];
-  }
-  return nomes;
-}
+export const importarMunicipio = (ibge, aoProgresso) => importarLocal(ibge, aoProgresso);
+export const adicionarMunicipioPorCnpj = (cnpj) => adicionarLocal(cnpj);
 
-function agruparPorEmpresa(contratos) {
-  const nomes = nomePorCnpj(contratos);
-  const grupos = new Map();
-  for (const c of contratos) {
-    const cnpj = c.empresa.cnpj;
-    if (!grupos.has(cnpj)) grupos.set(cnpj, { cnpj, nome: nomes[cnpj], contratos: [] });
-    grupos.get(cnpj).contratos.push({ ...c, empresa: { nome: nomes[cnpj], cnpj } });
-  }
-  return [...grupos.values()];
-}
-
-// ---------------- Público (metadados e contratos) ----------------
-
-export async function obterMeta() {
+export async function obterMeta({ municipio = MUNICIPIO_DEMO } = {}) {
   await esperar(80);
-  const m = FIXTURE_CONTRATOS.meta;
-  return {
-    fonte: m.fonte,
-    municipio: m.municipio,
-    cnpj_orgao: m.cnpj_orgao,
-    janela: m.janela,
-    data_recorte: m.data_recorte,
-    baixado_em: m.baixado_em,
-    total_registros: m.total_registros,
-    limitacoes: LIMITACOES_PADRAO,
-    modo_demo: true,
-  };
+  return { ...metaLocal(municipio), modo_demo: true };
 }
 
-export async function listarContratos({ categoria } = {}) {
+export async function listarContratos({ categoria, municipio = MUNICIPIO_DEMO } = {}) {
   await esperar(150);
-  if (categoria && !CATEGORIAS[categoria]) throw new Error('Categoria inválida.');
-  const lista = contratosVigentes().filter((c) => !categoria || c.categoria === categoria);
-  return {
-    data_recorte: FIXTURE_CONTRATOS.meta.data_recorte,
-    categoria: categoria || null,
-    total: lista.length,
-    por_empresa: agruparPorEmpresa(lista),
-  };
+  return contratosLocais(municipio, categoria);
 }
 
-export async function obterRadar() {
+export async function obterRadar({ municipio = MUNICIPIO_DEMO } = {}) {
   await esperar(150);
-  const vigentes = contratosVigentes();
-  const nomes = nomePorCnpj(vigentes);
-  const linhas = Object.keys(CATEGORIAS)
-    .filter((c) => c !== 'outros')
-    .map((categoria) => {
-      const lista = vigentes.filter((c) => c.categoria === categoria);
-      return {
-        categoria,
-        vigentes: lista.length,
-        vence_90d: lista.filter((c) => c.situacao === 'vence_90d').length,
-        valor_vigente: Math.round(lista.reduce((s, c) => s + c.valor, 0) * 100) / 100,
-        proximo_vencimento: lista[0]?.vigencia_fim || null,
-        empresas: [...new Set(lista.map((c) => nomes[c.empresa.cnpj]))],
-      };
-    });
-  return { data_recorte: FIXTURE_CONTRATOS.meta.data_recorte, limite_dias: 90, linhas };
+  return radarLocal(municipio);
 }
 
 // O PNCP aceita chamadas do navegador (CORS liberado), então esta chamada é real mesmo no modo demonstração.
-export async function consultarPncpAoVivo() {
-  const m = FIXTURE_CONTRATOS.meta;
-  const [ini, fim] = m.janela.map((d) => d.replaceAll('-', ''));
-  const url = `https://pncp.gov.br/api/consulta/v1/contratos?dataInicial=${ini}&dataFinal=${fim}&cnpjOrgao=${m.cnpj_orgao}&pagina=1&tamanhoPagina=10`;
-  const controle = new AbortController();
-  const timer = setTimeout(() => controle.abort(), 15000);
-  const inicio = performance.now();
-  try {
-    const r = await fetch(url, { signal: controle.signal });
-    if (!r.ok) throw new Error(`PNCP respondeu ${r.status}`);
-    const j = await r.json();
-    return { ok: true, total_registros: j.totalRegistros, ms: Math.round(performance.now() - inicio) };
-  } catch (e) {
-    const motivo = e.name === 'AbortError' ? 'PNCP não respondeu em 15 s' : e.message;
-    return { ok: false, erro: `${motivo}. Usando o cache de ${m.data_recorte.split('-').reverse().join('/')}.` };
-  } finally {
-    clearTimeout(timer);
-  }
-}
+export const consultarPncpAoVivo = ({ municipio = MUNICIPIO_DEMO } = {}) => pncpAoVivoLocal(municipio);
 
 // ---------------- Cidadão ----------------
 
-// `foto` chega já preparada pela tela: { blob, dataUrl }, reduzida e sem EXIF.
-export async function criarOcorrencia({ foto, descricao, bairro, endereco, localizacao, consentimentoVersao, site = '' }) {
+// `foto` chega preparada pela tela ({ blob, dataUrl }, reduzida e sem EXIF) ou null quando a pessoa envia sem foto.
+export async function criarOcorrencia({
+  foto,
+  descricao,
+  bairro,
+  endereco,
+  localizacao,
+  consentimentoVersao,
+  municipio = MUNICIPIO_DEMO,
+  site = '',
+}) {
   await esperar(500);
   // Isca preenchida (robô): finge que deu certo e não grava nada, como o back.
   if (site.trim()) return { id: 0, protocolo: protocoloNovo(), confirmacao: false };
-  if (!foto?.dataUrl) throw new Error('Tire ou escolha uma foto do problema.');
   if (!descricao?.trim()) throw new Error('Descreva o problema em poucas palavras.');
   if (!bairro?.trim()) throw new Error('Informe o bairro.');
-  if (!consentimentoVersao) throw new Error('Confirme o aviso sobre a foto.');
+  if (!consentimentoVersao) throw new Error('Confirme o aviso de privacidade.');
 
-  const triagem = classificar(descricao);
+  const temFoto = Boolean(foto?.dataUrl);
+  // Defesa em profundidade: a tela já mascara, o mock mascara de novo (como o back deve fazer).
+  const desc = mascararDadosPessoais(descricao.trim()).texto.slice(0, 280);
+  const ref = mascararDadosPessoais((endereco || '').trim()).texto;
+  const triagem = classificar(desc, temFoto);
   if (!triagem.valida) {
-    const e = new Error('Esta foto não parece mostrar um problema na rua. Tire outra foto do local.');
+    const e = new Error('Esta foto não parece mostrar um problema na rua. Tire outra foto do local ou envie sem foto.');
     e.codigo = 'foto_invalida';
     throw e;
   }
 
   const estado = ler();
   const agora = agoraISO();
-  const nova = { ia: triagem.ia, bairro: bairro.trim(), localizacao: localizacao || null };
+  const local = localizacao
+    ? { lat: arredondarCoordenada(localizacao.lat), lng: arredondarCoordenada(localizacao.lng), precisao_m: localizacao.precisao_m }
+    : null;
+  const nova = { ia: triagem.ia, bairro: bairro.trim(), localizacao: local, municipio };
 
   const mae = acharDuplicada(estado.ocorrencias, nova);
   if (mae) {
     mae.confirmacoes = (mae.confirmacoes || 0) + 1;
     mae.atualizada_em = agora;
+    // Uma confirmação com foto completa um registro que chegou sem foto.
+    if (!mae.foto && temFoto) mae.foto = foto.dataUrl;
     gravar(estado);
     return { id: mae.id, protocolo: mae.protocolo, confirmacao: true };
   }
@@ -281,13 +247,14 @@ export async function criarOcorrencia({ foto, descricao, bairro, endereco, local
   estado.ocorrencias.unshift({
     id,
     protocolo,
+    municipio,
     criada_em: agora,
     atualizada_em: agora,
-    foto: foto.dataUrl,
-    descricao: descricao.trim().slice(0, 280),
+    foto: temFoto ? foto.dataUrl : null,
+    descricao: desc,
     bairro: bairro.trim(),
-    endereco: (endereco || '').trim(),
-    localizacao: localizacao || null,
+    endereco: ref,
+    localizacao: local,
     status: 'recebida',
     ia: triagem.ia,
     tipo: null,
@@ -308,7 +275,7 @@ export async function consultarProtocolo(protocolo) {
   const alvo = (protocolo || '').trim().toUpperCase();
   const o = ler().ocorrencias.find((x) => x.protocolo === alvo);
   if (!o) return null;
-  // Só o que o cidadão precisa ver: nada de triagem interna nem de contrato.
+  // Só o que o cidadão precisa ver: nada de triagem interna, contrato, foto ou localização.
   return {
     protocolo: o.protocolo,
     status: o.status,
@@ -339,9 +306,9 @@ export const sessaoAtual = () => lerSessao();
 
 // ---------------- Gestão ----------------
 
-export async function listarOcorrencias() {
+export async function listarOcorrencias({ municipio = MUNICIPIO_DEMO } = {}) {
   await esperar(150);
-  return ler().ocorrencias;
+  return ler().ocorrencias.filter((o) => (o.municipio || MUNICIPIO_DEMO) === municipio);
 }
 
 export async function obterOcorrencia(id) {
@@ -369,4 +336,3 @@ export async function atualizarOcorrencia(id, patch) {
   gravar(estado);
   return o;
 }
-

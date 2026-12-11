@@ -4,11 +4,18 @@ import { CATEGORIAS, PRIORIDADES, STATUS, SITUACOES_CONTRATO, USE_MOCKS } from '
 
 // ---------------- Dados compartilhados ----------------
 
-export function useMeta() {
+export function useMeta(municipio, versao = 0) {
   const [meta, setMeta] = useState(null);
   useEffect(() => {
-    api.obterMeta().then(setMeta).catch(() => setMeta(null));
-  }, []);
+    let ativo = true;
+    api
+      .obterMeta({ municipio })
+      .then((m) => ativo && setMeta(m))
+      .catch(() => ativo && setMeta(null));
+    return () => {
+      ativo = false;
+    };
+  }, [municipio, versao]);
   return meta;
 }
 
@@ -79,6 +86,10 @@ const ICONES = {
   microfone: <><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></>,
   externo: <><path d="M14 4h6v6M20 4l-9 9" /><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5" /></>,
   usuarios: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5" /></>,
+  escudo: <><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></>,
+  cidade: <><path d="M3 21h18" /><path d="M5 21V8l5-3v16" /><path d="M10 21V11h9v10" /><path d="M13 14h3M13 17h3M7 10h1M7 13h1M7 16h1" /></>,
+  download: <><path d="M12 4v11" /><path d="M7.5 10.5L12 15l4.5-4.5" /><path d="M4 19h16" /></>,
+  semFoto: <><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><path d="M3 3l18 18" /></>,
   sem: <><circle cx="12" cy="12" r="9" /><path d="M5.6 5.6l12.8 12.8" /></>,
 };
 

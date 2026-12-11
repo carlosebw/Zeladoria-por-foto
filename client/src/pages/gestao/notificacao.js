@@ -1,5 +1,5 @@
 // Textos da notificação escritos pelo time (a IA não escreve a notificação).
-import { CATEGORIAS, PREFEITURA, PRIORIDADES } from '../../constants.js';
+import { CATEGORIAS, PRIORIDADES } from '../../constants.js';
 import { fmtCnpj, fmtData, fmtDataHora } from '../../utils.js';
 
 function localDaOcorrencia(o) {
@@ -9,13 +9,13 @@ function localDaOcorrencia(o) {
   return partes.join(', ');
 }
 
-export function rascunhoParaEmpresa(o, tipo, prioridade, contrato) {
+export function rascunhoParaEmpresa(o, tipo, prioridade, contrato, prefeitura) {
   return [
     `Assunto: Notificação de ocorrência ${o.protocolo} – Contrato nº ${contrato.numero}`,
     '',
     `À ${contrato.empresa.nome} (CNPJ ${fmtCnpj(contrato.empresa.cnpj)}),`,
     '',
-    `A ${PREFEITURA} registrou a ocorrência ${o.protocolo}, do tipo ${CATEGORIAS[tipo]}, com prioridade ${PRIORIDADES[prioridade].toLowerCase()}, no ${localDaOcorrencia(o)}, em ${fmtDataHora(o.criada_em)}.`,
+    `A ${prefeitura} registrou a ocorrência ${o.protocolo}, do tipo ${CATEGORIAS[tipo]}, com prioridade ${PRIORIDADES[prioridade].toLowerCase()}, no ${localDaOcorrencia(o)}, em ${fmtDataHora(o.criada_em)}.`,
     '',
     `Descrição do registro: "${o.descricao}"`,
     '',
@@ -26,11 +26,11 @@ export function rascunhoParaEmpresa(o, tipo, prioridade, contrato) {
     'Atenciosamente,',
     '[nome do fiscal]',
     'Fiscal de contrato – Secretaria de obras',
-    PREFEITURA,
+    prefeitura,
   ].join('\n');
 }
 
-export function rascunhoSemContrato(o, tipo, prioridade, dataRecorte) {
+export function rascunhoSemContrato(o, tipo, prioridade, dataRecorte, prefeitura) {
   return [
     `Assunto: Ocorrência ${o.protocolo} sem contrato vigente no PNCP – ${CATEGORIAS[tipo]}`,
     '',
@@ -42,6 +42,6 @@ export function rascunhoSemContrato(o, tipo, prioridade, dataRecorte) {
     '',
     '[nome do fiscal]',
     'Fiscal de contrato – Secretaria de obras',
-    PREFEITURA,
+    prefeitura,
   ].join('\n');
 }

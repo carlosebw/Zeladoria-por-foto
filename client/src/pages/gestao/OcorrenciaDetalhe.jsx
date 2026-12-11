@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useOutletContext, useParams } from 'react-router-dom';
 import { api } from '../../api/index.js';
-import { CATEGORIAS, CONFIANCA_MINIMA, PRIORIDADES, STATUS } from '../../constants.js';
+import { CATEGORIAS, CONFIANCA_MINIMA, DIAS_RETENCAO_APOS_RESOLUCAO, PRIORIDADES, STATUS } from '../../constants.js';
 import {
   Carregando,
   Erro,
@@ -11,7 +11,6 @@ import {
   SituacaoEtiqueta,
   StatusEtiqueta,
   categoriaNome,
-  useMeta,
 } from '../../components/ui.jsx';
 import {
   categoriaEfetiva,
@@ -22,12 +21,13 @@ import {
   fmtMoeda,
   haQuanto,
   prioridadeEfetiva,
+  somarDias,
 } from '../../utils.js';
 import { rascunhoParaEmpresa, rascunhoSemContrato } from './notificacao.js';
 
 export default function OcorrenciaDetalhe() {
   const { id } = useParams();
-  const meta = useMeta();
+  const { municipio, prefeitura, meta } = useOutletContext();
   const [o, setO] = useState(undefined);
   const [erro, setErro] = useState('');
   const [tipo, setTipo] = useState('outros');
@@ -66,7 +66,7 @@ export default function OcorrenciaDetalhe() {
     let ativo = true;
     setContratos({ carregando: true, dados: null, erro: '' });
     api
-      .listarContratos({ categoria: tipo })
+      .listarContratos({ categoria: tipo, municipio })
       .then((d) => ativo && setContratos({ carregando: false, dados: d, erro: '' }))
       .catch((e) => ativo && setContratos({ carregando: false, dados: null, erro: e.message }));
     return () => {
@@ -105,9 +105,9 @@ export default function OcorrenciaDetalhe() {
   const confianca = o.ia?.confianca;
 
   const rascunho = contrato
-    ? rascunhoParaEmpresa(o, tipo, prioridade, contrato)
+    ? rascunhoParaEmpresa(o, tipo, prioridade, contrato, prefeitura)
     : semContratoNoPncp
-      ? rascunhoSemContrato(o, tipo, prioridade, meta?.data_recorte || '')
+      ? rascunhoSemContrato(o, tipo, prioridade, meta?.data_recorte || '', prefeitura)
       : '';
 
   return (
@@ -136,7 +136,17 @@ export default function OcorrenciaDetalhe() {
         {/* Coluna da esquerda: o relato */}
         <div className="detalhe-coluna">
           <section className="cartao">
-            <img className="foto-detalhe" src={o.foto} alt="Foto da ocorrência" />
+            {o.foto ? (
+              <img className="foto-detalhe" src={o.foto} alt="Foto da ocorrência" />
+            ) : (
+              <div className="sem-foto">
+                <Icone nome="semFoto" tamanho={32} />
+                <strong>{o.eliminado_em ? 'Foto eliminada pela política de retenção' : 'Registro enviado sem foto'}</strong>
+                {!o.eliminado_em && (
+                  <span className="dica">A classificação usou só o texto. Confirme o tipo e, se precisar, peça uma vistoria antes de notificar.</span>
+                )}
+              </div>
+            )}
             <p className="relato">“{o.descricao}”</p>
             <dl className="dados">
               <dt>Bairro</dt>
@@ -160,9 +170,17 @@ export default function OcorrenciaDetalhe() {
                 )}
               </dd>
               <dt>Confirmações</dt>
-              <dd>{o.confirmacoes > 0 ? `${o.confirmacoes} pessoas relataram o mesmo problema` : 'nenhuma'}</dd>
-              <dt>Consentimento</dt>
+              <dd>{o.confirmacoes === 1 ? 'outra pessoa relatou o mesmo problema' : o.confirmacoes > 1 ? `${o.confirmacoes} pessoas relataram o mesmo problema` : 'nenhuma'}</dd>
+              <dt>Aviso aceito</dt>
               <dd>{o.consentimento ? `versão ${o.consentimento.versao}, ${fmtDataHora(o.consentimento.em)}` : o.exemplo ? 'registro de exemplo' : '—'}</dd>
+              <dt>Dados pessoais</dt>
+              <dd>
+                <span className="com-icone">
+                  <Icone nome="escudo" tamanho={16} /> Sem nome, CPF ou contato. Telefone, e-mail, CPF e placa são removidos do texto.
+                </span>
+              </dd>
+              <dt>Retenção</dt>
+              <dd>{textoRetencao(o)}</dd>
             </dl>
           </section>
 
@@ -365,6 +383,14 @@ export default function OcorrenciaDetalhe() {
       </div>
     </div>
   );
+}
+
+// Política de retenção (LGPD, art. 15 e 16): o fiscal vê quando a foto e o texto deixam de existir.
+function textoRetencao(o) {
+  if (o.eliminado_em) return `Foto, descrição e localização eliminadas em ${fmtDataHora(o.eliminado_em)}.`;
+  const resolvida = [...o.historico].reverse().find((h) => h.status === 'resolvida');
+  if (!resolvida) return `Foto, descrição e localização ficam até ${DIAS_RETENCAO_APOS_RESOLUCAO} dias depois da resolução.`;
+  return `Foto, descrição e localização serão eliminadas em ${fmtData(somarDias(resolvida.em, DIAS_RETENCAO_APOS_RESOLUCAO))}.`;
 }
 
 function Rascunho({ texto, chave, paraEmpresa }) {

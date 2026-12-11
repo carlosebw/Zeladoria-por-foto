@@ -1,7 +1,22 @@
 // Cliente do back real (VITE_USE_MOCKS=false). Mesmas funções e formatos de mock/mockApi.js.
 // Rotas e JSONs: ETAPAS.md, seção 4. O proxy do Vite manda /api para http://localhost:3001.
+//
+// Várias cidades: o back atende Joinville (caso da demo). As outras cidades têm os contratos
+// baixados do PNCP pelo próprio navegador (contratosLocais.js) e ainda não recebem ocorrências.
 
 import { apagarSessao, avisarSessaoEncerrada, guardarSessao, lerSessao } from './sessao.js';
+import { MUNICIPIO_DEMO } from '../municipios.js';
+import {
+  adicionarMunicipioPorCnpj as adicionarLocal,
+  contratosLocais,
+  importarMunicipio as importarLocal,
+  listarMunicipiosLocais,
+  metaLocal,
+  pncpAoVivoLocal,
+  radarLocal,
+} from './contratosLocais.js';
+
+const doBack = (municipio) => !municipio || municipio === MUNICIPIO_DEMO;
 
 // `gestao: true` manda o token do login. Um 401 "nao_autenticado" apaga a sessão
 // e avisa a Gestão, que volta para a tela de login.
@@ -48,19 +63,38 @@ export async function entrar({ usuario, senha }) {
 export const sair = () => apagarSessao();
 export const sessaoAtual = () => lerSessao();
 
+// ---------------- Municípios ----------------
+
+// Lista local (municipios.js + cidades adicionadas pelo CNPJ). Só Joinville recebe ocorrências pelo back.
+export async function listarMunicipios() {
+  return listarMunicipiosLocais().map((m) => ({ ...m, ocorrencias: m.ibge === MUNICIPIO_DEMO }));
+}
+export const importarMunicipio = (ibge, aoProgresso) => importarLocal(ibge, aoProgresso);
+export const adicionarMunicipioPorCnpj = (cnpj) => adicionarLocal(cnpj);
+
 // Esperado: { fonte, municipio, cnpj_orgao, janela, data_recorte, baixado_em, total_registros, limitacoes }
-export const obterMeta = () => chamar('/meta');
+export async function obterMeta({ municipio } = {}) {
+  if (!doBack(municipio)) return metaLocal(municipio);
+  const m = await chamar('/meta');
+  return m ? { ...m, municipio_ibge: MUNICIPIO_DEMO, carregado: true } : metaLocal(MUNICIPIO_DEMO);
+}
 
 // Esperado: { data_recorte, categoria, total, por_empresa: [{ cnpj, nome, contratos: [contrato] }] }
 // Sem categoria, devolve todas.
-export const listarContratos = ({ categoria } = {}) =>
-  chamar(categoria ? `/contratos?categoria=${encodeURIComponent(categoria)}` : '/contratos', { gestao: true });
+export async function listarContratos({ categoria, municipio } = {}) {
+  if (!doBack(municipio)) return contratosLocais(municipio, categoria);
+  return chamar(categoria ? `/contratos?categoria=${encodeURIComponent(categoria)}` : '/contratos', { gestao: true });
+}
 
 // Esperado: { data_recorte, limite_dias, linhas: [{ categoria, vigentes, vence_90d, valor_vigente, proximo_vencimento, empresas }] }
-export const obterRadar = () => chamar('/radar', { gestao: true });
+export async function obterRadar({ municipio } = {}) {
+  if (!doBack(municipio)) return radarLocal(municipio);
+  return chamar('/radar', { gestao: true });
+}
 
 // Esperado: { ok: true, total_registros, ms } ou { ok: false, erro }
-export async function consultarPncpAoVivo() {
+export async function consultarPncpAoVivo({ municipio } = {}) {
+  if (!doBack(municipio)) return pncpAoVivoLocal(municipio);
   try {
     return (await chamar('/pncp/ao-vivo', { gestao: true })) || { ok: false, erro: 'Consulta ao PNCP indisponível no servidor.' };
   } catch (e) {
@@ -68,13 +102,13 @@ export async function consultarPncpAoVivo() {
   }
 }
 
-// `foto` chega já preparada pela tela: { blob, dataUrl }, reduzida e sem EXIF.
+// `foto` chega já preparada pela tela ({ blob, dataUrl }, reduzida e sem EXIF) ou null quando a pessoa envia sem foto.
 // `site` é a isca: campo escondido que pessoa não preenche. Vai sempre, normalmente vazio.
 // Esperado: { id, protocolo, confirmacao } (confirmacao = true quando o problema já estava registrado)
 // Erros: 422 foto_invalida, 429 limite_envios (a mensagem vem do back).
 export function criarOcorrencia({ foto, descricao, bairro, endereco, localizacao, consentimentoVersao, site = '' }) {
   const form = new FormData();
-  form.append('foto', foto.blob, 'foto.jpg');
+  if (foto?.blob) form.append('foto', foto.blob, 'foto.jpg');
   form.append('descricao', descricao);
   form.append('bairro', bairro);
   form.append('endereco', endereco || '');
@@ -92,8 +126,11 @@ export function criarOcorrencia({ foto, descricao, bairro, endereco, localizacao
 export const consultarProtocolo = (protocolo) =>
   chamar(`/protocolos/${encodeURIComponent((protocolo || '').trim().toUpperCase())}`);
 
-// Esperado: [ocorrência]
-export const listarOcorrencias = () => chamar('/ocorrencias', { gestao: true });
+// Esperado: [ocorrência]. Outras cidades ainda não recebem ocorrências pelo back.
+export async function listarOcorrencias({ municipio } = {}) {
+  if (!doBack(municipio)) return [];
+  return chamar('/ocorrencias', { gestao: true });
+}
 
 // Esperado: ocorrência ou null
 export const obterOcorrencia = (id) => chamar(`/ocorrencias/${id}`, { gestao: true });

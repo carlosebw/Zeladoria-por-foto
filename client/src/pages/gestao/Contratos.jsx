@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router-dom';
+import { useOutletContext, useSearchParams } from 'react-router-dom';
 import { api } from '../../api/index.js';
 import { CATEGORIAS, SITUACOES_CONTRATO } from '../../constants.js';
 import { Carregando, Erro, Icone, SituacaoEtiqueta, categoriaNome, useCarregar } from '../../components/ui.jsx';
@@ -11,7 +11,9 @@ export default function Contratos() {
   const situacao = params.get('situacao') || '';
   const busca = params.get('q') || '';
   const selecionado = params.get('id') || '';
-  const { dados, erro, carregando } = useCarregar(() => api.listarContratos(), []);
+  const mes = params.get('mes') || '';
+  const { municipio } = useOutletContext();
+  const { dados, erro, carregando } = useCarregar(() => api.listarContratos({ municipio }), [municipio]);
 
   function mudar(campo, valor) {
     const p = new URLSearchParams(params);
@@ -28,6 +30,7 @@ export default function Contratos() {
   const lista = todos.filter((c) => {
     if (categoria && c.categoria !== categoria) return false;
     if (situacao && c.situacao !== situacao) return false;
+    if (mes && c.vigencia_fim.slice(0, 7) !== mes) return false;
     if (termo && !`${c.empresa.nome} ${c.numero} ${c.objeto} ${c.id_pncp}`.toLowerCase().includes(termo)) return false;
     return true;
   });

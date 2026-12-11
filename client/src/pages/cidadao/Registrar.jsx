@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../../api/index.js';
 import { CONSENTIMENTO_TEXTO, CONSENTIMENTO_VERSAO } from '../../constants.js';
+import { MUNICIPIO_DEMO, municipioSalvo } from '../../municipios.js';
 import { Erro, Icone } from '../../components/ui.jsx';
-import { copiarTexto, prepararFoto } from '../../utils.js';
+import { arredondarCoordenada, copiarTexto, mascararDadosPessoais, prepararFoto } from '../../utils.js';
 
 const LIMITE = 280;
 const Reconhecimento = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
@@ -36,6 +37,9 @@ function sobrePrecisao(m) {
 
 export default function Registrar() {
   const [foto, setFoto] = useState(null); // { blob, dataUrl }
+  const [semFoto, setSemFoto] = useState(false); // quem não consegue fotografar (no carro, de noite) envia só o texto
+  const [municipios, setMunicipios] = useState([]);
+  const [municipio, setMunicipio] = useState(municipioSalvo);
   const [descricao, setDescricao] = useState('');
   const [bairro, setBairro] = useState('');
   const [endereco, setEndereco] = useState('');
@@ -53,6 +57,19 @@ export default function Registrar() {
   const textoAntes = useRef(''); // o que já estava escrito quando o ditado começou
   const vigiaGps = useRef(null);
   const limiteGps = useRef(null);
+
+  // Cidades que recebem ocorrências. Com uma só (back atual: Joinville), o seletor nem aparece.
+  useEffect(() => {
+    api
+      .listarMunicipios()
+      .then((lista) => {
+        const ativas = lista.filter((m) => m.ocorrencias);
+        setMunicipios(ativas);
+        if (!ativas.some((m) => m.ibge === municipio)) setMunicipio(ativas[0]?.ibge || MUNICIPIO_DEMO);
+      })
+      .catch(() => setMunicipios([]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(
     () => () => {
@@ -105,8 +122,9 @@ export default function Registrar() {
     vigiaGps.current = navigator.geolocation.watchPosition(
       (p) => {
         const v = {
-          lat: Number(p.coords.latitude.toFixed(5)),
-          lng: Number(p.coords.longitude.toFixed(5)),
+          // 4 casas decimais (cerca de 11 m): basta para achar o local e expõe menos (LGPD: necessidade).
+          lat: arredondarCoordenada(p.coords.latitude),
+          lng: arredondarCoordenada(p.coords.longitude),
           precisao_m: Math.round(p.coords.accuracy),
         };
         if (!melhor || v.precisao_m < melhor.precisao_m) {
@@ -162,17 +180,19 @@ export default function Registrar() {
   async function enviar(e) {
     e.preventDefault();
     setErro('');
-    if (!foto) return setErro('Tire ou escolha uma foto do problema.');
+    if (!foto && !semFoto) return setErro('Tire uma foto do problema ou toque em "enviar sem foto".');
     if (!descricao.trim()) return setErro('Descreva o problema em poucas palavras.');
     if (!bairro.trim()) return setErro('Informe o bairro.');
-    if (!aceite) return setErro('Confirme o aviso sobre a foto.');
+    if (!aceite) return setErro('Confirme o aviso de privacidade.');
     setEnviando(true);
     try {
       const r = await api.criarOcorrencia({
-        foto,
-        descricao,
+        foto: semFoto ? null : foto,
+        // CPF, telefone, e-mail e placa saem do texto antes de sair do celular.
+        descricao: mascararDadosPessoais(descricao).texto,
         bairro,
-        endereco,
+        endereco: mascararDadosPessoais(endereco).texto,
+        municipio,
         localizacao: local.estado === 'ok' ? local.valor : null,
         consentimentoVersao: CONSENTIMENTO_VERSAO,
         site,
@@ -192,6 +212,7 @@ export default function Registrar() {
     pararGps();
     reconhecimento.current?.abort?.();
     setFoto(null);
+    setSemFoto(false);
     setDescricao('');
     setBairro('');
     setEndereco('');
@@ -204,6 +225,7 @@ export default function Registrar() {
   if (resultado) return <Confirmacao resultado={resultado} aoNovo={recomecar} />;
 
   const podeDitar = Boolean(Reconhecimento) && window.isSecureContext;
+  const pessoais = [...new Set([...mascararDadosPessoais(descricao).encontrados, ...mascararDadosPessoais(endereco).encontrados])];
 
   return (
     <form className="form-cidadao" onSubmit={enviar} noValidate>
@@ -217,7 +239,34 @@ export default function Registrar() {
         className="oculto"
         onChange={aoEscolherFoto}
       />
-      {foto ? (
+      {municipios.length > 1 && (
+        <label className="campo">
+          <span className="campo-rotulo">Cidade</span>
+          <select value={municipio} onChange={(e) => setMunicipio(e.target.value)}>
+            {municipios.map((m) => (
+              <option key={m.ibge} value={m.ibge}>
+                {m.nome}/{m.uf}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+
+      {semFoto ? (
+        <div className="aviso-sem-foto">
+          <div className="local-titulo">
+            <Icone nome="semFoto" tamanho={20} />
+            <strong>Enviando sem foto</strong>
+          </div>
+          <p>Sem foto, a prefeitura confere o tipo do problema antes de encaminhar. Capriche na descrição e, se puder, use a localização.</p>
+          <p className="dica">
+            Se estiver dirigindo, pare em local seguro ou peça a um passageiro para registrar. Dá para ditar a descrição pelo microfone.
+          </p>
+          <button type="button" className="botao-link" onClick={() => setSemFoto(false)}>
+            Quero tirar uma foto
+          </button>
+        </div>
+      ) : foto ? (
         <div className="foto-previa">
           <img src={foto.dataUrl} alt="Foto do problema" />
           <button type="button" className="btn btn-secundario" onClick={() => inputFoto.current?.click()}>
@@ -230,6 +279,11 @@ export default function Registrar() {
           <Icone nome="camera" tamanho={36} />
           <strong>Tirar foto</strong>
           <span>Mostre só o problema, sem pessoas nem placas</span>
+        </button>
+      )}
+      {!foto && !semFoto && (
+        <button type="button" className="link-secundario botao-link sem-foto-link" onClick={() => setSemFoto(true)}>
+          Não consigo tirar foto agora: enviar sem foto
         </button>
       )}
 
@@ -270,6 +324,11 @@ export default function Registrar() {
           </div>
         )}
         {erroVoz && <span className="dica dica-erro">{erroVoz}</span>}
+        {pessoais.length > 0 && (
+          <span className="dica dica-alerta" role="status">
+            Vamos remover do texto antes de enviar: {pessoais.join(', ')}. Não escreva dados seus ou de outras pessoas.
+          </span>
+        )}
         <span className="dica">
           {ouvindo ? 'O áudio não é gravado nem enviado à prefeitura, só o texto. ' : ''}
           {descricao.length}/{LIMITE}
@@ -320,7 +379,12 @@ export default function Registrar() {
 
       <label className="aceite">
         <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} />
-        <span>{CONSENTIMENTO_TEXTO}</span>
+        <span>
+          {CONSENTIMENTO_TEXTO}{' '}
+          <Link to="/privacidade" target="_blank">
+            Ler o aviso
+          </Link>
+        </span>
       </label>
 
       <Erro texto={erro} />

@@ -1,6 +1,6 @@
 // Cálculos da Gestão feitos sobre os dados das rotas (sem rota nova no back).
 import { PESO_PRIORIDADE } from '../../constants.js';
-import { categoriaEfetiva, prioridadeEfetiva } from '../../utils.js';
+import { categoriaEfetiva, hojeISO, prioridadeEfetiva, somarDias } from '../../utils.js';
 
 export const aberta = (o) => o.status !== 'resolvida';
 
@@ -23,6 +23,29 @@ export function semContrato(o, semCategorias) {
   if (o.status_contrato === 'encontrado') return false;
   const c = categoriaEfetiva(o);
   return c === 'outros' || semCategorias.has(c);
+}
+
+const NOMES_MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const NOMES_MES_LONGO = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+
+// Contratos que vencem em cada um dos próximos `quantos` meses (a partir do mês atual).
+export function vencimentosPorMes(contratos, quantos = 6, hoje = hojeISO()) {
+  const [y, m] = hoje.split('-').map(Number);
+  const limite90 = somarDias(hoje, 90);
+  return Array.from({ length: quantos }, (_, i) => {
+    const data = new Date(Date.UTC(y, m - 1 + i, 1));
+    const mes = data.toISOString().slice(0, 7);
+    const doMes = contratos.filter((c) => c.vigencia_fim.slice(0, 7) === mes);
+    const ano = String(data.getUTCFullYear()).slice(2);
+    return {
+      mes,
+      rotulo: `${NOMES_MES[data.getUTCMonth()]}/${ano}`,
+      rotuloLongo: `${NOMES_MES_LONGO[data.getUTCMonth()]} de ${data.getUTCFullYear()}`,
+      quantidade: doMes.length,
+      valor: doMes.reduce((s, c) => s + c.valor, 0),
+      dentro90: doMes.some((c) => c.situacao === 'vence_90d') || (!doMes.length && `${mes}-01` <= limite90),
+    };
+  });
 }
 
 export function achatarContratos(resposta) {
