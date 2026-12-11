@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { api } from '../../api/index.js';
+import { buscarEndereco, PRECISAO_ENDERECO_M } from '../../api/endereco.js';
 import { CONSENTIMENTO_TEXTO, CONSENTIMENTO_VERSAO } from '../../constants.js';
 import { Erro, Icone } from '../../components/ui.jsx';
 import { arredondarCoordenada, copiarTexto, kmForaDaCidade, mascararDadosPessoais, prepararFoto } from '../../utils.js';
@@ -11,6 +12,7 @@ const Reconhecimento = typeof window !== 'undefined' && (window.SpeechRecognitio
 const PRECISAO_BOA = 30; // metros
 const PRECISAO_MEDIA = 100;
 const TEMPO_GPS_MS = 8000;
+const BUSCA_FECHADA = { aberta: false, texto: '', estado: 'nada', itens: [], msg: '' };
 
 const MSG_VOZ = {
   'not-allowed': 'Você não permitiu o microfone. Libere nas configurações do navegador ou escreva a descrição.',
@@ -55,7 +57,9 @@ export default function Registrar() {
   const textoAntes = useRef(''); // o que já estava escrito quando o ditado começou
   const vigiaGps = useRef(null);
   const limiteGps = useRef(null);
-  // GPS fora da cidade escolhida (ex.: em Florianópolis registrando para Joinville): não deixa enviar com esse ponto.
+  // Busca de endereço, para quem não está no local (ex.: tirou a foto ontem).
+  const [busca, setBusca] = useState(BUSCA_FECHADA);
+  const buscaAtual = useRef(0); // descarta resposta atrasada de uma busca anterior  // GPS fora da cidade escolhida (ex.: em Florianópolis registrando para Joinville): não deixa enviar com esse ponto.
   const foraKm = local.estado === 'ok' ? kmForaDaCidade(cidade.ibge, local.valor) : null;
 
   useEffect(
@@ -100,6 +104,7 @@ export default function Registrar() {
       return;
     }
     pararGps();
+    setBusca(BUSCA_FECHADA);
     setLocal({ estado: 'buscando' });
     let melhor = null;
     const concluir = (msgSemPonto) => {
@@ -196,8 +201,49 @@ export default function Registrar() {
     }
   }
 
-  function recomecar() {
+  async function buscarLocal() {
+    const texto = busca.texto.trim();
+    if (texto.length < 3) {
+      setBusca((b) => ({ ...b, estado: 'erro', itens: [], msg: 'Digite a rua, a esquina ou um lugar conhecido.' }));
+      return;
+    }
+    const minha = ++buscaAtual.current;
+    setBusca((b) => ({ ...b, estado: 'buscando', itens: [], msg: '' }));
+    try {
+      const itens = await buscarEndereco(texto, cidade);
+      if (minha !== buscaAtual.current) return;
+      setBusca((b) => ({
+        ...b,
+        estado: itens.length ? 'ok' : 'erro',
+        itens,
+        msg: itens.length ? '' : `Nada encontrado em ${cidade.nome}. Tente escrever de outro jeito ou informe só o bairro.`,
+      }));
+    } catch (e) {
+      if (minha === buscaAtual.current) setBusca((b) => ({ ...b, estado: 'erro', itens: [], msg: e.message }));
+    }
+  }
+
+  // Escolher um resultado vale como localização e completa bairro e referência se estiverem vazios.
+  function escolherEndereco(item) {
     pararGps();
+    buscaAtual.current++;
+    setLocal({
+      estado: 'ok',
+      valor: { lat: item.lat, lng: item.lng, precisao_m: PRECISAO_ENDERECO_M, origem: 'endereco', rotulo: item.rotulo },
+    });
+    if (!bairro.trim() && item.bairro) setBairro(item.bairro);
+    if (!endereco.trim() && item.rua) setEndereco(item.rua);
+    setBusca(BUSCA_FECHADA);
+  }
+
+  function abrirBusca() {
+    pararGps();
+    setLocal({ estado: 'nenhum' });
+    setBusca({ ...BUSCA_FECHADA, aberta: true });
+  }
+
+  function recomecar() {
+    setBusca(BUSCA_FECHADA);    pararGps();
     reconhecimento.current?.abort?.();
     setFoto(null);
     setSemFoto(false);
@@ -323,7 +369,7 @@ export default function Registrar() {
 
       <div className="campo">
         <span className="campo-rotulo">Localização (opcional)</span>
-        {local.estado === 'ok' && <CartaoLocal valor={local.valor} aoAtualizar={pegarLocalizacao} aoRemover={() => setLocal({ estado: 'nenhum' })} />}
+        {local.estado === 'ok' && <CartaoLocal valor={local.valor} aoAtualizar={pegarLocalizacao} aoBuscar={abrirBusca} aoRemover={() => setLocal({ estado: 'nenhum' })} />}
         {foraKm != null && (
           <p className="aviso aviso-alerta" role="alert">
             Sua localização está a cerca de {foraKm} km de {cidade.nome}, fora da cidade. A prefeitura só atende problemas dentro do
@@ -343,10 +389,71 @@ export default function Registrar() {
             </p>
           </div>
         )}
-        {(local.estado === 'nenhum' || local.estado === 'erro') && (
-          <button type="button" className="btn btn-secundario" onClick={pegarLocalizacao}>
-            <Icone nome="pin" tamanho={18} /> {local.estado === 'erro' ? 'Tentar de novo' : 'Usar minha localização'}
-          </button>
+        {(local.estado === 'nenhum' || local.estado === 'erro') && !busca.aberta && (
+          <>
+            <div className="local-opcoes">
+              <button type="button" className="btn btn-secundario" onClick={pegarLocalizacao}>
+                <Icone nome="pin" tamanho={18} /> {local.estado === 'erro' ? 'Tentar de novo' : 'Estou no local'}
+              </button>
+              <button type="button" className="btn btn-secundario" onClick={abrirBusca}>
+                <Icone nome="lupa" tamanho={18} /> Escolher endereço
+              </button>
+            </div>
+            <span className="dica">Tirou a foto antes e já saiu de lá? Escolha o endereço do problema.</span>
+          </>
+        )}
+        {busca.aberta && (
+          <div className="local-card busca-endereco">
+            <label className="local-titulo" htmlFor="busca-endereco">
+              <Icone nome="lupa" tamanho={18} />
+              <strong>Onde fica o problema?</strong>
+            </label>
+            <div className="busca-linha">
+              <input
+                id="busca-endereco"
+                type="search"
+                enterKeyHint="search"
+                autoComplete="off"
+                autoFocus
+                value={busca.texto}
+                placeholder="Ex.: Rua XV de Novembro, 1000"
+                onChange={(e) => setBusca((b) => ({ ...b, texto: e.target.value }))}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault(); // Enter busca, não envia o formulário
+                    buscarLocal();
+                  }
+                }}
+              />
+              <button type="button" className="btn btn-primario" onClick={buscarLocal} disabled={busca.estado === 'buscando'}>
+                {busca.estado === 'buscando' ? <span className="girando" aria-hidden="true" /> : 'Buscar'}
+                <span className="oculto-visual">{busca.estado === 'buscando' ? 'Buscando' : ''}</span>
+              </button>
+            </div>
+            <div aria-live="polite">
+              {busca.estado === 'buscando' && <p className="dica">Buscando em {cidade.nome}…</p>}
+              {busca.estado === 'erro' && <p className="dica dica-erro">{busca.msg}</p>}
+              {busca.itens.length > 0 && (
+                <ul className="resultados-endereco">
+                  {busca.itens.map((it) => (
+                    <li key={`${it.lat},${it.lng},${it.rotulo}`}>
+                      <button type="button" onClick={() => escolherEndereco(it)}>
+                        <Icone nome="pin" tamanho={18} />
+                        <span>
+                          <strong>{it.rua || it.rotulo}</strong>
+                          <span className="dica">{[it.bairro, cidade.nome].filter(Boolean).join(' · ')}</span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <p className="dica">Só o texto digitado vai para o OpenStreetMap, para achar o ponto. Sem número, use uma esquina ou um lugar conhecido.</p>
+            <button type="button" className="botao-link" onClick={() => setBusca(BUSCA_FECHADA)}>
+              Cancelar
+            </button>
+          </div>
         )}
         {local.estado === 'erro' && <span className="dica dica-erro">{local.msg}</span>}
       </div>
@@ -382,8 +489,11 @@ export default function Registrar() {
 }
 
 // Mostra o que foi registrado, em linguagem simples, e o que a pessoa pode fazer.
-function CartaoLocal({ valor, aoAtualizar, aoRemover }) {
-  const p = sobrePrecisao(valor.precisao_m);
+function CartaoLocal({ valor, aoAtualizar, aoBuscar, aoRemover }) {
+  const porEndereco = valor.origem === 'endereco';
+  const p = porEndereco
+    ? { nivel: 'boa', titulo: 'pelo endereço', texto: valor.rotulo }
+    : sobrePrecisao(valor.precisao_m);
   // Só abre o mapa se a pessoa tocar no link: nada é enviado a outro site antes disso.
   const mapa = `https://www.openstreetmap.org/?mlat=${valor.lat}&mlon=${valor.lng}#map=18/${valor.lat}/${valor.lng}`;
   return (
@@ -393,7 +503,7 @@ function CartaoLocal({ valor, aoAtualizar, aoRemover }) {
         <strong>Localização registrada · {p.titulo}</strong>
       </div>
       <p>{p.texto}</p>
-      {p.nivel !== 'boa' && (
+      {!porEndereco && p.nivel !== 'boa' && (
         <p className="dica">Para melhorar: ligue o GPS do celular, fique em um lugar aberto e toque em "Atualizar".</p>
       )}
       <p className="dica">
@@ -403,9 +513,15 @@ function CartaoLocal({ valor, aoAtualizar, aoRemover }) {
         <a className="btn btn-secundario btn-pequeno" href={mapa} target="_blank" rel="noreferrer noopener">
           <Icone nome="externo" tamanho={16} /> Ver no mapa
         </a>
-        <button type="button" className="btn btn-secundario btn-pequeno" onClick={aoAtualizar}>
-          <Icone nome="pin" tamanho={16} /> Atualizar
-        </button>
+        {porEndereco ? (
+          <button type="button" className="btn btn-secundario btn-pequeno" onClick={aoBuscar}>
+            <Icone nome="lupa" tamanho={16} /> Trocar endereço
+          </button>
+        ) : (
+          <button type="button" className="btn btn-secundario btn-pequeno" onClick={aoAtualizar}>
+            <Icone nome="pin" tamanho={16} /> Atualizar
+          </button>
+        )}
         <button type="button" className="botao-link" onClick={aoRemover}>
           Remover localização
         </button>

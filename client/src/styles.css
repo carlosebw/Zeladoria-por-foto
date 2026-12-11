@@ -440,3 +440,21 @@ a.coluna:hover .coluna-cheia { filter: brightness(0.92); }
 /* Contratos sugeridos no detalhe da ocorrência */
 .lista-contratos.sugeridos { border: 1px solid var(--borda); border-radius: 10px; max-height: none; margin-bottom: 10px; }
 .todos-contratos > summary { cursor: pointer; color: var(--azul); font-size: 0.88rem; padding: 4px 0 8px; }
+
+/* Localização: no local (GPS) ou escolhendo o endereço */
+.local-opcoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.local-opcoes .btn { justify-content: center; min-height: 48px; }
+.busca-endereco { gap: 10px; }
+.busca-linha { display: flex; gap: 8px; }
+.busca-linha input { flex: 1; min-width: 0; font-size: 16px; } /* 16px: o iPhone não dá zoom ao focar */
+.busca-linha .btn { flex-shrink: 0; min-width: 92px; min-height: 44px; justify-content: center; }
+.resultados-endereco { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.resultados-endereco button { width: 100%; min-height: 48px; display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; text-align: left; font: inherit; color: inherit; background: #fff; border: 1px solid var(--borda); border-radius: 10px; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+.resultados-endereco button:hover, .resultados-endereco button:focus-visible { border-color: var(--azul); background: #f5f9ff; }
+.resultados-endereco button:active { background: #e8f1fe; }
+.resultados-endereco button > span { display: grid; gap: 2px; min-width: 0; }
+.resultados-endereco strong { color: var(--marinho); overflow-wrap: anywhere; }
+.resultados-endereco .icone { color: var(--azul); flex-shrink: 0; margin-top: 1px; }
+@media (max-width: 380px) {
+  .local-opcoes { grid-template-columns: 1fr; }
+}
