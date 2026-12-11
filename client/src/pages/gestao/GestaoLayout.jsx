@@ -32,6 +32,7 @@ export default function GestaoLayout() {
   const location = useLocation();
   const [aoVivo, setAoVivo] = useState(null); // null | 'buscando' | resultado
   const [encerrada, setEncerrada] = useState(false);
+  const [menuAberto, setMenuAberto] = useState(false); // só conta no celular (até 768 px)
   const sessao = api.sessaoAtual();
 
   // Metadados da prefeitura ativa (fonte, CNPJ, recorte). Recarrega ao trocar de prefeitura.
@@ -53,6 +54,25 @@ export default function GestaoLayout() {
     return () => window.removeEventListener(EVENTO_SESSAO_ENCERRADA, aoEncerrar);
   }, []);
 
+  // Celular: as tabelas viram cartões, e cada célula ganha o nome da coluna (data-label) para o CSS mostrar.
+  useEffect(() => {
+    const main = document.querySelector('.gestao-main');
+    if (!main) return undefined;
+    const rotular = () => {
+      for (const tabela of main.querySelectorAll('table.tabela')) {
+        const nomes = [...tabela.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+        for (const tr of tabela.querySelectorAll('tbody tr')) {
+          [...tr.children].forEach((td, i) => {
+            if (nomes[i] && td.getAttribute('data-label') !== nomes[i]) td.setAttribute('data-label', nomes[i]);
+          });
+        }
+      }
+    };
+    rotular();
+    const obs = new MutationObserver(rotular);
+    obs.observe(main, { childList: true, subtree: true });
+    return () => obs.disconnect();
+  });
   if (!sessao) {
     return <Navigate to="/gestao/entrar" replace state={{ de: location.pathname, motivo: encerrada ? 'sessao' : undefined }} />;
   }
@@ -83,10 +103,19 @@ export default function GestaoLayout() {
       <aside className="gestao-lateral">
         <div className="gestao-marca">
           <Logo variante="escura" tamanho={30} subtitulo="Gestão" />
+          <button
+            type="button"
+            className="gestao-menu-botao"
+            aria-expanded={menuAberto}
+            aria-controls="gestao-menu"
+            onClick={() => setMenuAberto((v) => !v)}
+          >
+            <span className="hamburguer" aria-hidden="true" /> Menu
+          </button>
         </div>
-        <nav className="gestao-menu">
+        <nav id="gestao-menu" className={`gestao-menu ${menuAberto ? 'aberto' : ''}`}>
           {MENU.map((m) => (
-            <NavLink key={m.to} to={m.to} end={m.fim}>
+            <NavLink key={m.to} to={m.to} end={m.fim} onClick={() => setMenuAberto(false)}>
               <Icone nome={m.icone} /> {m.texto}
             </NavLink>
           ))}

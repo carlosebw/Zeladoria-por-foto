@@ -132,7 +132,7 @@ export default function Ocorrencias() {
 
       <section className="cartao sem-padding">
         <div className="tabela-wrap alta">
-          <table className="tabela">
+          <table className="tabela tabela-ocorrencias">
             <thead>
               <tr>
                 <th>Ocorrência</th>

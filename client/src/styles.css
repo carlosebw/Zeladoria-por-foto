@@ -482,3 +482,44 @@ a.coluna:hover .coluna-cheia { filter: brightness(0.92); }
 @media (max-width: 480px) {
   .indicadores { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Gestão no celular (até 768 px): menu recolhível, indicadores em uma coluna e tabelas como lista de cartões. */
+.gestao-menu-botao { display: none; }
+@media (max-width: 768px) {
+  .gestao { grid-template-columns: minmax(0, 1fr); }
+  .gestao-lateral { position: sticky; top: 0; z-index: 20; height: auto; }
+  .gestao-marca { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; }
+  .gestao-menu-botao {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 12px;
+    background: var(--marinho-2); color: #fff; border: 0; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer;
+  }
+  .hamburguer, .hamburguer::before, .hamburguer::after { display: block; width: 18px; height: 2px; background: currentColor; border-radius: 2px; position: relative; }
+  .hamburguer::before, .hamburguer::after { content: ''; position: absolute; left: 0; }
+  .hamburguer::before { top: -6px; }
+  .hamburguer::after { top: 6px; }
+  .gestao-menu { display: none; flex-direction: column; overflow: visible; padding: 6px 10px 12px; }
+  .gestao-menu.aberto { display: flex; }
+  .gestao-menu a { white-space: normal; }
+  .gestao-lateral-rodape { display: none; }
+  .indicadores { grid-template-columns: minmax(0, 1fr); }
+  .tres-colunas, .duas-colunas { grid-template-columns: minmax(0, 1fr); }
+
+  .tabela-wrap, .tabela-wrap.alta { max-height: none; min-height: 0; overflow: visible; }
+  .tabela thead { display: none; }
+  .tabela, .tabela tbody, .tabela tr, .tabela td { display: block; width: 100%; }
+  .tabela tr { border: 1px solid #e3e8ef; border-radius: 12px; margin: 0 0 10px; padding: 8px 4px; background: #fff; }
+  .tabela td { border: 0; padding: 4px 10px; white-space: normal; text-align: left; }
+  .tabela td.mono, .tabela td.dica, .tabela th.num, .tabela td.num { white-space: normal; text-align: left; }
+  .tabela td[data-label]::before { content: attr(data-label) ': '; color: var(--fraco); font-size: 0.78rem; font-weight: 600; }
+  .tabela td[colspan]::before { content: none; }
+  .tabela tr.linha-alerta td:first-child, .tabela tr.linha-lacuna td:first-child { box-shadow: none; }
+  .tabela tr.linha-alerta { border-left: 3px solid var(--laranja); }
+
+  /* Ocorrências: só resumo, tipo, prioridade e status. */
+  .tabela-ocorrencias td:nth-child(3), .tabela-ocorrencias td:nth-child(6),
+  .tabela-ocorrencias td:nth-child(7), .tabela-ocorrencias td:nth-child(8) { display: none; }
+  .tabela-ocorrencias td:first-child::before { content: none; }
+  .tabela-ocorrencias .ocorrencia-titulo strong, .tabela-ocorrencias .ocorrencia-titulo span { display: block; }
+  .tabela-ocorrencias td:nth-child(2), .tabela-ocorrencias td:nth-child(4), .tabela-ocorrencias td:nth-child(5) { display: inline-block; width: auto; }
+  .tabela-ocorrencias td:nth-child(2)::before, .tabela-ocorrencias td:nth-child(4)::before, .tabela-ocorrencias td:nth-child(5)::before { content: none; }
+}
