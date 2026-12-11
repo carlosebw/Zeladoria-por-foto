@@ -1,0 +1,30 @@
+Você é um avaliador técnico e de produto de um hackathon. Abaixo está o README/plano do nosso projeto. NÃO escreva código ainda. Confira o plano contra as regras e critérios abaixo e responda no formato pedido.
+
+## Regras do desafio (caderno oficial)
+- Tema: "De dados públicos a um novo produto".
+- Recorte obrigatório: UM público, UMA tarefa difícil, UMA fonte de dados oficial principal.
+- Protótipo: jornada funcionando do começo ao fim, AO VIVO, com dados REAIS de fonte oficial, em um caso concreto. Não precisa ser bonito.
+- Sem nenhum dado pessoal na demo (fotos sem rosto/placa).
+- Na apresentação (10 min): protótipo ao vivo; quem usa, quem paga e pelo quê; como testar com um cliente; origem do dado, data do recorte e uma limitação.
+- Ser transparente sobre o que a IA fez e o que foi decisão do time.
+- Critérios da banca: clareza do problema, valor para quem usa, qualidade da demo com dados reais, hipótese comercial.
+
+## Decisões que já tomamos (confira se o README reflete isso)
+- Público: fiscal de contrato de manutenção urbana da Prefeitura de Joinville (secretaria de obras / unidades regionais).
+- Tarefa difícil: saber qual contrato e empresa cobrem cada problema na rua e quais contratos vencem logo, para notificar a empresa ou providenciar nova contratação. Hoje ele abre contrato por contrato.
+- Fonte: API de consulta do PNCP (contratos), CNPJ 83169623000110, contratos publicados em 2026. Endpoint: /api/consulta/v1/contratos?dataInicial=20260101&dataFinal=20261211&cnpjOrgao=83169623000110&pagina=N&tamanhoPagina=500 (até ~6 páginas, lenta, às vezes dá 504 → baixar tudo antes e usar cache local; uma chamada ao vivo só para mostrar).
+- Produto: (1) registro de ocorrência (foto + tipo + endereço/bairro) → IA classifica tipo e prioridade → sistema mostra o contrato vigente correspondente (empresa, valor, vigência, link do PNCP) ou o aviso "não encontrado no PNCP" → gera rascunho de notificação à empresa; (2) radar: tabela por tipo de serviço/regional com contratos vigentes e os que vencem em até 90 dias.
+- A decisão é sempre do servidor; a IA só classifica e sugere.
+- Fora do escopo: app nativo, login, offline, multa/medição, várias cidades.
+- Quem paga: a prefeitura (hipótese de módulo para sistema de gestão municipal). Teste: mostrar o radar a 3 fiscais e medir quantos vencimentos eles não conheciam; sucesso = carta de intenção para piloto de 30 dias.
+- Limitações a citar: recorte só de contratos publicados em 2026 (data do download); classificação por texto do objeto é aproximada; contratos antigos podem não estar no PNCP.
+
+## Responda exatamente neste formato
+1. VEREDITO: "pronto para construir" ou "ajustar antes" (1 linha).
+2. CHECKLIST: para cada regra e critério acima, ✅ ou ❌ com uma frase.
+3. PROBLEMAS: lista do que está errado, faltando ou grande demais no README, cada um com a correção exata.
+4. ESCOPO MÍNIMO DA DEMO: os passos da jornada que precisam funcionar ao vivo, em ordem.
+5. CONTRATO ENTRE AS PARTES: o formato (JSON) dos dados que as duas frentes vão trocar, por exemplo o contrato normalizado {id_pncp, objeto, categoria, regional, empresa, valor, vigencia_fim, link} e a ocorrência {foto, tipo, prioridade, bairro, contrato_id}, para cada pessoa trabalhar em paralelo sem depender da outra.
+6. DIVISÃO EM 2 PESSOAS: tarefas da Pessoa A e da Pessoa B, paralelas, com o que cada uma entrega em cada sprint e o ponto de integração.
+7. RISCOS DO DIA: os 3 maiores e o plano B de cada um.
+8. README CORRIGIDO: só as seções que precisam mudar, já reescritas.
