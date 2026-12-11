@@ -523,3 +523,14 @@ a.coluna:hover .coluna-cheia { filter: brightness(0.92); }
   .tabela-ocorrencias td:nth-child(2), .tabela-ocorrencias td:nth-child(4), .tabela-ocorrencias td:nth-child(5) { display: inline-block; width: auto; }
   .tabela-ocorrencias td:nth-child(2)::before, .tabela-ocorrencias td:nth-child(4)::before, .tabela-ocorrencias td:nth-child(5)::before { content: none; }
 }
+
+
+/* Fila offline do cidadão */
+.faixa-offline { background: #3b4252; color: #fff; text-align: center; padding: 8px 12px; font-weight: 600; font-size: 0.9rem; }
+.faixa-fila { background: #fff4e0; color: #7a4b00; text-align: center; padding: 6px 12px; font-size: 0.88rem; font-weight: 600; }
+.aviso-fila { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px 14px; font-size: 0.9rem; border-bottom: 1px solid #e3e8ef; }
+.aviso-fila span { flex: 1 1 200px; overflow-wrap: anywhere; }
+.aviso-fila.ok { background: #e8f6ee; color: #11603a; }
+.aviso-fila.erro { background: #fdecec; color: #8a1c1c; }
+.aviso-offline-salvo { display: flex; gap: 10px; align-items: flex-start; background: #fff4e0; color: #7a4b00; border-radius: 12px; padding: 14px; margin-bottom: 16px; }
+.aviso-offline-salvo p { margin: 0; }

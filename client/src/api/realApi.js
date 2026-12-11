@@ -26,12 +26,15 @@ async function chamar(caminho, { metodo = 'GET', json, form, gestao = false, pre
   try {
     r = await fetch(`/api${caminho}`, opcoes);
   } catch {
-    throw new Error('Não foi possível falar com o servidor. Verifique a conexão.');
+    const e = new Error('Não foi possível falar com o servidor. Verifique a conexão.');
+    e.rede = true; // sem resposta: a tela do cidadão guarda o envio na fila offline
+    throw e;
   }
   if (r.status === 404) return null;
   const corpo = await r.json().catch(() => ({}));
   if (!r.ok) {
     const e = new Error(corpo.erro || `Erro ${r.status} no servidor.`);
+    e.status = r.status;
     if (corpo.codigo) e.codigo = corpo.codigo;
     if (gestao && corpo.codigo === 'nao_autenticado') {
       apagarSessao();

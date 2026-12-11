@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { api } from '../../api/index.js';
+import { falhaDeRede, guardarNaFila } from '../../api/filaOffline.js';
 import { buscarEndereco, PRECISAO_ENDERECO_M } from '../../api/endereco.js';
 import { CONSENTIMENTO_TEXTO, CONSENTIMENTO_VERSAO } from '../../constants.js';
 import { Erro, Icone } from '../../components/ui.jsx';
@@ -48,6 +49,7 @@ export default function Registrar() {
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState('');
   const [resultado, setResultado] = useState(null);
+  const [guardado, setGuardado] = useState(false); // sem internet: ficou na fila do celular
   const [ouvindo, setOuvindo] = useState(false);
   const [segundos, setSegundos] = useState(0);
   const [erroVoz, setErroVoz] = useState('');
@@ -178,8 +180,7 @@ export default function Registrar() {
     if (!aceite) return setErro('Confirme o aviso de privacidade.');
     if (foraKm != null) return setErro(`A localização está fora de ${cidade.nome}. Remova a localização ou troque de cidade.`);
     setEnviando(true);
-    try {
-      const r = await api.criarOcorrencia({
+    const dados = {
         foto: semFoto ? null : foto, // foto é opcional; sem ela a confiança da triagem cai
         // CPF, telefone, e-mail e placa saem do texto antes de sair do celular.
         descricao: mascararDadosPessoais(descricao).texto,
@@ -189,9 +190,29 @@ export default function Registrar() {
         consentimentoVersao: CONSENTIMENTO_VERSAO,
         municipioIbge: cidade.ibge,
         site,
-      });
+    };
+    // Sem internet (ou falha de rede), a ocorrência completa vai para a fila do IndexedDB
+    // e é enviada sozinha quando a conexão voltar (ver CidadaoLayout).
+    const guardar = async () => {
+      try {
+        await guardarNaFila(dados);
+        setGuardado(true);
+      } catch {
+        setErro('Sem internet e não foi possível guardar no celular. Tente de novo quando a conexão voltar.');
+      }
+    };
+    try {
+      if (!navigator.onLine) {
+        await guardar();
+        return;
+      }
+      const r = await api.criarOcorrencia(dados);
       setResultado(r);
     } catch (err) {
+      if (falhaDeRede(err)) {
+        await guardar();
+        return;
+      }
       // 429 limite_envios e 422 foto_invalida: a mensagem do back já explica o que fazer.
       // O formulário fica preenchido para a pessoa tentar de novo depois.
       if (err.codigo === 'limite_envios') setErro(err.message || 'Muitos envios em pouco tempo. Tente de novo em alguns minutos.');
@@ -257,6 +278,19 @@ export default function Registrar() {
   }
 
   if (resultado) return <Confirmacao resultado={resultado} aoNovo={recomecar} />;
+  if (guardado) {
+    return (
+      <section className="form-cidadao">
+        <div className="aviso-offline-salvo" role="status">
+          <Icone nome="semFoto" tamanho={20} />
+          <p>Sem internet. Seu registro foi salvo no celular e será enviado automaticamente quando a conexão voltar.</p>
+        </div>
+        <button type="button" className="btn btn-primario btn-grande btn-bloco" onClick={() => { setGuardado(false); recomecar(); }}>
+          Registrar outro problema
+        </button>
+      </section>
+    );
+  }
 
   const podeDitar = Boolean(Reconhecimento) && window.isSecureContext;
   const pessoais = [...new Set([...mascararDadosPessoais(descricao).encontrados, ...mascararDadosPessoais(endereco).encontrados])];
