@@ -15,7 +15,11 @@ const PASTA = path.dirname(fileURLToPath(import.meta.url));
 const RAIZ = path.join(PASTA, '..', '..');
 dotenv.config({ path: path.join(PASTA, '..', '.env'), quiet: true });
 
-const { processarEnvio, validarPatch } = await import('../rotas/ocorrencias.js');
+const { prepararEnvio, gravarEnvio, validarPatch } = await import('../rotas/ocorrencias.js');
+
+// Quando a triagem cai na regra (IA sobrecarregada), espera e refaz só aquela foto.
+const NOVAS_TENTATIVAS = 4;
+const ESPERA_NOVA_TENTATIVA_MS = Number(process.env.SEED_ESPERA_MS) || 5_000;
 const { totalOcorrencias, limparOcorrencias, atualizarOcorrencia, buscarPorId } = await import('../dados/ocorrencias.js');
 const { buscarPrefeitura, fixtureDe } = await import('../dados/prefeituras.js');
 const { estadoIa } = await import('../ia/index.js');
@@ -77,9 +81,17 @@ for (const item of lista) {
     body.precisao_m = String(item.localizacao.precisao_m);
   }
   const t0 = Date.now();
+  const buffer = readFileSync(path.join(pastaFotos, item.foto));
   let r;
   try {
-    r = await processarEnvio(readFileSync(path.join(pastaFotos, item.foto)), body);
+    // Triagem sem gravar. Se cair na regra com a IA ligada, espera e refaz só esta foto.
+    let preparado = await prepararEnvio(buffer, body);
+    for (let n = 1; ia.ativa && preparado.ia.modo === 'regra' && n <= NOVAS_TENTATIVAS; n++) {
+      console.log(`  ${item.foto}: caiu na regra; nova tentativa ${n} de ${NOVAS_TENTATIVAS} em ${ESPERA_NOVA_TENTATIVA_MS / 1000} s`);
+      await esperar(ESPERA_NOVA_TENTATIVA_MS);
+      preparado = await prepararEnvio(buffer, body);
+    }
+    r = await gravarEnvio(preparado);
   } catch (e) {
     console.log(`  ${item.foto}: recusada (${e.codigo || e.status}: ${e.message})`);
     continue;
@@ -106,7 +118,11 @@ for (const item of lista) {
 
 console.log(`\n${linhas.length} ocorrências criadas, ${linhas.filter((l) => l.status === 'encaminhada').length} já encaminhadas com contrato.`);
 const emRegra = linhas.filter((l) => l.modo === 'regra').map((l) => l.foto);
-if (ia.ativa && emRegra.length) console.log(`Atenção: ${emRegra.join(', ')} caiu na regra (IA sem resposta ou recusou). Rode de novo com --limpar se quiser tentar outra vez.`);
+if (ia.ativa) {
+  console.log(emRegra.length
+    ? `Atenção: ficaram na regra depois de ${NOVAS_TENTATIVAS} novas tentativas: ${emRegra.join(', ')}. Rode de novo com --limpar se quiser tentar outra vez.`
+    : 'Todas as ocorrências foram classificadas pela IA.');
+}
 console.log('\nLembrete: as fotos são provisórias, do Wikimedia Commons (seed/fotos/CREDITOS.md).');
 console.log('Troque pelas fotos do time quando forem tiradas: sem rostos, sem placas de carro e sem EXIF.');
 console.log('Suba o back de novo: npm run dev');

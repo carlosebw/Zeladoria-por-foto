@@ -25,6 +25,7 @@ afterEach(() => {
   delete process.env.IA_PROVEDOR;
   delete process.env.IA_API_KEY;
   delete process.env.IA_MODELO;
+  delete process.env.IA_MODELO_RESERVA;
 });
 test.after(() => { console.warn = avisoOriginal; });
 
@@ -69,6 +70,12 @@ test('regra segue as palavras combinadas, com confiança 0,5 e sem rejeitar foto
   assert.equal(tipo('Lajota solta no calçamento'), 'buraco');
   assert.equal(tipo('Entulho na esquina'), 'lixo');
   assert.equal(tipo('Roçada atrasada, mato alto'), 'poda');
+  assert.equal(tipo('Terreno com mato alto na esquina'), 'poda');
+  assert.equal(tipo('Sofá abandonado no meio do mato'), 'outros', 'mato sozinho não é poda');
+  assert.equal(tipo('Placa com o nome da rua arrancada e jogada no mato'), 'outros');
+  assert.equal(tipo('Placa de pare caída no cruzamento, risco de acidente'), 'outros');
+  assert.equal(tipo('Placas de trânsito pichadas'), 'outros');
+  assert.match(triarPorRegra('Placa de rua torta').justificativa, /placa de rua ou de trânsito/);
   assert.equal(tipo('Calçada quebrada'), 'calcada');
   assert.equal(tipo('Banco da praça pichado'), 'outros');
   assert.equal(triarPorRegra('Rua alagada').prioridade, 'alta');
@@ -168,4 +175,69 @@ test('a chave vai só no cabeçalho e o schema pede os 5 campos', async () => {
   assert.deepEqual(s.properties.tipo.enum, ['iluminacao', 'buraco', 'drenagem', 'lixo', 'poda', 'calcada', 'outros']);
   assert.deepEqual([s.properties.confianca.type, s.properties.foto_valida.type], ['NUMBER', 'BOOLEAN']);
   assert.equal(corpo.contents[0].parts[0].inline_data.mime_type, 'image/jpeg');
+});
+
+// Modelo reserva: depois do 503 (ou 429) duplo no principal, uma tentativa no reserva.
+function porModelo(respostas) {
+  const f = async (url) => {
+    const modelo = /models\/([^:]+):/.exec(String(url))[1];
+    f.chamadas.push(modelo);
+    const fila = respostas[modelo] || [() => resposta(null, 500)];
+    return fila[Math.min(f.chamadas.filter((m) => m === modelo).length - 1, fila.length - 1)]();
+  };
+  f.chamadas = [];
+  return f;
+}
+const ligarComReserva = (f, reserva = 'gemini-3.1-flash-lite') => { ligarIa(f); process.env.IA_MODELO_RESERVA = reserva; };
+
+test('503 duplo no principal: tenta uma vez o reserva e fica em modo "ia"', async () => {
+  const f = porModelo({
+    'gemini-3.5-flash-lite': [() => resposta(null, 503)],
+    'gemini-3.1-flash-lite': [() => resposta(BOA)],
+  });
+  ligarComReserva(f);
+  const r = await triar(opcoes);
+  assert.equal(r.modo, 'ia');
+  assert.deepEqual(f.chamadas, ['gemini-3.5-flash-lite', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite']);
+});
+
+test('429 duplo também passa para o reserva', async () => {
+  const f = porModelo({ 'gemini-3.5-flash-lite': [() => resposta(null, 429)], 'gemini-3.1-flash-lite': [() => resposta(BOA)] });
+  ligarComReserva(f);
+  assert.equal((await triar(opcoes)).modo, 'ia');
+  assert.equal(f.chamadas.at(-1), 'gemini-3.1-flash-lite');
+});
+
+test('reserva também sobrecarregado: uma tentativa só, depois regra', async () => {
+  const f = porModelo({ 'gemini-3.5-flash-lite': [() => resposta(null, 503)], 'gemini-3.1-flash-lite': [() => resposta(null, 503)] });
+  ligarComReserva(f);
+  assert.equal((await triar(opcoes)).modo, 'regra');
+  assert.deepEqual(f.chamadas, ['gemini-3.5-flash-lite', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite']);
+});
+
+test('sem reserva configurado, igual ao reserva do próprio principal ou erro que não é sobrecarga: não chama o reserva', async () => {
+  let f = porModelo({ 'gemini-3.5-flash-lite': [() => resposta(null, 503)] });
+  ligarIa(f);
+  assert.equal((await triar(opcoes)).modo, 'regra');
+  assert.equal(f.chamadas.length, 2);
+
+  f = porModelo({ 'gemini-3.5-flash-lite': [() => resposta(null, 503)] });
+  ligarComReserva(f, 'gemini-3.5-flash-lite');
+  assert.equal((await triar(opcoes)).modo, 'regra');
+  assert.equal(f.chamadas.length, 2);
+
+  f = porModelo({ 'gemini-3.5-flash-lite': [() => resposta(null, 400)], 'gemini-3.1-flash-lite': [() => resposta(BOA)] });
+  ligarComReserva(f);
+  assert.equal((await triar(opcoes)).modo, 'regra');
+  assert.deepEqual(f.chamadas, ['gemini-3.5-flash-lite']);
+});
+
+test('o reserva respeita o limite total', async () => {
+  // Limite de 1 s com espera de 900 ms entre as tentativas do principal: não sobra tempo para o reserva.
+  const f = porModelo({ 'gemini-3.5-flash-lite': [() => resposta(null, 503)], 'gemini-3.1-flash-lite': [() => resposta(BOA)] });
+  ligarComReserva(f);
+  const t0 = Date.now();
+  assert.equal((await triar({ ...opcoes, timeoutMs: 1000, esperaMs: 900 })).modo, 'regra');
+  assert.ok(!f.chamadas.includes('gemini-3.1-flash-lite'));
+  assert.ok(Date.now() - t0 < 1500);
 });

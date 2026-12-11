@@ -4,15 +4,19 @@ import { normalizar } from '../texto.js';
 
 export const CONFIANCA_REGRA = 0.5;
 
-// A primeira que casar vence. "calcada" vem antes de "buraco" para
-// "buraco na calçada" cair em calçada, e não em calçamento de via.
+// A primeira que casar vence.
+// - "placa" vem primeiro: placa de rua ou de trânsito ainda não tem categoria e vai para outros,
+//   mesmo que a descrição cite outra coisa ("placa jogada no mato").
+// - "calcada" vem antes de "buraco" para "buraco na calçada" cair em calçada, e não em calçamento de via.
+// - "mato" sozinho não é poda (o mato pode ser só o lugar); vale "mato alto" ou "roçada".
 const TIPOS = [
+  ['outros', /\bplacas?\b/],
   ['drenagem', /\b(boca de lobo|bocas de lobo|bueiro|alaga)/],
   ['iluminacao', /\b(poste|lampada|escur)/],
   ['calcada', /\bcalcada/],
   ['buraco', /\b(buraco|asfalto|lajota|calcamento)/],
   ['lixo', /\b(lixo|entulho)/],
-  ['poda', /\b(galho|arvore|mato\b|rocada)/],
+  ['poda', /\b(galho|arvore|mato alto|rocada)/],
 ];
 
 // Regra de prioridade do README: alta = risco à segurança, alagamento ou via bloqueada.
@@ -33,7 +37,9 @@ export function triarPorRegra(descricao) {
     justificativa = 'Classificado por regra: a descrição indica problema estético.';
   }
   if (tipo === 'outros') {
-    justificativa = 'Classificado por regra: a descrição não indica um tipo conhecido.';
+    justificativa = achado
+      ? 'Classificado por regra: placa de rua ou de trânsito, que ainda não tem categoria própria.'
+      : 'Classificado por regra: a descrição não indica um tipo conhecido.';
   }
   // Sem IA, o resumo são os primeiros 80 caracteres da descrição do cidadão.
   const resumo = (descricao || '').replace(/\s+/g, ' ').trim().slice(0, 80);

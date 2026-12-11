@@ -59,11 +59,12 @@ function montarCorpo({ fotoBuffer, mimeType, descricao, modelo, prefeitura }) {
   };
 }
 
-// Devolve o texto JSON gerado pelo modelo. Em 429 ou 503, espera 1 s e tenta mais uma vez,
-// dentro do limite total. Lança erro (sem a chave) em qualquer falha.
+// Devolve o texto JSON gerado pelo modelo. Em 429 ou 503, espera 1 s e tenta de novo, até
+// `tentativas` vezes, dentro do limite. Lança erro (sem a chave) em qualquer falha; quando a
+// última resposta foi 429 ou 503, o erro vem com `sobrecarga: true` (aí vale tentar o reserva).
 export async function chamarGemini({
   fotoBuffer, mimeType, descricao, prefeitura = 'sua cidade', chave, modelo,
-  timeoutMs = TIMEOUT_MS, esperaMs = ESPERA_REPETIR_MS,
+  timeoutMs = TIMEOUT_MS, esperaMs = ESPERA_REPETIR_MS, tentativas = 2,
 }) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent`;
   const body = JSON.stringify(montarCorpo({ fotoBuffer, mimeType, descricao, modelo, prefeitura }));
@@ -89,14 +90,16 @@ export async function chamarGemini({
       throw new Error(semChave(`falha de rede: ${e.cause?.code || e.message}`, chave));
     }
 
-    if (REPETIR_EM.has(resp.status) && tentativa === 1 && limite - Date.now() > esperaMs) {
-      console.warn(`[ia] HTTP ${resp.status} do Gemini, nova tentativa em ${esperaMs / 1000} s`);
+    if (REPETIR_EM.has(resp.status) && tentativa < tentativas && limite - Date.now() > esperaMs) {
+      console.warn(`[ia] HTTP ${resp.status} do ${modelo}, nova tentativa em ${esperaMs / 1000} s`);
       await esperar(esperaMs);
       continue;
     }
     if (!resp.ok) {
       const det = json?.error ? `${json.error.status || ''} ${json.error.message || ''}`.trim() : '';
-      throw new Error(semChave(`HTTP ${resp.status}${tentativa > 1 ? ' (2ª tentativa)' : ''}${det ? `: ${det.slice(0, 200)}` : ''}`, chave));
+      const e = new Error(semChave(`HTTP ${resp.status} do ${modelo}${tentativa > 1 ? ` (${tentativa}ª tentativa)` : ''}${det ? `: ${det.slice(0, 200)}` : ''}`, chave));
+      e.sobrecarga = REPETIR_EM.has(resp.status);
+      throw e;
     }
     if (json?.promptFeedback?.blockReason) throw new Error(`bloqueado: ${json.promptFeedback.blockReason}`);
     const cand = json?.candidates?.[0];

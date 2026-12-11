@@ -81,11 +81,16 @@ function localizacao(body) {
   return { lat, lng, precisao_m: precisao };
 }
 
-// Núcleo do POST /api/ocorrencias: valida os campos, faz a triagem (IA ou regra), recusa foto
-// inválida com 422, procura duplicata e grava. O seed da demo usa esta mesma função.
+// Núcleo do POST /api/ocorrencias, em duas partes que o seed da demo também usa:
+// - prepararEnvio: valida os campos, faz a triagem (IA ou regra) e recusa foto inválida com 422.
+//   Não grava nada, então dá para repetir quando a triagem cair na regra.
+// - gravarEnvio: procura duplicata e grava. Devolve { id, protocolo, confirmacao }.
 // `body` tem os campos de texto do formulário (strings), como o multer entrega.
-// Devolve { id, protocolo, confirmacao }.
 export async function processarEnvio(fotoBuffer, body) {
+  return gravarEnvio(await prepararEnvio(fotoBuffer, body));
+}
+
+export async function prepararEnvio(fotoBuffer, body) {
   const mimeType = tipoReal(fotoBuffer);
   if (!mimeType) throw httpErro(400, 'A foto precisa ser uma imagem (JPEG, PNG ou WebP).');
   // Todos os campos são conferidos antes de gastar uma chamada à IA.
@@ -105,10 +110,10 @@ export async function processarEnvio(fotoBuffer, body) {
     tipo: t.tipo, prioridade: t.prioridade, justificativa: t.justificativa, modo: t.modo, confianca: t.confianca, resumo: t.resumo,
   };
   const foto = `data:${mimeType};base64,${fotoBuffer.toString('base64')}`;
-  return registrarOcorrencia({
-    municipioIbge: prefeitura.ibge, foto, descricao, bairro, endereco, localizacao: local, ia, consentimentoVersao,
-  });
+  return { municipioIbge: prefeitura.ibge, foto, descricao, bairro, endereco, localizacao: local, ia, consentimentoVersao };
 }
+
+export const gravarEnvio = (preparado) => registrarOcorrencia(preparado);
 
 const CAMPOS_PATCH = ['tipo', 'prioridade', 'contrato_id', 'status_contrato', 'status'];
 
