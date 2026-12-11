@@ -410,7 +410,14 @@ function ItemContrato({ c, motivo, escolhido, aoEscolher }) {
   return (
     <li className={c.id_pncp === escolhido ? 'escolhido' : ''}>
       <label>
-        <input type="radio" name="contrato" checked={c.id_pncp === escolhido} onChange={() => aoEscolher(c.id_pncp)} />
+        {/* Nome de grupo diferente por lista: o mesmo contrato aparece nas sugestões e em "Ver todos",
+            e o navegador só deixa um botão marcado por grupo. */}
+        <input
+          type="radio"
+          name={motivo ? 'contrato-sugerido' : 'contrato'}
+          checked={c.id_pncp === escolhido}
+          onChange={() => aoEscolher(c.id_pncp)}
+        />
         <span className="contrato-linha">
           {motivo && <strong>{c.empresa.nome}</strong>}
           <span>
