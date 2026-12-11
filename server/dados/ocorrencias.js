@@ -132,6 +132,16 @@ export function registrarOcorrencia({ municipioIbge, foto, descricao, bairro, en
   });
 }
 
+// Para o seed da demo.
+export const totalOcorrencias = () => carregar().ocorrencias.length;
+export function limparOcorrencias() {
+  return mudar((s) => {
+    s.proximo_id = 1;
+    s.ocorrencias = [];
+    return true;
+  });
+}
+
 // Para a resposta falsa da isca: um protocolo com o mesmo formato, que não existe.
 export function protocoloFalso() {
   return novoProtocolo(new Set(carregar().ocorrencias.map((o) => o.protocolo)));

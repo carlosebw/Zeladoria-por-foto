@@ -81,10 +81,39 @@ function localizacao(body) {
   return { lat, lng, precisao_m: precisao };
 }
 
+// Núcleo do POST /api/ocorrencias: valida os campos, faz a triagem (IA ou regra), recusa foto
+// inválida com 422, procura duplicata e grava. O seed da demo usa esta mesma função.
+// `body` tem os campos de texto do formulário (strings), como o multer entrega.
+// Devolve { id, protocolo, confirmacao }.
+export async function processarEnvio(fotoBuffer, body) {
+  const mimeType = tipoReal(fotoBuffer);
+  if (!mimeType) throw httpErro(400, 'A foto precisa ser uma imagem (JPEG, PNG ou WebP).');
+  // Todos os campos são conferidos antes de gastar uma chamada à IA.
+  const prefeitura = buscarPrefeitura(texto(body, 'municipio_ibge'));
+  if (!prefeitura) throw httpErro(400, 'Cidade não atendida. Escolha uma cidade da lista.', 'prefeitura_invalida');
+  const descricao = texto(body, 'descricao');
+  const bairro = texto(body, 'bairro');
+  const endereco = texto(body, 'endereco', { obrigatorio: false });
+  const consentimentoVersao = texto(body, 'consentimento_versao');
+  const local = localizacao(body);
+
+  const t = await triar({ fotoBuffer, mimeType, descricao, prefeitura: prefeitura.nome });
+  if (t.foto_valida === false) {
+    throw httpErro(422, 'Esta foto não parece mostrar um problema na rua. Tire outra foto do local.', 'foto_invalida');
+  }
+  const ia = {
+    tipo: t.tipo, prioridade: t.prioridade, justificativa: t.justificativa, modo: t.modo, confianca: t.confianca, resumo: t.resumo,
+  };
+  const foto = `data:${mimeType};base64,${fotoBuffer.toString('base64')}`;
+  return registrarOcorrencia({
+    municipioIbge: prefeitura.ibge, foto, descricao, bairro, endereco, localizacao: local, ia, consentimentoVersao,
+  });
+}
+
 const CAMPOS_PATCH = ['tipo', 'prioridade', 'contrato_id', 'status_contrato', 'status'];
 
 // `fixture` é o recorte da prefeitura ativa: o contrato escolhido precisa ser dela.
-function validarPatch(body, fixture) {
+export function validarPatch(body, fixture) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw httpErro(400, 'Envie um objeto JSON.');
   const chaves = Object.keys(body);
   const extras = chaves.filter((k) => !CAMPOS_PATCH.includes(k));
@@ -149,28 +178,7 @@ export function rotasOcorrencias({ gestao, limiteEnvios = LIMITE_ENVIOS }) {
       return res.status(201).json({ id: proximoId(), protocolo: protocoloFalso(), confirmacao: false });
     }
     if (!req.file) throw httpErro(400, 'Envie a foto no campo "foto".');
-    const mimeType = tipoReal(req.file.buffer);
-    if (!mimeType) throw httpErro(400, 'A foto precisa ser uma imagem (JPEG, PNG ou WebP).');
-    // Todos os campos são conferidos antes de gastar uma chamada à IA.
-    const prefeitura = buscarPrefeitura(texto(req.body, 'municipio_ibge'));
-    if (!prefeitura) throw httpErro(400, 'Cidade não atendida. Escolha uma cidade da lista.', 'prefeitura_invalida');
-    const descricao = texto(req.body, 'descricao');
-    const bairro = texto(req.body, 'bairro');
-    const endereco = texto(req.body, 'endereco', { obrigatorio: false });
-    const consentimentoVersao = texto(req.body, 'consentimento_versao');
-    const local = localizacao(req.body);
-
-    const t = await triar({ fotoBuffer: req.file.buffer, mimeType, descricao, prefeitura: prefeitura.nome });
-    if (t.foto_valida === false) {
-      throw httpErro(422, 'Esta foto não parece mostrar um problema na rua. Tire outra foto do local.', 'foto_invalida');
-    }
-    const ia = {
-      tipo: t.tipo, prioridade: t.prioridade, justificativa: t.justificativa, modo: t.modo, confianca: t.confianca, resumo: t.resumo,
-    };
-    const foto = `data:${mimeType};base64,${req.file.buffer.toString('base64')}`;
-    const r = await registrarOcorrencia({
-      municipioIbge: prefeitura.ibge, foto, descricao, bairro, endereco, localizacao: local, ia, consentimentoVersao,
-    });
+    const r = await processarEnvio(req.file.buffer, req.body);
     res.status(r.confirmacao ? 200 : 201).json(r);
   });
 

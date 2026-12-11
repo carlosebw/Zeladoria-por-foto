@@ -23,6 +23,9 @@ import {
 } from './dados.js';
 import AvisoRecorte from './AvisoRecorte.jsx';
 
+// Resumo da triagem como título; registros antigos sem resumo usam a descrição.
+const tituloDe = (o) => o.ia?.resumo || (o.descricao || '').slice(0, 80) || categoriaNome(categoriaEfetiva(o));
+
 export default function Painel() {
   const navigate = useNavigate();
   const { dados, erro, carregando } = useCarregar(() =>
@@ -185,7 +188,7 @@ export default function Painel() {
             <table className="tabela">
               <thead>
                 <tr>
-                  <th>Protocolo</th>
+                  <th>Ocorrência</th>
                   <th>Tipo</th>
                   <th>Bairro</th>
                   <th>Prioridade</th>
@@ -203,7 +206,10 @@ export default function Painel() {
                 )}
                 {recentes.map((o) => (
                   <tr key={o.id} className="clicavel" onClick={() => navigate(`/gestao/ocorrencias/${o.id}`)}>
-                    <td className="mono">{o.protocolo}</td>
+                    <td className="ocorrencia-titulo">
+                      <strong>{tituloDe(o)}</strong>
+                      <span className="mono dica">{o.protocolo}</span>
+                    </td>
                     <td>
                       {categoriaNome(categoriaEfetiva(o))}
                       {!o.foto && <Etiqueta cor="cinza" title="Registro enviado sem foto">sem foto</Etiqueta>}
@@ -266,11 +272,9 @@ export default function Painel() {
               {altasSemContrato.map((o) => (
                 <li key={o.id}>
                   <Link to={`/gestao/ocorrencias/${o.id}`}>
-                    <strong>
-                      {categoriaNome(categoriaEfetiva(o))} · {o.bairro}
-                    </strong>
+                    <strong>{tituloDe(o)}</strong>
                     <span>
-                      {o.protocolo} · {haQuanto(o.criada_em)}
+                      {o.bairro} · {o.protocolo} · {haQuanto(o.criada_em)}
                     </span>
                   </Link>
                   <SituacaoEtiqueta valor="sem_contrato" />

@@ -2,7 +2,7 @@
 // e nunca entra em log, erro ou resposta.
 import { CATEGORIAS, PRIORIDADES } from '../dominio.js';
 
-export const TIMEOUT_MS = 10_000; // limite total, somando as tentativas
+export const TIMEOUT_MS = 15_000; // limite total, somando as tentativas
 export const ESPERA_REPETIR_MS = 1_000;
 const REPETIR_EM = new Set([429, 503]); // excesso de chamadas e sobrecarga do Google
 
@@ -11,11 +11,13 @@ export const instrucao = (prefeitura) =>
   `Você faz a triagem de ocorrências de zeladoria urbana da Prefeitura de ${prefeitura}. ` +
   'Analise a foto e a descrição do cidadão. Classifique o tipo do problema e a prioridade. ' +
   'Prioridade alta quando há risco à segurança ou ao trânsito, como buraco em via movimentada, fio exposto ou alagamento. ' +
+  'Falta de iluminação pública em via ou praça é risco à segurança: prioridade alta. ' +
   'Média quando atrapalha mas não oferece risco imediato. Baixa quando é estético ou pontual. ' +
   'Justificativa em português, uma frase, até 200 caracteres. ' +
   'Se a foto não mostrar um problema urbano, use tipo outros e explique na justificativa. ' +
   // Acréscimo para os campos novos da seção 4:
   'Em confianca, informe de 0 a 1 o quanto você tem certeza da classificação. ' +
+  'Se a foto não confirma o que a descrição diz, ou as duas divergem, use confiança abaixo de 0,6. ' +
   'Use foto_valida false quando a foto não mostrar um problema urbano. ' +
   'Escreva a justificativa em português correto, com acentuação. ' +
   'Em resumo, escreva um título objetivo de até 80 caracteres para o fiscal, em português correto, ' +

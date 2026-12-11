@@ -38,6 +38,7 @@ export default function OcorrenciaDetalhe() {
   const [escolhido, setEscolhido] = useState('');
   const [salvando, setSalvando] = useState(false);
   const [msg, setMsg] = useState('');
+  const [ampliada, setAmpliada] = useState(false);
 
   useEffect(() => {
     let ativo = true;
@@ -139,7 +140,15 @@ export default function OcorrenciaDetalhe() {
         <div className="detalhe-coluna">
           <section className="cartao">
             {o.foto ? (
-              <img className="foto-detalhe" src={o.foto} alt="Foto da ocorrência" />
+              <>
+                <button type="button" className="foto-detalhe-botao" onClick={() => setAmpliada(true)} aria-label="Ampliar a foto">
+                  <img className="foto-detalhe" src={o.foto} alt="Foto da ocorrência" />
+                  <span className="foto-ampliar">
+                    <Icone nome="lupa" tamanho={16} /> Ampliar
+                  </span>
+                </button>
+                {ampliada && <FotoAmpliada src={o.foto} aoFechar={() => setAmpliada(false)} />}
+              </>
             ) : (
               <div className="sem-foto">
                 <Icone nome="semFoto" tamanho={32} />
@@ -415,5 +424,27 @@ function Rascunho({ texto, chave, paraEmpresa }) {
         <Icone nome="copiar" tamanho={18} /> {copiado ? 'Copiado' : 'Copiar texto'}
       </button>
     </>
+  );
+}
+
+// Foto em tela cheia. Fecha com o botão, clicando fora da foto ou com Esc.
+function FotoAmpliada({ src, aoFechar }) {
+  useEffect(() => {
+    const tecla = (e) => e.key === 'Escape' && aoFechar();
+    window.addEventListener('keydown', tecla);
+    const rolagem = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', tecla);
+      document.body.style.overflow = rolagem;
+    };
+  }, [aoFechar]);
+  return (
+    <div className="foto-ampliada" role="dialog" aria-modal="true" aria-label="Foto ampliada" onClick={aoFechar}>
+      <img src={src} alt="Foto da ocorrência, ampliada" onClick={(e) => e.stopPropagation()} />
+      <button type="button" className="btn btn-secundario foto-fechar" onClick={aoFechar} autoFocus>
+        Fechar
+      </button>
+    </div>
   );
 }

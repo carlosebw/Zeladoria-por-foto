@@ -1,0 +1,57 @@
+{
+  "_leia": "Ocorrências da demo, criadas por `npm run seed-demo` (em server/). Cada item usa uma foto de seed/fotos/. `andamento` (opcional) leva a ocorrência adiante depois de criada, como o fiscal faria: em análise e encaminhada com o contrato escolhido. Troque as fotos pelas do time quando forem tiradas.",
+  "consentimento_versao": "v1-2026-12-11",
+  "ocorrencias": [
+    {
+      "foto": "bueiro.jpg",
+      "municipio_ibge": "4209102",
+      "descricao": "Boca de lobo entupida de folhas e galhos, a água empoça na rua quando chove",
+      "bairro": "Centro",
+      "endereco": "Rua XV de Novembro, em frente ao nº 1000",
+      "andamento": { "status": "encaminhada", "contrato_id": "83169623000110-2-000088/2026" }
+    },
+    {
+      "foto": "buraco.jpg",
+      "municipio_ibge": "4209102",
+      "descricao": "Buraco grande no asfalto, os carros desviam para a contramão",
+      "bairro": "América",
+      "endereco": "Rua Otto Boehm, perto do ponto de ônibus",
+      "andamento": { "status": "encaminhada", "contrato_id": "83169623000110-2-000093/2026" }
+    },
+    {
+      "foto": "lajota.jpg",
+      "municipio_ibge": "4209102",
+      "descricao": "Lajotas quebradas e soltas na calçada, dá para tropeçar",
+      "bairro": "Glória",
+      "endereco": "Rua Max Colin, calçada da escola"
+    },
+    {
+      "foto": "poste.jpg",
+      "municipio_ibge": "4209102",
+      "descricao": "Poste de luz apagado há uma semana, a rua fica escura à noite",
+      "bairro": "Bucarein",
+      "endereco": "Rua Blumenau, esquina com a Rua Paraíba"
+    },
+    {
+      "foto": "arvore.jpg",
+      "municipio_ibge": "4209102",
+      "descricao": "Árvore caiu no temporal e está bloqueando a entrada da rua",
+      "bairro": "Atiradores",
+      "endereco": "Rua Dona Francisca, entrada do condomínio"
+    },
+    {
+      "foto": "lixo.jpg",
+      "municipio_ibge": "4209102",
+      "descricao": "Lixo acumulado e sacos rasgados espalhados pela calçada",
+      "bairro": "Saguaçu",
+      "endereco": "Rua Tuiuti, ao lado do poste"
+    },
+    {
+      "foto": "placa.jpg",
+      "municipio_ibge": "4209102",
+      "descricao": "Placa com o nome da rua arrancada e jogada no mato",
+      "bairro": "Iririú",
+      "endereco": "Rua Iririú, esquina com a Rua Tenente Antônio João"
+    }
+  ]
+}
