@@ -12,13 +12,22 @@ O fiscal de contrato de manutenção urbana da prefeitura recebe um problema na 
 
 ## Quem usa
 
-O fiscal de contrato de manutenção urbana da prefeitura (secretaria de obras e unidades regionais). Um público só.
+O fiscal de contrato de manutenção urbana da prefeitura (secretaria de obras e unidades regionais). É ele quem usa o produto para decidir, e é a prefeitura quem paga.
+
+O cidadão aparece só como porta de entrada: ele envia a foto do problema pelo celular e acompanha o andamento pelo protocolo.
 
 ## O que o protótipo faz
 
-1. **Ocorrência:** o fiscal envia foto, descrição curta, bairro e endereço. A IA sugere o tipo de serviço e a prioridade, com uma justificativa. O fiscal confirma ou corrige.
+São duas telas simples, ligadas ao mesmo back.
+
+**Tela do cidadão (celular)**
+1. O cidadão envia foto, descrição curta, bairro e endereço, e recebe um protocolo. Não informa nome, CPF nem contato.
+2. Com o protocolo, consulta o status: recebida, em análise, encaminhada ou resolvida.
+
+**Tela do fiscal (notebook)**
+1. **Ocorrências:** lista por prioridade. A IA sugere o tipo de serviço e a prioridade, com uma justificativa. O fiscal confirma ou corrige.
 2. **Contratos:** o sistema lista os contratos vigentes do PNCP para aquele tipo, agrupados por empresa (CNPJ), com valor, fim da vigência, dias para vencer e link da publicação. O fiscal escolhe o contrato. Se não houver nenhum, aparece "não encontrado no PNCP".
-3. **Notificação:** o sistema gera um rascunho de notificação à empresa, a partir de um template escrito pelo time. A IA não escreve a notificação.
+3. **Notificação:** o sistema gera um rascunho de notificação à empresa, a partir de um template escrito pelo time. A IA não escreve a notificação. O fiscal encaminha, e o cidadão vê o novo status.
 4. **Radar:** tabela por tipo de serviço com os contratos vigentes e os que vencem em até 90 dias.
 
 A decisão é sempre do fiscal. A IA só classifica e sugere.
@@ -97,7 +106,7 @@ App nativo, login, modo offline, multa e medição, licitações, IBGE, ligaçã
 
 | Pasta ou arquivo | Situação |
 |---|---|
-| `client/` | Front em React + Vite, ainda com dados mockados. Ainda tem o app do cidadão da etapa 1. |
+| `client/` | Front em React + Vite, ainda com dados mockados. As telas do cidadão e do painel são da etapa 1 e vão ser simplificadas para o escopo atual. |
 | `server/` | Back em Node + Express. Ainda não existe. |
 | `scripts/gerar-fixture-pncp.ps1` | Gera o arquivo de contratos reais a partir do PNCP. |
 | `.kiro/specs/` e `PROMPT.md` | Versão anterior (app do cidadão, Florianópolis e Araranguá). Não valem para o escopo atual. |

@@ -11,11 +11,15 @@ As duas partes só se encontram pelo **formato de troca** (seção 4). Enquanto 
 
 ## 1. Antes de começar (os dois, uma vez)
 
-1. Fazer o merge do PR da branch `readme-fixture-pncp-joinville` na `main`. É ela que traz este arquivo, o README e os contratos reais de Joinville.
-2. Atualizar a `main` local:
+1. Atualizar a `main` local:
    ```
    git switch main
    git pull
+   ```
+2. Fazer o `git pull` sempre trazer as mudanças do outro por baixo das suas, sem commit de merge. Se houver alteração ainda sem commit, ela é guardada e devolvida sozinha:
+   ```
+   git config --global pull.rebase true
+   git config --global rebase.autoStash true
    ```
 3. Conferir a identidade do Git, para os commits saírem com o nome certo:
    ```
@@ -35,7 +39,7 @@ As duas partes só se encontram pelo **formato de troca** (seção 4). Enquanto 
 | `server/` | BACK | Só o BACK edita. |
 | `scripts/`, `data/` | BACK | Só o BACK edita. `data/bruto/` não vai para o Git. |
 | `README.md`, `ETAPAS.md`, `.gitignore`, `.gitattributes` | Os dois | Avisar o outro antes. Mudar em commit pequeno e separado. |
-| Seção 4 deste arquivo (formato de troca) | Os dois | Só muda com os dois de acordo, em PR próprio. |
+| Seção 4 deste arquivo (formato de troca) | Os dois | Só muda com os dois de acordo, em commit próprio. |
 | `.kiro/specs/`, `PROMPT.md` | Ninguém | Versão anterior. Não usar como plano. |
 
 Se precisar mudar algo que é do outro, peça para ele. Não edite.
@@ -44,60 +48,44 @@ Se precisar mudar algo que é do outro, peça para ele. Não edite.
 
 ## 3. Regras de Git (para o push não dar errado)
 
-**Ninguém faz commit direto na `main`.** Cada tarefa ganha uma branch própria:
+Os dois trabalham e dão push direto na `main`, sem PR. O que evita conflito é cada um mexer só na sua pasta (seção 2) e puxar antes de mandar.
 
-- FRONT: `front/<tarefa>`, por exemplo `front/tela-contratos`
-- BACK: `back/<tarefa>`, por exemplo `back/api-radar`
-
-### Começar uma tarefa
+### Ao começar a trabalhar
 ```
 git switch main
 git pull
-git switch -c front/tela-contratos
 ```
 
-### Durante a tarefa
+### Durante
 Faça commits pequenos e frequentes, com mensagem que diga o que mudou:
 ```
 git add client/
 git commit -m "Tela de contratos por empresa"
 ```
-Use `git add` só na sua pasta. Evite `git add .`, porque ele pode levar arquivos do outro, o `.env` ou o `node_modules`.
+O BACK usa `git add server/ scripts/ data/`. Use `git add` só na sua pasta. Evite `git add .`, porque ele pode levar arquivos do outro, o `.env` ou o `node_modules`.
 
-### Antes de dar push
-Traga o que o outro já juntou na `main` e coloque seus commits por cima:
-```
-git fetch origin
-git rebase origin/main
-```
-Se aparecer conflito:
-- **Conflito em arquivo seu:** resolva, depois rode `git add <arquivo>` e `git rebase --continue`.
-- **Conflito em arquivo do outro:** pare com `git rebase --abort` e chame o outro.
-
-Rode o projeto e confira que nada quebrou. Depois:
-```
-git push -u origin front/tela-contratos
-```
-Se você já tinha dado push dessa branch antes do rebase, use `git push --force-with-lease`. Isso só vale na sua branch, nunca na `main`.
-
-### Juntar na main
-1. Abra o Pull Request no GitHub (o link aparece no terminal depois do push).
-2. O outro dá uma olhada rápida. Se ele estiver ocupado, você mesmo pode fazer o merge, desde que só tenha mexido na sua pasta.
-3. Depois do merge, volte para a `main` e atualize:
+### Para mandar
+1. Rode o projeto e confira que nada quebrou. Quem quebra a `main` trava o outro.
+2. Puxe o que o outro mandou e mande o seu:
    ```
-   git switch main
    git pull
-   git branch -d front/tela-contratos
+   git push
    ```
+
+Se o `git pull` parar com conflito:
+- **Conflito em arquivo seu:** resolva, rode `git add <arquivo>` e `git rebase --continue`, depois `git push`.
+- **Conflito em arquivo do outro:** rode `git rebase --abort` e chame o outro.
 
 ### Push rejeitado
-A mensagem `! [rejected] ... (fetch first)` ou `non-fast-forward` quer dizer que a branch remota andou. Rode `git fetch origin`, depois `git rebase origin/main`, e tente o push de novo. Nunca use `--force` na `main`.
+A mensagem `! [rejected] ... (fetch first)` ou `non-fast-forward` quer dizer que o outro mandou algo antes de você. Rode `git pull` e `git push` de novo.
+
+**Nunca use `git push --force`.** Ele apaga o que o outro mandou.
 
 ### Nunca vai para o Git
-`.env`, `node_modules/`, `dist/`, `data/bruto/` e fotos com rosto, placa ou EXIF. O `.gitignore` da raiz já cobre os quatro primeiros.
+`.env`, `node_modules/`, `dist/`, `data/bruto/`, `data/ocorrencias.json` e fotos com rosto, placa ou EXIF. O `.gitignore` da raiz já cobre todos, menos as fotos.
 
 ### Ritmo
-Juntem na `main` pelo menos no fim de cada etapa (seção 5). Branch que fica dias sem merge vira conflito.
+Mandem a cada tarefa pronta, sem esperar acumular. Quanto mais tempo sem push, maior o conflito.
 
 ---
 
@@ -105,11 +93,14 @@ Juntem na `main` pelo menos no fim de cada etapa (seção 5). Branch que fica di
 
 O back serve em `http://localhost:3001`. O proxy do Vite já manda `/api` para lá.
 
-**Decisão da prova de conceito:** as ocorrências ficam no front, no `localStorage`, mesmo com o back ligado. O back serve só contratos, radar, metadados, a chamada ao vivo e a classificação. Isso deixa o back pequeno e evita banco de dados agora.
+**Duas telas, um back:** o cidadão envia a ocorrência pelo celular e o fiscal a recebe no notebook. Para os dois aparelhos verem os mesmos dados, as ocorrências ficam no back, no arquivo `data/ocorrencias.json`, sem banco de dados.
+
+Enquanto o back não existe, o mock do front guarda as ocorrências no `localStorage`. Assim a demo já funciona com as duas telas em abas do mesmo navegador, e os contratos continuam sendo os reais.
 
 **Valores fixos:**
 - `categoria`: `iluminacao`, `buraco`, `drenagem`, `lixo`, `poda`, `calcada`, `outros`. "buraco" cobre a manutenção do calçamento de vias.
 - `prioridade`: `alta`, `media`, `baixa`
+- `status` da ocorrência: `recebida`, `em_analise`, `encaminhada`, `resolvida`
 - `situacao` do contrato:
   - `vigente`: vence em mais de 90 dias.
   - `vence_90d`: vence em 0 a 90 dias.
@@ -208,44 +199,69 @@ Faz uma chamada pequena ao PNCP (`pagina=1&tamanhoPagina=10`) com timeout de 15 
 { "ok": false, "erro": "PNCP não respondeu em 15 s. Usando o cache de 11/12/2026." }
 ```
 
-### `POST /api/classificar`
-Recebe `multipart/form-data` com os campos `foto` (imagem de até 8 MB) e `descricao` (até 280 caracteres).
-```json
-{ "tipo": "drenagem", "prioridade": "alta", "justificativa": "Boca de lobo obstruída com risco de alagamento.", "modo": "ia" }
-```
-`modo` vale `"regra"` quando a IA falhou ou não há chave. Nesse caso o back classificou por palavras da descrição, e a tela mostra isso.
-
-### Ocorrência (só no front)
+### Ocorrência
 ```json
 {
-  "id": "OC-0001",
+  "id": 1,
+  "protocolo": "ZEL-7KQ2M9XA",
   "criada_em": "2026-12-11T14:30:00-03:00",
-  "foto": "data URL reduzida, sem EXIF",
+  "atualizada_em": "2026-12-11T14:30:00-03:00",
+  "foto": "data:image/jpeg;base64,...",
   "descricao": "Boca de lobo entupida, água na pista",
   "bairro": "Centro",
   "endereco": "Rua ..., altura do nº ...",
-  "ia": { "tipo": "drenagem", "prioridade": "alta", "justificativa": "...", "modo": "ia" },
-  "tipo": "drenagem",
-  "prioridade": "alta",
-  "contrato_id": "83169623000110-2-000088/2026",
-  "status_contrato": "encontrado"
+  "status": "recebida",
+  "ia": { "tipo": "drenagem", "prioridade": "alta", "justificativa": "Boca de lobo obstruída com risco de alagamento.", "modo": "ia" },
+  "tipo": null,
+  "prioridade": null,
+  "contrato_id": null,
+  "status_contrato": null
 }
 ```
-- `ia` guarda a sugestão original. `tipo` e `prioridade` guardam a decisão do fiscal.
-- `status_contrato` vale `encontrado` ou `nao_encontrado_no_pncp`.
+- `ia` guarda a sugestão original e nunca muda.
+- `tipo` e `prioridade` guardam a decisão do fiscal. Ficam `null` até ele confirmar. Enquanto isso, as telas usam a sugestão da IA.
+- `status_contrato` vale `null`, `encontrado` ou `nao_encontrado_no_pncp`.
+- O protocolo é `ZEL-` mais 8 caracteres aleatórios, para ninguém adivinhar o dos outros.
+- `foto` chega ao back já reduzida e sem EXIF. O front redesenha a imagem num canvas antes de enviar, o que apaga os metadados.
+
+`modo` vale `"regra"` quando a IA falhou ou não há chave. Nesse caso o back classificou por palavras da descrição, e a tela do fiscal mostra isso.
+
+### `POST /api/ocorrencias` (tela do cidadão)
+Recebe `multipart/form-data` com `foto` (imagem de até 8 MB), `descricao` (até 280 caracteres), `bairro` e `endereco`. O município é fixo (Joinville). O back classifica, grava e devolve:
+```json
+{ "id": 1, "protocolo": "ZEL-7KQ2M9XA" }
+```
+
+### `GET /api/protocolos/:protocolo` (tela do cidadão)
+Devolve só o que o cidadão precisa ver, sem a triagem interna. Protocolo inexistente devolve 404.
+```json
+{ "protocolo": "ZEL-7KQ2M9XA", "status": "encaminhada", "atualizada_em": "2026-12-11T14:40:00-03:00" }
+```
+
+### `GET /api/ocorrencias` (tela do fiscal)
+Lista de ocorrências no formato acima, ordenada por prioridade (alta, média, baixa) e, dentro de cada uma, da mais antiga para a mais nova. A ordenação usa a prioridade do fiscal ou, se ela ainda for `null`, a da IA.
+
+### `GET /api/ocorrencias/:id` (tela do fiscal)
+Devolve uma ocorrência no formato acima. Id inexistente devolve 404.
+
+### `PATCH /api/ocorrencias/:id` (tela do fiscal)
+Todos os campos são opcionais. Valores fora das listas devolvem 400. A resposta é a ocorrência atualizada.
+```json
+{ "tipo": "drenagem", "prioridade": "alta", "contrato_id": "83169623000110-2-000088/2026", "status_contrato": "encontrado", "status": "encaminhada" }
+```
 
 ---
 
 ## 5. Etapas
 
-Combinem o horário de fim de cada etapa. No fim de cada uma, os dois fazem merge na `main`.
+Combinem o horário de fim de cada etapa. No fim de cada uma, os dois já devem ter dado push de tudo na `main`.
 
 ### Etapa 0. Base
 
 | FRONT | BACK |
 |---|---|
 | Rodar o front atual e ler a seção 4. | Criar `server/` com Express na porta 3001, `.env.example` (`PORT`, `PNCP_CNPJ`, `IA_PROVEDOR`, `IA_API_KEY`, `IA_MODELO`) e `GET /api/saude`. |
-| Criar no mock as funções do formato de troca: `obterMeta`, `listarContratos({ categoria })`, `obterRadar`, `consultarPncpAoVivo`, `classificar({ foto, descricao })`. Elas leem `contratos_joinville_2026.json` e devolvem exatamente os JSONs da seção 4. | `GET /api/meta` lendo a fixture. |
+| Criar no mock as funções do formato de troca: `obterMeta`, `listarContratos({ categoria })`, `obterRadar`, `consultarPncpAoVivo`, `criarOcorrencia`, `consultarProtocolo`, `listarOcorrencias`, `obterOcorrencia`, `atualizarOcorrencia`. Os contratos vêm de `contratos_joinville_2026.json`, e as ocorrências ficam no `localStorage`. Todas devolvem exatamente os JSONs da seção 4. | `GET /api/meta` lendo a fixture. |
 
 **Pronto quando:** o front chama as funções novas do mock e recebe os JSONs da seção 4, e `curl http://localhost:3001/api/meta` responde.
 
@@ -255,31 +271,33 @@ Combinem o horário de fim de cada etapa. No fim de cada uma, os dois fazem merg
 |---|---|
 | Tirar o contrato inventado do mock (`MOCK-3`, a licitação de exemplo de Araranguá). Atualizar `client/MOCKS.md`. | Carga do PNCP em Node (`server/pncp/`), seguindo `scripts/gerar-fixture-pncp.ps1`: pausa de 4 s entre páginas, nova tentativa em 429 e 504, páginas brutas em `data/bruto/`. |
 | Adicionar `drenagem` às categorias e às regras da triagem do mock (boca de lobo, bueiro, alagamento, drenagem). | Normalização com as mesmas regras do script: categoria, natureza, descarte de quem não é pessoa jurídica e das correções manuais, link, agrupamento por CNPJ. |
-| Decidir com o time se o app do cidadão sai da demo. A revisão recomenda que sim, porque o público é o fiscal. | Testes da normalização (seção 6). |
+| Tirar a tela de senha do painel. Login está fora do escopo da demo. | Testes da normalização (seção 6). |
 
 **Pronto quando:** o BACK gera os mesmos 95 contratos que a fixture a partir das páginas brutas, e o mock do FRONT não tem mais nenhum contrato inventado.
 
-### Etapa 2. Contratos e radar (ponto de integração 1)
+### Etapa 2. As duas telas funcionando (ponto de integração 1)
+
+Simples e funcional. Não precisa ser bonito.
 
 | FRONT | BACK |
 |---|---|
-| Tela de nova ocorrência: foto, descrição, bairro e endereço. | `GET /api/contratos?categoria=` |
-| Tela de confirmação: sugestão da IA com justificativa. O fiscal confirma ou troca o tipo e a prioridade. | `GET /api/radar` |
-| Tela de contratos por empresa: valor, fim da vigência, dias para vencer, link do PNCP. O fiscal escolhe um. Caso "não encontrado no PNCP". | Cálculo de `dias_para_vencer` e `situacao` no fuso de Brasília. |
-| Rascunho de notificação por template, com botão de copiar. | Validação de parâmetro: categoria fora da lista devolve 400 com `{ erro }`. |
+| **Tela do cidadão (celular):** Joinville fixo, sem seletor de UF e município. Foto, descrição, bairro e endereço. Mostra o protocolo. Reaproveitar a tela atual, tirando o seletor e a prévia de "foto borrada". | `POST /api/ocorrencias` e `GET /api/protocolos/:protocolo`, gravando em `data/ocorrencias.json`. Por enquanto, classificação só por regra (palavras da descrição). |
+| **Consulta de protocolo (celular):** o cidadão digita o protocolo e vê o status. | `GET /api/ocorrencias`, `GET /api/ocorrencias/:id` e `PATCH /api/ocorrencias/:id`, com validação dos valores. |
+| **Tela do fiscal, lista:** ocorrências por prioridade. | `GET /api/contratos?categoria=` com `dias_para_vencer` e `situacao` no fuso de Brasília. Categoria fora da lista devolve 400. |
+| **Tela do fiscal, detalhe:** foto, sugestão da IA com justificativa, e o fiscal confirma ou troca o tipo e a prioridade. Depois, os contratos vigentes por empresa (valor, fim da vigência, dias para vencer, link do PNCP), e o fiscal escolhe um. Se não houver contrato, aparece "não encontrado no PNCP". Por fim, o rascunho de notificação com botão de copiar e o botão "Encaminhar", que muda o status. | |
 
-**Integração 1:** o FRONT roda com `VITE_USE_MOCKS=false` só para contratos e radar. As ocorrências continuam no `localStorage`. Os dois conferem juntos que os JSONs batem com a seção 4.
+**Integração 1:** o FRONT roda com `VITE_USE_MOCKS=false`. O celular envia, a ocorrência aparece no notebook, o fiscal encaminha, e o celular vê o status "Encaminhada". O celular acessa o front pelo endereço "Network" do `npm run dev -- --host`, na mesma rede Wi-Fi.
 
 ### Etapa 3. Radar, IA e chamada ao vivo (ponto de integração 2)
 
 | FRONT | BACK |
 |---|---|
-| Tela do radar: uma linha por tipo, com vigentes, vencendo em até 90 dias e próximo vencimento. | `POST /api/classificar`: chave da IA só no `.env`, timeout de 10 s, resposta validada (tipo e prioridade dentro da lista, justificativa com até 200 caracteres). Se falhar, classifica por regra e devolve `modo: "regra"`. |
-| Cabeçalho com fonte, CNPJ, número de registros e data do recorte. Botão "Consultar PNCP agora". | Upload só de imagem, até 8 MB, processado em memória. A foto não é gravada. |
-| Rodapé com as 3 limitações. Nada de "dado de exemplo" nas telas de contrato, porque o dado é real. | `GET /api/pncp/ao-vivo` com timeout de 15 s. |
-| Mostrar `modo: "regra"` quando a IA falhar. | |
+| **Radar (tela do fiscal):** uma linha por tipo, com vigentes, vencendo em até 90 dias e próximo vencimento. | `GET /api/radar` |
+| Cabeçalho do fiscal com fonte, CNPJ, número de registros e data do recorte. Botão "Consultar PNCP agora". | IA real na classificação do `POST /api/ocorrencias`: chave só no `.env`, timeout de 10 s, resposta validada (tipo e prioridade dentro da lista, justificativa com até 200 caracteres). Se falhar, classifica por regra e grava `modo: "regra"`. |
+| Rodapé com as 3 limitações. Nada de "dado de exemplo" nas telas de contrato, porque o dado é real. | Upload só de imagem, até 8 MB. |
+| Mostrar `modo: "regra"` quando a IA falhar. | `GET /api/pncp/ao-vivo` com timeout de 15 s. |
 
-**Integração 2:** `VITE_USE_MOCKS=false` para tudo. O roteiro da seção 7 roda inteiro.
+**Integração 2:** o roteiro da seção 7 roda inteiro, com celular e notebook.
 
 ### Etapa 4. Demo e apresentação
 
@@ -297,8 +315,10 @@ Combinem o horário de fim de cada etapa. No fim de cada uma, os dois fazem merg
 ## 6. Testes
 
 ### FRONT
-- Rodar o roteiro da seção 7 como checklist, em mock e com o back ligado.
+- Rodar o roteiro da seção 7 como checklist, em mock (duas abas) e com o back ligado (celular e notebook).
+- Conferir que o status mudado pelo fiscal aparece na consulta do cidadão.
 - Casos de erro que precisam aparecer bem na tela:
+  - Protocolo inexistente.
   - IA falhou (`modo: "regra"`).
   - Categoria sem contrato ("não encontrado no PNCP").
   - PNCP ao vivo falhou ("usando o cache de ...").
@@ -316,19 +336,23 @@ Testes com `node --test`:
 - **Link:** `83169623000110-2-000088/2026` vira `https://pncp.gov.br/app/contratos/83169623000110/2026/88`.
 - **Privacidade:** nenhum registro com `tipoPessoa` diferente de `PJ` e nenhum campo `usuarioNome` na saída.
 - **Falhas:** um PNCP falso que devolve 429 e 504 faz o cliente tentar de novo e depois usar o cache.
+- **Ocorrências:** o `POST` cria a ocorrência e gera um protocolo único. O `PATCH` recusa valores fora das listas. A consulta por protocolo não devolve a triagem nem a foto.
 - **Formato:** as respostas da API têm todos os campos da seção 4, com os tipos certos.
 
 ---
 
 ## 7. Roteiro da demo (o que precisa funcionar ao vivo)
 
-1. Abrir o app. O cabeçalho mostra PNCP, CNPJ 83169623000110, 2.723 contratos e o recorte de 11/12/2026.
+1. **Notebook, tela do fiscal:** o cabeçalho mostra PNCP, CNPJ 83169623000110, 2.723 contratos e o recorte de 11/12/2026.
 2. Clicar em "Consultar PNCP agora". Aparece o total e o tempo, ou "usando o cache de 11/12/2026".
-3. Registrar uma ocorrência: foto de boca de lobo ou drenagem danificada, descrição curta, bairro e endereço.
-4. A IA sugere `drenagem`, a prioridade e uma justificativa. O fiscal confirma.
+3. **Celular, tela do cidadão:** foto de boca de lobo ou drenagem danificada, descrição curta, bairro e endereço. Aparece o protocolo.
+4. **Notebook:** a ocorrência aparece no topo da lista, com a sugestão `drenagem`, a prioridade e a justificativa. O fiscal confirma.
 5. A tela lista os contratos vigentes de drenagem das 3 empresas. O fiscal escolhe um.
 6. Abrir o link no PNCP, para provar que o dado é real.
-7. Gerar o rascunho de notificação e copiar.
-8. Registrar um poste apagado. Aparece "não encontrado no PNCP".
-9. Abrir o radar. Drenagem tem 10 contratos vencendo até 11/03/2027, o primeiro em 20/01/2027.
-10. Mostrar o rodapé com fonte, recorte e limitações.
+7. Gerar o rascunho de notificação, copiar e clicar em "Encaminhar".
+8. **Celular:** consultar o protocolo. O status é "Encaminhada".
+9. **Celular:** enviar um poste apagado. No notebook aparece "não encontrado no PNCP".
+10. **Notebook:** abrir o radar. Drenagem tem 10 contratos vencendo até 11/03/2027, o primeiro em 20/01/2027.
+11. Mostrar o rodapé com fonte, recorte e limitações.
+
+**Plano B:** se o back ou o Wi-Fi falharem, rodar o front em mock com as duas telas em abas do mesmo navegador. As ocorrências ficam no `localStorage`, e os contratos continuam sendo os reais da fixture.

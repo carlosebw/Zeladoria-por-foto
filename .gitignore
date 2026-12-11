@@ -2,3 +2,4 @@ node_modules/
 dist/
 .env
 data/bruto/
+data/ocorrencias.json
