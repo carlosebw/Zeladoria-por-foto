@@ -3,9 +3,11 @@ import { CATEGORIAS, LIMITE_DIAS } from '../dominio.js';
 import { hojeBrasilia, diasEntre, situacaoPorDias } from './datas.js';
 
 // Contrato normalizado da fixture, mais os dois campos calculados no dia da chamada.
+// empresa.nome sai com a grafia mais frequente do CNPJ, como no mock do front.
 export function comPrazo(contrato, hoje) {
   const dias = diasEntre(hoje, contrato.vigencia_fim);
-  return { ...contrato, dias_para_vencer: dias, situacao: situacaoPorDias(dias) };
+  const empresa = { nome: nomeDaEmpresa(contrato.empresa.cnpj), cnpj: contrato.empresa.cnpj };
+  return { ...contrato, empresa, dias_para_vencer: dias, situacao: situacaoPorDias(dias) };
 }
 
 // "Vigentes" = ainda não venceram (situacao "vigente" ou "vence_90d").
@@ -33,6 +35,21 @@ export function nomeMaisFrequente(nomes) {
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR'))[0][0];
 }
 
+// Grafia de cada CNPJ, calculada sobre a fixture inteira. Assim a mesma empresa
+// sai com o mesmo nome em qualquer filtro (categoria, radar, notificação).
+let nomes = null;
+export function nomeDaEmpresa(cnpj) {
+  if (!nomes) {
+    const porCnpj = new Map();
+    for (const c of lerFixture().contratos) {
+      if (!porCnpj.has(c.empresa.cnpj)) porCnpj.set(c.empresa.cnpj, []);
+      porCnpj.get(c.empresa.cnpj).push(c.empresa.nome);
+    }
+    nomes = new Map([...porCnpj].map(([k, lista]) => [k, nomeMaisFrequente(lista)]));
+  }
+  return nomes.get(cnpj);
+}
+
 // Agrupa por CNPJ. Contratos de cada empresa pelo fim da vigência;
 // empresas pela vigência que acaba primeiro.
 export function agruparPorEmpresa(contratos) {
@@ -45,7 +62,7 @@ export function agruparPorEmpresa(contratos) {
   return [...grupos.entries()]
     .map(([cnpj, lista]) => ({
       cnpj,
-      nome: nomeMaisFrequente(lista.map((c) => c.empresa.nome)),
+      nome: nomeDaEmpresa(cnpj),
       contratos: [...lista].sort(porFim),
     }))
     .sort((a, b) => porFim(a.contratos[0], b.contratos[0]) || a.nome.localeCompare(b.nome, 'pt-BR'));

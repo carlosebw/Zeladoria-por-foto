@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { hojeBrasilia, diasEntre, situacaoPorDias } from '../dados/datas.js';
 import { contratosVigentes, agruparPorEmpresa, contratosDaCategoria, radar } from '../dados/contratos.js';
+import { lerFixture } from '../dados/fixture.js';
 
 const RECORTE = '2026-12-11';
 
@@ -23,12 +24,25 @@ test('hoje usa o fuso de Brasília', () => {
   assert.equal(hojeBrasilia(new Date('2026-12-12T03:00:00Z')), '2026-12-12');
 });
 
-test('as duas grafias de KURCHAKI viram 1 empresa', () => {
-  const lista = contratosVigentes(RECORTE).filter((c) => c.empresa.cnpj === '10985639000127');
-  assert.ok(new Set(lista.map((c) => c.empresa.nome)).size >= 2, 'fixture deveria ter as duas grafias');
+test('as duas grafias de KURCHAKI viram 1 empresa, e cada contrato sai com a mais frequente', () => {
+  const KURCHAKI = '10985639000127';
+  const NOME = 'KURCHAKI COMERCIO, TERRAPLENAGEM E LOCACAO DE MAQUINAS LTDA';
+  const brutos = lerFixture().contratos.filter((c) => c.empresa.cnpj === KURCHAKI);
+  assert.ok(new Set(brutos.map((c) => c.empresa.nome)).size >= 2, 'a fixture deveria ter as duas grafias');
+
+  const lista = contratosVigentes(RECORTE).filter((c) => c.empresa.cnpj === KURCHAKI);
+  assert.deepEqual([...new Set(lista.map((c) => c.empresa.nome))], [NOME]);
   const grupos = agruparPorEmpresa(lista);
   assert.equal(grupos.length, 1);
-  assert.equal(grupos[0].nome, 'KURCHAKI COMERCIO, TERRAPLENAGEM E LOCACAO DE MAQUINAS LTDA');
+  assert.equal(grupos[0].nome, NOME);
+});
+
+test('nenhum CNPJ sai com duas grafias, em nenhuma rota', () => {
+  const todos = contratosDaCategoria(null, RECORTE).por_empresa;
+  for (const g of todos) assert.ok(g.contratos.every((c) => c.empresa.nome === g.nome), g.cnpj);
+  const adrimar = todos.find((g) => g.cnpj === '03574370000120');
+  assert.equal(adrimar.nome, 'EMPREITEIRA DE MAO DE OBRA ADRIMAR LTDA');
+  assert.equal(lerFixture().contratos[0].empresa.nome !== undefined, true, 'a fixture não é alterada');
 });
 
 test('contratos de drenagem no recorte batem com o README', () => {

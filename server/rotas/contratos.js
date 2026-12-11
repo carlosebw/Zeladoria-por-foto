@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { CATEGORIAS } from '../dominio.js';
 import { contratosDaCategoria, radar } from '../dados/contratos.js';
+import { consultarPncpAoVivo } from '../pncp/aoVivo.js';
 
 export function rotasContratos() {
   const r = Router();
@@ -17,6 +18,9 @@ export function rotasContratos() {
   });
 
   r.get('/radar', (req, res) => res.json(radar()));
+
+  // Sempre 200: o resultado (ok ou falha) vai no corpo, como na seção 4.
+  r.get('/pncp/ao-vivo', async (req, res) => res.json(await consultarPncpAoVivo()));
 
   return r;
 }

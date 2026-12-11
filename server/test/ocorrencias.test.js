@@ -136,13 +136,27 @@ test('duplicata: mesmo tipo e bairro (sem acento e maiúsculas) soma confirmaç�
   assert.equal(p.confirmacoes, 1);
 });
 
-test('duplicata: a até 150 m conta mesmo em outro bairro; longe e de outro tipo não', async () => {
+test('duplicata: com as duas localizações vale só a distância de até 150 m', async () => {
+  // O poste do teste de localização fica no bairro América, em -26.30441, -48.84612.
   const perto = await criarJson({ descricao: 'Poste apagado na esquina', bairro: 'Bucarein', lat: '-26.30500', lng: '-48.84612', precisao_m: '10' });
-  assert.equal(perto.confirmacao, true); // ~65 m do poste do teste de localização
-  const longe = await criarJson({ descricao: 'Poste apagado', bairro: 'Bucarein', lat: '-26.32000', lng: '-48.84612', precisao_m: '10' });
-  assert.equal(longe.confirmacao, false);
+  assert.equal(perto.confirmacao, true, '~65 m: conta mesmo em outro bairro');
+  const longeMesmoBairro = await criarJson({ descricao: 'Poste apagado', bairro: 'América', lat: '-26.32000', lng: '-48.84612', precisao_m: '10' });
+  assert.equal(longeMesmoBairro.confirmacao, false, '~1,7 km: não conta, mesmo no mesmo bairro');
+});
+
+test('duplicata: sem localização em uma delas, vale o bairro', async () => {
+  // O poste novo (longeMesmoBairro) e o original ficam no América. Sem GPS, o bairro decide.
+  const semGps = await criarJson({ descricao: 'Lâmpada do poste queimada', bairro: 'AMERICA' });
+  assert.equal(semGps.confirmacao, true);
+  const outroBairro = await criarJson({ descricao: 'Poste apagado', bairro: 'Bucarein' });
+  assert.equal(outroBairro.confirmacao, false);
+});
+
+test('duplicata: outro tipo e tipo "outros" não contam', async () => {
   const outroTipo = await criarJson({ descricao: 'Galho caído', bairro: 'Centro' });
   assert.equal(outroTipo.confirmacao, false);
+  const outroTipo2 = await criarJson({ descricao: 'Calçada quebrada', bairro: 'Centro' });
+  assert.equal(outroTipo2.confirmacao, false);
   const outros = await criarJson({ descricao: 'Banco quebrado na praça', bairro: 'Centro' });
   const outros2 = await criarJson({ descricao: 'Banco quebrado na praça', bairro: 'Centro' });
   assert.equal(outros2.confirmacao, false, 'tipo outros nunca é duplicata');

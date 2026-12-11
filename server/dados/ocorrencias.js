@@ -104,8 +104,9 @@ export function distanciaMetros(a, b) {
   return 2 * 6_371_000 * Math.asin(Math.sqrt(h));
 }
 
-// Seção 4: mesmo tipo (exceto "outros"), ainda aberta, criada nos últimos 7 dias,
-// e mesmo bairro ou a até 150 m quando as duas têm localização. Vale a mais antiga.
+// Igual ao mock do front: mesmo tipo (exceto "outros"), ainda aberta, criada nos últimos 7 dias.
+// Se as duas têm localização, vale só a distância de até 150 m; senão, o mesmo bairro
+// (sem acento e sem diferenciar maiúsculas). Vale a mais antiga.
 export function acharDuplicada(ocorrencias, nova, hoje = hojeBrasilia()) {
   if (nova.tipo === 'outros') return null;
   const bairro = normalizar(nova.bairro);
@@ -114,8 +115,8 @@ export function acharDuplicada(ocorrencias, nova, hoje = hojeBrasilia()) {
     if (tipoEfetivo(o) !== nova.tipo) return false;
     const dias = diasEntre(o.criada_em.slice(0, 10), hoje);
     if (!(dias >= 0 && dias <= DUPLICATA_DIAS)) return false;
-    if (normalizar(o.bairro) === bairro) return true;
-    return Boolean(o.localizacao && nova.localizacao && distanciaMetros(o.localizacao, nova.localizacao) <= DUPLICATA_METROS);
+    if (o.localizacao && nova.localizacao) return distanciaMetros(o.localizacao, nova.localizacao) <= DUPLICATA_METROS;
+    return normalizar(o.bairro) === bairro;
   }) || null;
 }
 
