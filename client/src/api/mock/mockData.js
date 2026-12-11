@@ -168,4 +168,17 @@ export const OCORRENCIAS_SEED = [
     confirmacoes: 0,
     ia: { tipo: 'outros', prioridade: 'media', justificativa: 'A descrição não permite identificar o tipo de problema com segurança.', modo: 'regra', confianca: 0.3 },
   },
+  {
+    id: 8,
+    protocolo: 'ZEL-EXEMPLO8',
+    diasAtras: 1,
+    semFoto: true,
+    descricao: 'Buraco grande no asfalto da avenida, carros freando em cima. Estou dirigindo, não deu para tirar foto.',
+    bairro: 'Boa Vista',
+    endereco: 'Avenida, sentido centro',
+    status: 'recebida',
+    passos: [['recebida', 1]],
+    confirmacoes: 1,
+    ia: { tipo: 'buraco', prioridade: 'alta', justificativa: 'Buraco em via com tráfego, com risco de acidente. Registro sem foto: classificado só pelo texto.', modo: 'regra', confianca: 0.52 },
+  },
 ];

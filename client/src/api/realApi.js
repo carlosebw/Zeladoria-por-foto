@@ -85,13 +85,13 @@ export async function consultarPncpAoVivo() {
   }
 }
 
-// `foto` chega já preparada pela tela: { blob, dataUrl }, reduzida e sem EXIF.
+// `foto` chega já preparada pela tela ({ blob, dataUrl }, reduzida e sem EXIF) ou null quando a pessoa envia sem foto.
 // `municipioIbge` é a cidade escolhida pelo cidadão. `site` é a isca: campo escondido, normalmente vazio.
 // Esperado: { id, protocolo, confirmacao } (confirmacao = true quando o problema já estava registrado)
 // Erros: 422 foto_invalida, 429 limite_envios, 400 prefeitura_invalida (a mensagem vem do back).
 export function criarOcorrencia({ foto, descricao, bairro, endereco, localizacao, consentimentoVersao, municipioIbge, site = '' }) {
   const form = new FormData();
-  form.append('foto', foto.blob, 'foto.jpg');
+  if (foto?.blob) form.append('foto', foto.blob, 'foto.jpg');
   form.append('descricao', descricao);
   form.append('bairro', bairro);
   form.append('endereco', endereco || '');

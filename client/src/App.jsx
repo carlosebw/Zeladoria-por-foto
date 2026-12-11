@@ -10,6 +10,8 @@ import OcorrenciaDetalhe from './pages/gestao/OcorrenciaDetalhe.jsx';
 import Contratos from './pages/gestao/Contratos.jsx';
 import Radar from './pages/gestao/Radar.jsx';
 import Entrar from './pages/gestao/Entrar.jsx';
+import Lgpd from './pages/gestao/Lgpd.jsx';
+import Privacidade from './pages/cidadao/Privacidade.jsx';
 
 export default function App() {
   return (
@@ -20,6 +22,7 @@ export default function App() {
         <Route path="/registrar" element={<Registrar />} />
         <Route path="/protocolo" element={<Acompanhar />} />
         <Route path="/protocolo/:codigo" element={<Acompanhar />} />
+        <Route path="/privacidade" element={<Privacidade />} />
       </Route>
 
       {/* Olho Vivo Gestão (notebook). O layout manda para /gestao/entrar quem não fez login. */}
@@ -30,6 +33,7 @@ export default function App() {
         <Route path="ocorrencias/:id" element={<OcorrenciaDetalhe />} />
         <Route path="contratos" element={<Contratos />} />
         <Route path="radar" element={<Radar />} />
+        <Route path="lgpd" element={<Lgpd />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

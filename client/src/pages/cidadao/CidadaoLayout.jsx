@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, Outlet } from 'react-router-dom';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 import { api } from '../../api/index.js';
 import { guardarCidade, lerCidade } from '../../api/sessao.js';
 import { Carregando, Erro, FaixaDemo, Icone, Logo } from '../../components/ui.jsx';
@@ -32,6 +32,8 @@ function EscolherCidade({ aoEscolher }) {
 
 export default function CidadaoLayout() {
   const [cidade, setCidade] = useState(() => lerCidade());
+  // O aviso de privacidade abre mesmo antes de escolher a cidade (link do checkbox e do rodapé).
+  const livre = useLocation().pathname === '/privacidade';
 
   function escolher(c) {
     guardarCidade(c);
@@ -56,10 +58,11 @@ export default function CidadaoLayout() {
         )}
       </header>
       <main className="cidadao-main">
-        {cidade ? <Outlet context={{ cidade }} /> : <EscolherCidade aoEscolher={escolher} />}
+        {cidade || livre ? <Outlet context={{ cidade }} /> : <EscolherCidade aoEscolher={escolher} />}
       </main>
       <footer className="cidadao-rodape">
         <span>{cidade ? `Prefeitura de ${cidade.nome}` : 'Olho Vivo'}</span>
+        <Link to="/privacidade">Privacidade</Link>
         <Link to="/gestao">Acesso da prefeitura</Link>
       </footer>
     </div>

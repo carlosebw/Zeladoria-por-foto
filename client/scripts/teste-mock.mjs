@@ -78,6 +78,26 @@ assert.equal(pub.foto, undefined);
 ok(`protocolo público: ${pub.status}, histórico ${pub.historico.map((h) => h.status).join(' > ')}, sem triagem/contrato/foto`);
 assert.equal(await api.consultarProtocolo('ZEL-NAOEXISTE'), null);
 ok('protocolo inexistente: null');
+// Sem foto: entra, com confiança menor (fator 0,7) e aviso na justificativa.
+const s1 = await api.criarOcorrencia({ ...base, foto: null, descricao: 'Buraco no asfalto, risco de acidente', bairro: 'Boehmerwald' });
+const os1 = await api.obterOcorrencia(s1.id);
+assert.equal(os1.foto, null);
+assert.equal(os1.ia.tipo, 'buraco');
+assert.ok(os1.ia.confianca < 0.86 && os1.ia.confianca > 0.5, `confiança sem foto ${os1.ia.confianca}`);
+assert.match(os1.ia.justificativa, /sem foto/);
+ok(`sem foto: ${s1.protocolo} -> ${os1.ia.tipo}, confiança ${os1.ia.confianca}`);
+// Dados pessoais no texto e localização arredondada (LGPD).
+const p1 = await api.criarOcorrencia({
+  ...base,
+  descricao: 'Poste apagado, me liga (47) 99123-4567 ou joao@exemplo.com, carro ABC1D23 parado, CPF 123.456.789-09',
+  bairro: 'Saguaçu',
+  localizacao: { lat: -26.304419876, lng: -48.846123456, precisao_m: 12 },
+});
+const op1 = await api.obterOcorrencia(p1.id);
+assert.doesNotMatch(op1.descricao, /99123|joao@|ABC1D23|123\.456/);
+for (const m of [/\[telefone removido\]/, /\[e-mail removido\]/, /\[placa removida\]/, /\[CPF removido\]/]) assert.match(op1.descricao, m);
+assert.deepEqual([op1.localizacao.lat, op1.localizacao.lng], [-26.3044, -48.8461]);
+ok(`dados pessoais removidos: "${op1.descricao}" e localização ${op1.localizacao.lat}, ${op1.localizacao.lng}`);
 
 const vivo = await api.consultarPncpAoVivo();
 ok(`PNCP ao vivo: ${JSON.stringify(vivo)}`);

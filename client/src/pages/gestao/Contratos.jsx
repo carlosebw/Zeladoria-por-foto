@@ -12,6 +12,7 @@ export default function Contratos() {
   const situacao = params.get('situacao') || '';
   const busca = params.get('q') || '';
   const selecionado = params.get('id') || '';
+  const mes = params.get('mes') || '';
   const { dados, erro, carregando } = useCarregar(() => api.listarContratos(), []);
 
   function mudar(campo, valor) {
@@ -29,6 +30,7 @@ export default function Contratos() {
   const lista = todos.filter((c) => {
     if (categoria && c.categoria !== categoria) return false;
     if (situacao && c.situacao !== situacao) return false;
+    if (mes && c.vigencia_fim.slice(0, 7) !== mes) return false;
     if (termo && !`${c.empresa.nome} ${c.numero} ${c.objeto} ${c.id_pncp}`.toLowerCase().includes(termo)) return false;
     return true;
   });

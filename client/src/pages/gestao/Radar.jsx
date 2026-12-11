@@ -2,16 +2,19 @@ import { Link } from 'react-router-dom';
 import { api } from '../../api/index.js';
 import { Carregando, Erro, Etiqueta, categoriaNome, useCarregar } from '../../components/ui.jsx';
 import { categoriaEfetiva, fmtData, fmtMoeda, diasParaVencer } from '../../utils.js';
-import { aberta } from './dados.js';
+import { Colunas } from '../../components/Graficos.jsx';
+import { aberta, achatarContratos, vencimentosPorMes } from './dados.js';
 import AvisoRecorte from './AvisoRecorte.jsx';
 
 export default function Radar() {
-  const { dados, erro, carregando } = useCarregar(() => Promise.all([api.obterRadar(), api.listarOcorrencias()]));
+  const { dados, erro, carregando } = useCarregar(() =>
+    Promise.all([api.obterRadar(), api.listarOcorrencias(), api.listarContratos()]),
+  );
 
   if (carregando) return <Carregando />;
   if (erro) return <Erro texto={erro} />;
 
-  const [radar, ocorrencias] = dados;
+  const [radar, ocorrencias, contratos] = dados;
   if (radar.aviso) {
     return (
       <div className="pagina">
@@ -22,6 +25,14 @@ export default function Radar() {
       </div>
     );
   }
+  const meses = vencimentosPorMes(achatarContratos(contratos), 12).map((m) => ({
+    chave: m.mes,
+    rotulo: m.rotulo,
+    valor: m.quantidade,
+    destaque: m.dentro90,
+    detalhe: `${m.quantidade} contratos vencem em ${m.rotuloLongo} (${fmtMoeda(m.valor)}). Clique para ver.`,
+    to: `/gestao/contratos?mes=${m.mes}`,
+  }));
   const abertasPorTipo = {};
   for (const o of ocorrencias.filter(aberta)) {
     const c = categoriaEfetiva(o);
@@ -50,6 +61,17 @@ export default function Radar() {
           <span>tipos com ocorrências abertas e nenhum contrato no PNCP</span>
         </div>
       </div>
+
+      <section className="cartao">
+        <div className="cartao-titulo">
+          <h2>Calendário de vencimentos (12 meses)</h2>
+          <span className="dica">Clique em um mês para ver os contratos</span>
+        </div>
+        <Colunas colunas={meses} altura={120} vazio="Nenhum contrato vence nos próximos 12 meses." />
+        <p className="legenda">
+          <span className="ponto cor-laranja" /> mês com contratos vencendo em até 90 dias <span className="ponto cor-azul-claro" /> depois de 90 dias
+        </p>
+      </section>
 
       <section className="cartao sem-padding">
         <div className="tabela-wrap">

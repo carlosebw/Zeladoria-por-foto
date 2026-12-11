@@ -6,7 +6,7 @@ export default function Inicio() {
     <section className="inicio">
       <h1>Viu um problema na rua?</h1>
       <p className="inicio-texto">
-        Tire uma foto e envie para a prefeitura. Você recebe um protocolo para acompanhar o atendimento.
+        Tire uma foto, ou só descreva, e envie para a prefeitura. Você recebe um protocolo para acompanhar o atendimento.
       </p>
       <Link className="btn btn-primario btn-grande btn-bloco" to="/registrar">
         <Icone nome="camera" tamanho={22} /> Registrar problema
@@ -17,7 +17,7 @@ export default function Inicio() {
 
       <ul className="inicio-passos">
         <li>
-          <span className="passo-num">1</span> Foto e descrição do problema
+          <span className="passo-num">1</span> Foto (opcional) e descrição do problema
         </li>
         <li>
           <span className="passo-num">2</span> A prefeitura identifica o tipo e a empresa responsável
@@ -26,7 +26,9 @@ export default function Inicio() {
           <span className="passo-num">3</span> Você acompanha cada etapa pelo protocolo
         </li>
       </ul>
-      <p className="dica centro">Não pedimos nome, CPF, telefone nem e-mail.</p>
+      <p className="dica centro">
+        Não pedimos nome, CPF, telefone nem e-mail. <Link to="/privacidade">Aviso de privacidade</Link>
+      </p>
     </section>
   );
 }

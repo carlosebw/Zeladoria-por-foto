@@ -11,6 +11,7 @@ const MENU = [
   { to: '/gestao/ocorrencias', icone: 'ocorrencias', texto: 'Ocorrências' },
   { to: '/gestao/contratos', icone: 'contratos', texto: 'Contratos' },
   { to: '/gestao/radar', icone: 'radar', texto: 'Radar' },
+  { to: '/gestao/lgpd', icone: 'escudo', texto: 'Privacidade e LGPD' },
 ];
 
 function useRelogio() {

@@ -22,6 +22,8 @@ export default function Ocorrencias() {
     status: params.get('status') || 'abertas',
     prioridade: params.get('prioridade') || '',
     contrato: params.get('contrato') || '',
+    bairro: params.get('bairro') || '',
+    foto: params.get('foto') || '',
   };
   const { dados, erro, carregando } = useCarregar(() => Promise.all([api.listarOcorrencias(), api.obterRadar()]));
 
@@ -44,9 +46,12 @@ export default function Ocorrencias() {
       if (filtro.status && filtro.status !== 'abertas' && filtro.status !== 'todas' && o.status !== filtro.status) return false;
       if (filtro.prioridade && prioridadeEfetiva(o) !== filtro.prioridade) return false;
       if (filtro.contrato === 'sem' && !semContrato(o, semCategorias)) return false;
+      if (filtro.bairro && o.bairro !== filtro.bairro) return false;
+      if (filtro.foto === 'sem' && o.foto) return false;
       return true;
     }),
   );
+  const bairros = [...new Set(ocorrencias.map((o) => o.bairro))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
   return (
     <div className="pagina">
@@ -97,7 +102,32 @@ export default function Ocorrencias() {
             <option value="sem">Sem contrato no PNCP</option>
           </select>
         </label>
-        <span className="filtros-total">{lista.length} ocorrências</span>
+        <label>
+          Bairro
+          <select value={filtro.bairro} onChange={(e) => mudar('bairro', e.target.value)}>
+            <option value="">Todos</option>
+            {bairros.map((b) => (
+              <option key={b} value={b}>
+                {b}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Foto
+          <select value={filtro.foto} onChange={(e) => mudar('foto', e.target.value)}>
+            <option value="">Com e sem foto</option>
+            <option value="sem">Só sem foto</option>
+          </select>
+        </label>
+        <span className="filtros-total">
+          {lista.length} ocorrências
+          {(filtro.categoria || filtro.prioridade || filtro.contrato || filtro.bairro || filtro.foto || filtro.status !== 'abertas') && (
+            <button type="button" className="botao-link" onClick={() => setParams({}, { replace: true })}>
+              Limpar filtros
+            </button>
+          )}
+        </span>
       </div>
 
       <section className="cartao sem-padding">
@@ -135,6 +165,11 @@ export default function Ocorrencias() {
                     {precisaRevisao(o) && (
                       <Etiqueta cor="laranja" title="Confiança baixa da classificação: confirme o tipo">
                         revisar
+                      </Etiqueta>
+                    )}
+                    {!o.foto && (
+                      <Etiqueta cor="cinza" title="Registro enviado sem foto: classificado só pelo texto">
+                        sem foto
                       </Etiqueta>
                     )}
                   </td>

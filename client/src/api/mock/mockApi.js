@@ -9,7 +9,14 @@ import {
   OCORRENCIAS_SEED,
   fotoExemplo,
 } from './mockData.js';
-import { CATEGORIAS, LIMITACOES_PADRAO, STATUS, PRIORIDADES } from '../../constants.js';
+import {
+  CATEGORIAS,
+  LIMITACOES_PADRAO,
+  STATUS,
+  PRIORIDADES,
+  DIAS_RETENCAO_APOS_RESOLUCAO,
+  FATOR_CONFIANCA_SEM_FOTO,
+} from '../../constants.js';
 import { apagarSessao, definirPrefeituraAtiva, guardarSessao, IBGE_PADRAO, lerPrefeituraAtiva, lerSessao } from '../sessao.js';
 import { AVISO_SEM_RECORTE, PREFEITURAS, buscar as buscarPrefeitura, resumo as resumoPrefeitura } from './prefeituras.js';
 
@@ -25,6 +32,8 @@ import {
   diasEntre,
   hojeISO,
   categoriaEfetiva,
+  mascararDadosPessoais,
+  arredondarCoordenada,
 } from '../../utils.js';
 
 const KEY = 'olhovivo_mock_v1';
@@ -45,7 +54,7 @@ function estadoInicial() {
       protocolo: s.protocolo,
       criada_em: historico[0].em,
       atualizada_em: historico[historico.length - 1].em,
-      foto: fotoExemplo(s.ia.tipo, CATEGORIAS[s.ia.tipo]),
+      foto: s.semFoto ? null : fotoExemplo(s.ia.tipo, CATEGORIAS[s.ia.tipo]),
       descricao: s.descricao,
       bairro: s.bairro,
       endereco: s.endereco,
@@ -66,16 +75,37 @@ function estadoInicial() {
   return { ocorrencias, proximoId: 100 };
 }
 
+export const TEXTO_ELIMINADO = '[eliminado pela política de retenção]';
+
+// Retenção (LGPD, art. 15 e 16): X dias depois da resolução, apaga foto, descrição, referência e localização.
+// Ficam protocolo, tipo, bairro e datas, sem dado pessoal, para estatística e prestação de contas.
+function aplicarRetencao(estado) {
+  let mudou = false;
+  const hoje = hojeISO();
+  for (const o of estado.ocorrencias) {
+    if (o.status !== 'resolvida' || o.eliminado_em) continue;
+    const resolvida = [...o.historico].reverse().find((h) => h.status === 'resolvida');
+    if (!resolvida || diasEntre(resolvida.em.slice(0, 10), hoje) < DIAS_RETENCAO_APOS_RESOLUCAO) continue;
+    Object.assign(o, { foto: null, descricao: TEXTO_ELIMINADO, endereco: '', localizacao: null, eliminado_em: agoraISO() });
+    mudou = true;
+  }
+  return mudou;
+}
+
 function ler() {
+  let estado = null;
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) estado = JSON.parse(raw);
   } catch {
     /* estado corrompido: recria abaixo */
   }
-  const novo = estadoInicial();
-  gravar(novo);
-  return novo;
+  if (!estado) {
+    estado = estadoInicial();
+    gravar(estado);
+  }
+  if (aplicarRetencao(estado)) gravar(estado);
+  return estado;
 }
 
 function gravar(estado) {
@@ -96,35 +126,34 @@ export function reiniciarDemo() {
 // Como no back em modo regra: os primeiros 80 caracteres da descrição.
 const resumoDe = (d) => (d || '').replace(/\s+/g, ' ').trim().slice(0, 80);
 
-function classificar(descricao) {
+function classificar(descricao, temFoto = true) {
   const texto = semAcento(descricao);
-  if (PALAVRAS_FOTO_INVALIDA.test(texto)) return { valida: false };
+  if (temFoto && PALAVRAS_FOTO_INVALIDA.test(texto)) return { valida: false };
   const regra = REGRAS_TRIAGEM.find((r) => r.re.test(texto));
   const risco = PALAVRAS_RISCO.test(texto);
-  if (!regra) {
-    return {
-      valida: true,
-      ia: {
+  const ia = regra
+    ? {
+        tipo: regra.categoria,
+        prioridade: risco ? 'alta' : regra.prioridade,
+        justificativa: risco ? `${regra.justificativa} Há sinal de risco na descrição.` : regra.justificativa,
+        modo: 'regra',
+        confianca: risco ? 0.86 : 0.74,
+        resumo: resumoDe(descricao),
+      }
+    : {
         tipo: 'outros',
         prioridade: risco ? 'alta' : 'media',
         justificativa: 'A descrição não permite identificar o tipo de problema com segurança.',
         modo: 'regra',
         confianca: 0.3,
         resumo: resumoDe(descricao),
-      },
-    };
+      };
+  if (!temFoto) {
+    // Sem foto a classificação depende só do texto: confiança menor e revisão do fiscal.
+    ia.confianca = Math.round(ia.confianca * FATOR_CONFIANCA_SEM_FOTO * 100) / 100;
+    ia.justificativa = `${ia.justificativa} Registro sem foto: classificado só pelo texto.`;
   }
-  return {
-    valida: true,
-    ia: {
-      tipo: regra.categoria,
-      prioridade: risco ? 'alta' : regra.prioridade,
-      justificativa: risco ? `${regra.justificativa} Há sinal de risco na descrição.` : regra.justificativa,
-      modo: 'regra',
-      confianca: risco ? 0.86 : 0.74,
-      resumo: resumoDe(descricao),
-    },
-  };
+  return { valida: true, ia };
 }
 
 // Mesmo problema já registrado? (governança: unicidade)
@@ -285,31 +314,39 @@ export async function criarOcorrencia({ foto, descricao, bairro, endereco, local
   await esperar(500);
   // Isca preenchida (robô): finge que deu certo e não grava nada, como o back.
   if (site.trim()) return { id: 0, protocolo: protocoloNovo(), confirmacao: false };
-  if (!foto?.dataUrl) throw new Error('Tire ou escolha uma foto do problema.');
   if (!descricao?.trim()) throw new Error('Descreva o problema em poucas palavras.');
   if (!bairro?.trim()) throw new Error('Informe o bairro.');
-  if (!consentimentoVersao) throw new Error('Confirme o aviso sobre a foto.');
+  if (!consentimentoVersao) throw new Error('Confirme o aviso de privacidade.');
   if (!buscarPrefeitura(municipioIbge)) {
     const e = new Error('Cidade não atendida. Escolha uma cidade da lista.');
     e.codigo = 'prefeitura_invalida';
     throw e;
   }
+  const temFoto = Boolean(foto?.dataUrl);
+  // Defesa em profundidade: a tela já mascara, o mock mascara de novo (como o back deve fazer).
+  const desc = mascararDadosPessoais(descricao.trim()).texto.slice(0, 280);
+  const ref = mascararDadosPessoais((endereco || '').trim()).texto;
 
-  const triagem = classificar(descricao);
+  const triagem = classificar(desc, temFoto);
   if (!triagem.valida) {
-    const e = new Error('Esta foto não parece mostrar um problema na rua. Tire outra foto do local.');
+    const e = new Error('Esta foto não parece mostrar um problema na rua. Tire outra foto do local ou envie sem foto.');
     e.codigo = 'foto_invalida';
     throw e;
   }
 
   const estado = ler();
   const agora = agoraISO();
-  const nova = { municipio_ibge: municipioIbge, ia: triagem.ia, bairro: bairro.trim(), localizacao: localizacao || null };
+  const local = localizacao
+    ? { lat: arredondarCoordenada(localizacao.lat), lng: arredondarCoordenada(localizacao.lng), precisao_m: localizacao.precisao_m }
+    : null;
+  const nova = { municipio_ibge: municipioIbge, ia: triagem.ia, bairro: bairro.trim(), localizacao: local };
 
   const mae = acharDuplicada(estado.ocorrencias, nova);
   if (mae) {
     mae.confirmacoes = (mae.confirmacoes || 0) + 1;
     mae.atualizada_em = agora;
+    // Uma confirmação com foto completa um registro que chegou sem foto.
+    if (!mae.foto && temFoto) mae.foto = foto.dataUrl;
     gravar(estado);
     return { id: mae.id, protocolo: mae.protocolo, confirmacao: true };
   }
@@ -322,11 +359,11 @@ export async function criarOcorrencia({ foto, descricao, bairro, endereco, local
     municipio_ibge: municipioIbge,
     criada_em: agora,
     atualizada_em: agora,
-    foto: foto.dataUrl,
-    descricao: descricao.trim().slice(0, 280),
+    foto: temFoto ? foto.dataUrl : null,
+    descricao: desc,
     bairro: bairro.trim(),
-    endereco: (endereco || '').trim(),
-    localizacao: localizacao || null,
+    endereco: ref,
+    localizacao: local,
     status: 'recebida',
     ia: triagem.ia,
     tipo: null,
