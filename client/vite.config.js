@@ -9,6 +9,8 @@ import basicSsl from '@vitejs/plugin-basic-ssl';
 export default defineConfig(({ mode }) => ({
   plugins: [react(), ...(mode === 'celular' ? [basicSsl()] : [])],
   server: {
+    // Túnel do Cloudflare (cloudflared tunnel --url http://localhost:5173): libera os endereços *.trycloudflare.com.
+    allowedHosts: ['.trycloudflare.com'],
     proxy: {
       '/api': { target: 'http://localhost:3001', xfwd: true },
       '/uploads': 'http://localhost:3001',
