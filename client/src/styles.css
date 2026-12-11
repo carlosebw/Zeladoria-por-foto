@@ -185,6 +185,18 @@ textarea { resize: vertical; }
 .gestao-cabecalho .dica { text-transform: none; }
 .gestao-orgao { color: var(--marinho); font-size: 1.02rem; }
 .gestao-sessao { display: flex; align-items: center; gap: 10px; }
+.gestao-prefeitura { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.seletor-prefeitura select { padding: 4px 8px; font-size: 0.85rem; width: auto; }
+.oculto-visual { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.aviso-recorte { display: flex; gap: 12px; align-items: flex-start; border-color: #fcd34d; background: #fffbeb; color: #92400e; }
+.aviso-recorte p { margin: 4px 0 0; }
+
+/* Cidadão: escolha da cidade */
+.escolher-cidade h1 { font-size: 1.4rem; margin-bottom: 4px; }
+.lista-cidades { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 10px; }
+.lista-cidades .btn { justify-content: flex-start; gap: 10px; }
+.cidade-atual { margin-left: auto; background: transparent; border: 1px solid rgba(255, 255, 255, 0.35); color: #fff; border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.cidade-atual:hover { background: rgba(255, 255, 255, 0.12); }
 .gestao-sessao .dica { display: inline-flex; align-items: center; gap: 4px; }
 
 /* Login da Gestão */

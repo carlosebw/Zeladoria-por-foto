@@ -3,7 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { hojeBrasilia, diasEntre, situacaoPorDias } from '../dados/datas.js';
 import { contratosVigentes, agruparPorEmpresa, contratosDaCategoria, radar } from '../dados/contratos.js';
-import { lerFixture } from '../dados/fixture.js';
+import { buscarPrefeitura, fixtureDe } from '../dados/prefeituras.js';
+
+const FX = fixtureDe(buscarPrefeitura('4209102')); // Joinville
 
 const RECORTE = '2026-12-11';
 
@@ -27,26 +29,26 @@ test('hoje usa o fuso de Brasília', () => {
 test('as duas grafias de KURCHAKI viram 1 empresa, e cada contrato sai com a mais frequente', () => {
   const KURCHAKI = '10985639000127';
   const NOME = 'KURCHAKI COMERCIO, TERRAPLENAGEM E LOCACAO DE MAQUINAS LTDA';
-  const brutos = lerFixture().contratos.filter((c) => c.empresa.cnpj === KURCHAKI);
+  const brutos = FX.contratos.filter((c) => c.empresa.cnpj === KURCHAKI);
   assert.ok(new Set(brutos.map((c) => c.empresa.nome)).size >= 2, 'a fixture deveria ter as duas grafias');
 
-  const lista = contratosVigentes(RECORTE).filter((c) => c.empresa.cnpj === KURCHAKI);
+  const lista = contratosVigentes(FX, RECORTE).filter((c) => c.empresa.cnpj === KURCHAKI);
   assert.deepEqual([...new Set(lista.map((c) => c.empresa.nome))], [NOME]);
-  const grupos = agruparPorEmpresa(lista);
+  const grupos = agruparPorEmpresa(FX, lista);
   assert.equal(grupos.length, 1);
   assert.equal(grupos[0].nome, NOME);
 });
 
 test('nenhum CNPJ sai com duas grafias, em nenhuma rota', () => {
-  const todos = contratosDaCategoria(null, RECORTE).por_empresa;
+  const todos = contratosDaCategoria(FX, null, RECORTE).por_empresa;
   for (const g of todos) assert.ok(g.contratos.every((c) => c.empresa.nome === g.nome), g.cnpj);
   const adrimar = todos.find((g) => g.cnpj === '03574370000120');
   assert.equal(adrimar.nome, 'EMPREITEIRA DE MAO DE OBRA ADRIMAR LTDA');
-  assert.equal(lerFixture().contratos[0].empresa.nome !== undefined, true, 'a fixture não é alterada');
+  assert.equal(FX.contratos[0].empresa.nome !== undefined, true, 'a fixture não é alterada');
 });
 
 test('contratos de drenagem no recorte batem com o README', () => {
-  const r = contratosDaCategoria('drenagem', RECORTE);
+  const r = contratosDaCategoria(FX, 'drenagem', RECORTE);
   assert.equal(r.total, 57);
   assert.equal(r.por_empresa.length, 3);
   const todos = r.por_empresa.flatMap((g) => g.contratos);
@@ -54,7 +56,7 @@ test('contratos de drenagem no recorte batem com o README', () => {
 });
 
 test('sem categoria devolve todas, com categoria null', () => {
-  const r = contratosDaCategoria(null, RECORTE);
+  const r = contratosDaCategoria(FX, null, RECORTE);
   assert.equal(r.categoria, null);
   assert.equal(r.total, 95);
   assert.equal(r.por_empresa.flatMap((g) => g.contratos).length, 95);
@@ -62,7 +64,7 @@ test('sem categoria devolve todas, com categoria null', () => {
 });
 
 test('radar no recorte bate com o README', () => {
-  const { linhas, limite_dias } = radar(RECORTE);
+  const { linhas, limite_dias } = radar(FX, RECORTE);
   assert.equal(limite_dias, 90);
   assert.equal(linhas.length, 7);
   const por = Object.fromEntries(linhas.map((l) => [l.categoria, l]));
@@ -77,4 +79,14 @@ test('radar no recorte bate com o README', () => {
   assert.deepEqual(por.iluminacao, {
     categoria: 'iluminacao', vigentes: 0, vence_90d: 0, valor_vigente: 0, proximo_vencimento: null, empresas: [],
   });
+});
+
+test('prefeitura sem recorte: listas vazias com o aviso', () => {
+  const AVISO = 'Recorte do PNCP ainda não carregado para esta prefeitura.';
+  assert.equal(fixtureDe(buscarPrefeitura('4202404')), null); // Blumenau
+  assert.deepEqual(contratosDaCategoria(null, 'drenagem', RECORTE), {
+    data_recorte: null, categoria: 'drenagem', total: 0, por_empresa: [], aviso: AVISO,
+  });
+  assert.deepEqual(radar(null, RECORTE), { data_recorte: null, limite_dias: 90, linhas: [], aviso: AVISO });
+  assert.equal(contratosDaCategoria(FX, 'drenagem', RECORTE).aviso, null);
 });

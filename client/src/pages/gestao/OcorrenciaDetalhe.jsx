@@ -13,6 +13,7 @@ import {
   categoriaNome,
   useMeta,
 } from '../../components/ui.jsx';
+import AvisoRecorte from './AvisoRecorte.jsx';
 import {
   categoriaEfetiva,
   copiarTexto,
@@ -245,7 +246,8 @@ export default function OcorrenciaDetalhe() {
             {tipo === 'outros' && <p className="dica">Escolha um tipo para ver os contratos.</p>}
             {contratos.carregando && <Carregando texto="Buscando contratos vigentes…" />}
             <Erro texto={contratos.erro} />
-            {contratos.dados && contratos.dados.total === 0 && (
+            {contratos.dados?.aviso && <AvisoRecorte aviso={contratos.dados.aviso} />}
+            {contratos.dados && !contratos.dados.aviso && contratos.dados.total === 0 && (
               <div className="aviso aviso-cinza">
                 <strong>Não encontrado no PNCP.</strong> Nenhum contrato vigente de {categoriaNome(tipo).toLowerCase()} entre os publicados até{' '}
                 {fmtData(contratos.dados.data_recorte)}. Pode haver contrato anterior ao recorte.

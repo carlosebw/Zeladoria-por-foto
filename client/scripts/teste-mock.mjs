@@ -43,7 +43,7 @@ ok(`radar drenagem: ${rd.vigentes} vigentes, ${rd.vence_90d} vencem em 90 dias, 
 assert.equal(radar.linhas.find((l) => l.categoria === 'iluminacao').vigentes, 0);
 
 const foto = { blob: null, dataUrl: 'data:image/jpeg;base64,AAAA' };
-const base = { foto, consentimentoVersao: 'v1' };
+const base = { foto, consentimentoVersao: 'v1', municipioIbge: '4209102' };
 
 const n1 = await api.criarOcorrencia({ ...base, descricao: 'Bueiro entupido alagando a rua perto da escola', bairro: 'Glória', endereco: 'esquina' });
 assert.equal(n1.confirmacao, false);

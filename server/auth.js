@@ -4,6 +4,7 @@ import { Router } from 'express';
 import { randomBytes } from 'node:crypto';
 import { httpErro } from './erros.js';
 import { conferirSenha } from './dados/usuarios.js';
+import { buscarPrefeitura, resumoPrefeitura } from './dados/prefeituras.js';
 import { criarLimitador } from './limite.js';
 import { agoraIsoBrasilia } from './dados/datas.js';
 
@@ -11,7 +12,7 @@ export const VALIDADE_TOKEN_MS = 8 * 60 * 60 * 1000;
 export const LIMITE_LOGIN = { max: 5, janelaMs: 15 * 60 * 1000 };
 
 export function criarAuth({ validadeMs = VALIDADE_TOKEN_MS, limiteLogin = LIMITE_LOGIN } = {}) {
-  const sessoes = new Map(); // token -> { usuario, expira }
+  const sessoes = new Map(); // token -> { usuario, prefeituras: [ibge], expira }
   const falhas = criarLimitador(limiteLogin);
 
   const faxina = setInterval(() => {
@@ -20,10 +21,10 @@ export function criarAuth({ validadeMs = VALIDADE_TOKEN_MS, limiteLogin = LIMITE
   }, 10 * 60 * 1000);
   faxina.unref();
 
-  function criarToken(usuario, validade = validadeMs) {
+  function criarToken(usuario, prefeituras, validade = validadeMs) {
     const token = randomBytes(32).toString('base64url');
     const expira = Date.now() + validade;
-    sessoes.set(token, { usuario, expira });
+    sessoes.set(token, { usuario, prefeituras, expira });
     return { token, expira };
   }
 
@@ -41,13 +42,24 @@ export function criarAuth({ validadeMs = VALIDADE_TOKEN_MS, limiteLogin = LIMITE
     }
     if (usuario.length > 64 || senha.length > 256) throw httpErro(400, 'Usuário ou senha longos demais.');
 
-    if (!(await conferirSenha(usuario.trim(), senha))) {
+    const conta = await conferirSenha(usuario.trim(), senha);
+    if (!conta) {
       falhas.registrar(ip);
       throw httpErro(401, 'Usuário ou senha inválidos.', 'login_invalido');
     }
     falhas.zerar(ip);
-    const { token, expira } = criarToken(usuario.trim());
-    res.json({ token, usuario: usuario.trim(), expira_em: agoraIsoBrasilia(new Date(expira)) });
+    // Só as prefeituras que ainda estão cadastradas, na ordem do cadastro do usuário.
+    const prefeituras = conta.prefeituras.map(buscarPrefeitura).filter(Boolean);
+    if (!prefeituras.length) {
+      throw httpErro(403, 'Seu usuário não tem acesso a nenhuma prefeitura.', 'sem_acesso_prefeitura');
+    }
+    const { token, expira } = criarToken(conta.usuario, prefeituras.map((p) => p.ibge));
+    res.json({
+      token,
+      usuario: conta.usuario,
+      expira_em: agoraIsoBrasilia(new Date(expira)),
+      prefeituras: prefeituras.map(resumoPrefeitura),
+    });
   });
 
   function exigirLogin(req, res, next) {
@@ -59,6 +71,7 @@ export function criarAuth({ validadeMs = VALIDADE_TOKEN_MS, limiteLogin = LIMITE
       return next(httpErro(401, 'Faça login para acessar a Gestão.', 'nao_autenticado'));
     }
     req.usuario = sessao.usuario;
+    req.sessao = sessao;
     next();
   }
 

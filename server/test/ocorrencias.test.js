@@ -29,11 +29,11 @@ const VERSAO = 'v1-2026-12-11';
 function formulario(campos = {}) {
   const c = {
     foto: JPEG, mime: 'image/jpeg', descricao: 'Lixo acumulado na praça', bairro: 'Centro',
-    endereco: 'Rua do Príncipe, 100', consentimento_versao: VERSAO, ...campos,
+    endereco: 'Rua do Príncipe, 100', consentimento_versao: VERSAO, municipio_ibge: '4209102', ...campos,
   };
   const f = new FormData();
   if (c.foto) f.append('foto', new Blob([c.foto], { type: c.mime }), 'foto.jpg');
-  for (const k of ['descricao', 'bairro', 'endereco', 'consentimento_versao', 'lat', 'lng', 'precisao_m']) {
+  for (const k of ['descricao', 'bairro', 'endereco', 'consentimento_versao', 'municipio_ibge', 'lat', 'lng', 'precisao_m']) {
     if (c[k] !== undefined && c[k] !== null) f.append(k, String(c[k]));
   }
   return f;
@@ -83,7 +83,7 @@ test('POST recusa envio inválido com 400 ou 413', async () => {
 test('ocorrência gravada no formato da seção 4', async () => {
   const o = await obter(alta.id);
   assert.deepEqual(Object.keys(o), [
-    'id', 'protocolo', 'criada_em', 'atualizada_em', 'foto', 'descricao', 'bairro', 'endereco',
+    'id', 'protocolo', 'municipio_ibge', 'criada_em', 'atualizada_em', 'foto', 'descricao', 'bairro', 'endereco',
     'localizacao', 'status', 'ia', 'tipo', 'prioridade', 'contrato_id', 'status_contrato',
     'confirmacoes', 'historico', 'consentimento',
   ]);

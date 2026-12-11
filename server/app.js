@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import { criarAuth } from './auth.js';
+import { prefeituraAtiva, exigirAcesso } from './prefeitura.js';
 import { rotasMeta } from './rotas/meta.js';
 import { rotasContratos } from './rotas/contratos.js';
 import { rotasOcorrencias } from './rotas/ocorrencias.js';
@@ -16,12 +17,14 @@ export function criarApp({ limiteEnvios, limiteLogin, validadeToken } = {}) {
   app.use(express.json({ limit: '100kb' }));
 
   const auth = criarAuth({ validadeMs: validadeToken, limiteLogin });
+  // Rotas da Gestão: login, prefeitura ativa (X-Prefeitura) e acesso do usuário a ela.
+  const gestao = [auth.exigirLogin, prefeituraAtiva, exigirAcesso];
 
   app.get('/api/saude', (req, res) => res.json({ ok: true }));
   app.use('/api', auth.rotas);
   app.use('/api', rotasMeta());
-  app.use('/api', rotasContratos({ exigirLogin: auth.exigirLogin }));
-  app.use('/api', rotasOcorrencias({ exigirLogin: auth.exigirLogin, limiteEnvios }));
+  app.use('/api', rotasContratos({ gestao }));
+  app.use('/api', rotasOcorrencias({ gestao, limiteEnvios }));
 
   // Rota inexistente em /api: mesmo formato de erro da seção 4.
   app.use('/api', (req, res) => res.status(404).json({ erro: 'Rota não encontrada.' }));

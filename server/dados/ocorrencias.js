@@ -84,6 +84,7 @@ export function acharDuplicada(ocorrencias, nova, hoje = hojeBrasilia()) {
   if (nova.tipo === 'outros') return null;
   const bairro = normalizar(nova.bairro);
   return ocorrencias.find((o) => {
+    if (o.municipio_ibge !== nova.municipio_ibge) return false; // só no mesmo município
     if (o.status === 'resolvida') return false;
     if (tipoEfetivo(o) !== nova.tipo) return false;
     const dias = diasEntre(o.criada_em.slice(0, 10), hoje);
@@ -95,10 +96,10 @@ export function acharDuplicada(ocorrencias, nova, hoje = hojeBrasilia()) {
 
 // Cria a ocorrência ou, se o mesmo problema já estiver registrado, soma uma confirmação
 // nele e não grava a foto nova. Devolve { id, protocolo, confirmacao }.
-export function registrarOcorrencia({ foto, descricao, bairro, endereco, localizacao, ia, consentimentoVersao }) {
+export function registrarOcorrencia({ municipioIbge, foto, descricao, bairro, endereco, localizacao, ia, consentimentoVersao }) {
   return mudar((s) => {
     const agora = agoraIsoBrasilia();
-    const existente = acharDuplicada(s.ocorrencias, { tipo: ia.tipo, bairro, localizacao });
+    const existente = acharDuplicada(s.ocorrencias, { municipio_ibge: municipioIbge, tipo: ia.tipo, bairro, localizacao });
     if (existente) {
       existente.confirmacoes += 1;
       existente.atualizada_em = agora;
@@ -109,6 +110,7 @@ export function registrarOcorrencia({ foto, descricao, bairro, endereco, localiz
     s.ocorrencias.push({
       id,
       protocolo,
+      municipio_ibge: municipioIbge,
       criada_em: agora,
       atualizada_em: agora,
       foto,
@@ -140,22 +142,23 @@ export function buscarPorProtocolo(protocolo) {
   return carregar().ocorrencias.find((o) => o.protocolo === protocolo) || null;
 }
 
-export function buscarPorId(id) {
-  return carregar().ocorrencias.find((o) => o.id === id) || null;
+// Só devolve a ocorrência se ela for da prefeitura pedida.
+export function buscarPorId(id, municipioIbge) {
+  return carregar().ocorrencias.find((o) => o.id === id && o.municipio_ibge === municipioIbge) || null;
 }
 
 // Prioridade do fiscal ou, se ainda for null, a da IA. Depois, a mais antiga primeiro.
-export function listarOcorrencias() {
+export function listarOcorrencias(municipioIbge) {
   const peso = (o) => PRIORIDADES.indexOf(o.prioridade ?? o.ia.prioridade);
-  return [...carregar().ocorrencias].sort(
+  return carregar().ocorrencias.filter((o) => o.municipio_ibge === municipioIbge).sort(
     (a, b) => peso(a) - peso(b) || Date.parse(a.criada_em) - Date.parse(b.criada_em) || a.id - b.id,
   );
 }
 
 // `mudancas` já validadas. O campo `ia` nunca é tocado, e o histórico só cresce.
-export function atualizarOcorrencia(id, mudancas) {
+export function atualizarOcorrencia(id, mudancas, municipioIbge) {
   return mudar((s) => {
-    const o = s.ocorrencias.find((x) => x.id === id);
+    const o = s.ocorrencias.find((x) => x.id === id && x.municipio_ibge === municipioIbge);
     if (!o) throw httpErro(404, 'Ocorrência não encontrada.');
     const agora = agoraIsoBrasilia();
     if ('status' in mudancas && mudancas.status !== o.status) {

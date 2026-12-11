@@ -1,0 +1,16 @@
+[
+  {
+    "ibge": "4209102",
+    "nome": "Joinville",
+    "uf": "SC",
+    "cnpj": "83169623000110",
+    "fixture": "client/src/api/mock/contratos_joinville_2026.json"
+  },
+  {
+    "ibge": "4202404",
+    "nome": "Blumenau",
+    "uf": "SC",
+    "cnpj": "83108357000115",
+    "fixture": null
+  }
+]

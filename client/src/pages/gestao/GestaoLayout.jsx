@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../../api/index.js';
 import { EVENTO_SESSAO_ENCERRADA } from '../../api/sessao.js';
-import { LIMITACOES_PADRAO, PREFEITURA, USE_MOCKS } from '../../constants.js';
-import { FaixaDemo, Icone, Logo, useMeta } from '../../components/ui.jsx';
+import { LIMITACOES_PADRAO, USE_MOCKS } from '../../constants.js';
+import { FaixaDemo, Icone, Logo } from '../../components/ui.jsx';
 import { fmtData } from '../../utils.js';
 
 const MENU = [
@@ -23,13 +23,25 @@ function useRelogio() {
 }
 
 export default function GestaoLayout() {
-  const meta = useMeta();
+  const [ativaIbge, setAtivaIbge] = useState(() => api.prefeituraAtiva()?.ibge || null);
+  const [meta, setMeta] = useState(null);
   const agora = useRelogio();
   const navigate = useNavigate();
   const location = useLocation();
   const [aoVivo, setAoVivo] = useState(null); // null | 'buscando' | resultado
   const [encerrada, setEncerrada] = useState(false);
   const sessao = api.sessaoAtual();
+
+  // Metadados da prefeitura ativa (fonte, CNPJ, recorte). Recarrega ao trocar de prefeitura.
+  useEffect(() => {
+    if (!ativaIbge) return undefined;
+    let ativo = true;
+    setMeta(null);
+    api.obterMeta().then((m) => ativo && setMeta(m)).catch(() => ativo && setMeta(null));
+    return () => {
+      ativo = false;
+    };
+  }, [ativaIbge]);
 
   // O back recusou o token (vencido ou o back reiniciou). O realApi já apagou a sessão;
   // aqui só marcamos o motivo, e a proteção abaixo leva para o login com o aviso.
@@ -41,6 +53,16 @@ export default function GestaoLayout() {
 
   if (!sessao) {
     return <Navigate to="/gestao/entrar" replace state={{ de: location.pathname, motivo: encerrada ? 'sessao' : undefined }} />;
+  }
+
+  const ativa = sessao.prefeituras.find((p) => p.ibge === ativaIbge) || api.prefeituraAtiva();
+
+  // Troca a prefeitura ativa: todas as chamadas passam a mandar o novo X-Prefeitura.
+  function trocarPrefeitura(ibge) {
+    api.trocarPrefeitura(ibge);
+    setAtivaIbge(ibge);
+    setAoVivo(null);
+    navigate('/gestao');
   }
 
   function sair() {
@@ -86,7 +108,22 @@ export default function GestaoLayout() {
         <FaixaDemo />
         <header className="gestao-cabecalho">
           <div>
-            <strong className="gestao-orgao">{PREFEITURA}</strong>
+            <div className="gestao-prefeitura">
+              <strong className="gestao-orgao">Prefeitura de {ativa?.nome || '—'}</strong>
+              {sessao.prefeituras.length > 1 && (
+                <label className="seletor-prefeitura">
+                  <span className="oculto-visual">Prefeitura</span>
+                  <select value={ativaIbge || ''} onChange={(e) => trocarPrefeitura(e.target.value)} aria-label="Trocar de prefeitura">
+                    {sessao.prefeituras.map((p) => (
+                      <option key={p.ibge} value={p.ibge}>
+                        {p.nome} · {p.uf}
+                        {p.contratos_carregados ? '' : ' (sem recorte)'}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+            </div>
             <span className="dica">
               Secretaria de obras ·{' '}
               {agora.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })} ·{' '}
@@ -98,7 +135,12 @@ export default function GestaoLayout() {
               <strong>Fonte:</strong> PNCP · CNPJ {meta?.cnpj_orgao || '—'}
             </span>
             <span>
-              <strong>Recorte:</strong> {meta ? `${meta.total_registros.toLocaleString('pt-BR')} contratos até ${fmtData(meta.data_recorte)}` : '—'}
+              <strong>Recorte:</strong>{' '}
+              {!meta
+                ? '—'
+                : meta.contratos_carregados
+                  ? `${meta.total_registros.toLocaleString('pt-BR')} contratos até ${fmtData(meta.data_recorte)}`
+                  : 'ainda não carregado'}
             </span>
             <button type="button" className="btn btn-secundario btn-pequeno" onClick={consultarPncp} disabled={aoVivo === 'buscando'}>
               {aoVivo === 'buscando' ? 'Consultando…' : 'Consultar PNCP agora'}
@@ -121,7 +163,7 @@ export default function GestaoLayout() {
           </div>
         </header>
 
-        <main className="gestao-main">
+        <main className="gestao-main" key={ativaIbge || 'nenhuma'}>
           <Outlet />
         </main>
 

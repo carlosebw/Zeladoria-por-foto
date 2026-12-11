@@ -3,6 +3,7 @@ import { api } from '../../api/index.js';
 import { Carregando, Erro, Etiqueta, categoriaNome, useCarregar } from '../../components/ui.jsx';
 import { categoriaEfetiva, fmtData, fmtMoeda, diasParaVencer } from '../../utils.js';
 import { aberta } from './dados.js';
+import AvisoRecorte from './AvisoRecorte.jsx';
 
 export default function Radar() {
   const { dados, erro, carregando } = useCarregar(() => Promise.all([api.obterRadar(), api.listarOcorrencias()]));
@@ -11,6 +12,16 @@ export default function Radar() {
   if (erro) return <Erro texto={erro} />;
 
   const [radar, ocorrencias] = dados;
+  if (radar.aviso) {
+    return (
+      <div className="pagina">
+        <div className="pagina-titulo">
+          <h1>Radar de contratos</h1>
+        </div>
+        <AvisoRecorte aviso={radar.aviso} titulo="Sem contratos para mostrar" />
+      </div>
+    );
+  }
   const abertasPorTipo = {};
   for (const o of ocorrencias.filter(aberta)) {
     const c = categoriaEfetiva(o);

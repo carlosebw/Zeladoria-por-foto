@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import { lerFixture } from '../dados/fixture.js';
+import { listarPrefeituras, resumoPrefeitura, AVISO_SEM_RECORTE } from '../dados/prefeituras.js';
+import { prefeituraAtiva } from '../prefeitura.js';
 
 // Texto exato da seção 4 do ETAPAS.md.
 export const LIMITACOES = [
@@ -11,17 +12,25 @@ export const LIMITACOES = [
 export function rotasMeta() {
   const r = Router();
 
-  r.get('/meta', (req, res) => {
-    const m = lerFixture().meta;
+  // Pública: a tela do cidadão usa para a pessoa escolher a cidade.
+  r.get('/prefeituras', (req, res) => res.json(listarPrefeituras().map(resumoPrefeitura)));
+
+  r.get('/meta', prefeituraAtiva, (req, res) => {
+    const p = req.prefeitura;
+    const m = req.fixture?.meta;
     res.json({
-      fonte: m.fonte,
-      municipio: m.municipio,
-      cnpj_orgao: m.cnpj_orgao,
-      janela: m.janela,
-      data_recorte: m.data_recorte,
-      baixado_em: m.baixado_em,
-      total_registros: m.total_registros,
+      fonte: m?.fonte || 'PNCP, API de consulta de contratos',
+      municipio: p.nome,
+      cnpj_orgao: p.cnpj,
+      janela: m ? m.janela : null,
+      data_recorte: m ? m.data_recorte : null,
+      baixado_em: m ? m.baixado_em : null,
+      total_registros: m ? m.total_registros : null,
       limitacoes: LIMITACOES,
+      ibge: p.ibge,
+      uf: p.uf,
+      contratos_carregados: Boolean(m),
+      aviso: m ? null : AVISO_SEM_RECORTE,
     });
   });
 

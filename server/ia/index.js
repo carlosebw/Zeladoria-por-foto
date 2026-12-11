@@ -21,11 +21,11 @@ export function estadoIa() {
 
 // Interface única da triagem: { tipo, prioridade, justificativa, modo, confianca, foto_valida }.
 // Sem chave, com erro, timeout ou resposta inválida, classifica por regra (modo "regra").
-export async function triar({ fotoBuffer, mimeType, descricao, timeoutMs = TIMEOUT_MS, esperaMs = ESPERA_REPETIR_MS }) {
+export async function triar({ fotoBuffer, mimeType, descricao, prefeitura = 'sua cidade', timeoutMs = TIMEOUT_MS, esperaMs = ESPERA_REPETIR_MS }) {
   if (!estadoIa().ativa) return triarPorRegra(descricao);
   const { chave, modelo } = config();
   try {
-    const texto = await chamarGemini({ fotoBuffer, mimeType, descricao, chave, modelo, timeoutMs, esperaMs });
+    const texto = await chamarGemini({ fotoBuffer, mimeType, descricao, prefeitura, chave, modelo, timeoutMs, esperaMs });
     const r = validarTriagem(texto);
     if (!r.valida) throw new Error(`resposta inválida: ${r.motivo}`);
     const t = r.triagem;

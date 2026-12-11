@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../../api/index.js';
+import AvisoRecorte from './AvisoRecorte.jsx';
 import { CATEGORIAS, SITUACOES_CONTRATO } from '../../constants.js';
 import { Carregando, Erro, Icone, SituacaoEtiqueta, categoriaNome, useCarregar } from '../../components/ui.jsx';
 import { fmtCnpj, fmtData, fmtMoeda } from '../../utils.js';
@@ -33,6 +34,17 @@ export default function Contratos() {
   });
   const atual = todos.find((c) => c.id_pncp === selecionado) || null;
   const valorTotal = lista.reduce((s, c) => s + c.valor, 0);
+
+  if (dados.aviso) {
+    return (
+      <div className="pagina">
+        <div className="pagina-titulo">
+          <h1>Contratos</h1>
+        </div>
+        <AvisoRecorte aviso={dados.aviso} titulo="Sem contratos para mostrar" />
+      </div>
+    );
+  }
 
   return (
     <div className="pagina">

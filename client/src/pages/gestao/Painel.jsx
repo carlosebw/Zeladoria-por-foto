@@ -11,7 +11,8 @@ import {
   useCarregar,
 } from '../../components/ui.jsx';
 import { categoriaEfetiva, fmtData, haQuanto, prioridadeEfetiva } from '../../utils.js';
-import { aberta, achatarContratos, categoriasSemContrato, ordenarFila, semContrato } from './dados.js';
+import { aberta, achatarContratos, categoriasSemContrato, ordenarFila, semContrato as semContratoNoRadar } from './dados.js';
+import AvisoRecorte from './AvisoRecorte.jsx';
 
 export default function Painel() {
   const navigate = useNavigate();
@@ -24,6 +25,8 @@ export default function Painel() {
 
   const [ocorrencias, radar, contratos] = dados;
   const semCategorias = categoriasSemContrato(radar);
+  // Sem recorte carregado, nenhuma ocorrência tem contrato conhecido.
+  const semContrato = (o, cats) => Boolean(radar.aviso) || semContratoNoRadar(o, cats);
   const abertas = ocorrencias.filter(aberta);
   const altas = abertas.filter((o) => prioridadeEfetiva(o) === 'alta');
   const vencendo = achatarContratos(contratos).filter((c) => c.situacao === 'vence_90d');
@@ -44,6 +47,8 @@ export default function Painel() {
         <h1>Painel</h1>
         <p className="dica">Visão geral das ocorrências e dos contratos de manutenção urbana.</p>
       </div>
+
+      <AvisoRecorte aviso={radar.aviso} />
 
       <div className="indicadores">
         {indicadores.map((i) => (
@@ -103,7 +108,9 @@ export default function Painel() {
           <h3 className="alerta-grupo">
             <Icone nome="relogio" tamanho={18} /> Contratos que vencem em breve
           </h3>
-          {vencendo.length === 0 ? (
+          {radar.aviso ? (
+            <p className="dica">{radar.aviso}</p>
+          ) : vencendo.length === 0 ? (
             <p className="dica">Nenhum contrato vence nos próximos 90 dias.</p>
           ) : (
             <ul className="lista-alertas">

@@ -6,8 +6,9 @@ export const TIMEOUT_MS = 10_000; // limite total, somando as tentativas
 export const ESPERA_REPETIR_MS = 1_000;
 const REPETIR_EM = new Set([429, 503]); // excesso de chamadas e sobrecarga do Google
 
-export const INSTRUCAO =
-  'Você faz a triagem de ocorrências de zeladoria urbana da Prefeitura de Joinville. ' +
+// O nome da prefeitura vem de cada envio; o resto do texto é o mesmo para todas.
+export const instrucao = (prefeitura) =>
+  `Você faz a triagem de ocorrências de zeladoria urbana da Prefeitura de ${prefeitura}. ` +
   'Analise a foto e a descrição do cidadão. Classifique o tipo do problema e a prioridade. ' +
   'Prioridade alta quando há risco à segurança ou ao trânsito, como buraco em via movimentada, fio exposto ou alagamento. ' +
   'Média quando atrapalha mas não oferece risco imediato. Baixa quando é estético ou pontual. ' +
@@ -35,12 +36,12 @@ const SCHEMA = {
 const semChave = (texto, chave) => (chave ? String(texto).split(chave).join('[chave]') : String(texto));
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function montarCorpo({ fotoBuffer, mimeType, descricao, modelo }) {
+function montarCorpo({ fotoBuffer, mimeType, descricao, modelo, prefeitura }) {
   const generationConfig = { responseMimeType: 'application/json', responseSchema: SCHEMA, temperature: 0.2 };
   // No 2.5 Flash o "raciocínio" pode ser desligado, o que corta a espera.
   if (/2\.5-flash/.test(modelo)) generationConfig.thinkingConfig = { thinkingBudget: 0 };
   return {
-    system_instruction: { parts: [{ text: INSTRUCAO }] },
+    system_instruction: { parts: [{ text: instrucao(prefeitura) }] },
     contents: [{
       role: 'user',
       parts: [
@@ -55,10 +56,11 @@ function montarCorpo({ fotoBuffer, mimeType, descricao, modelo }) {
 // Devolve o texto JSON gerado pelo modelo. Em 429 ou 503, espera 1 s e tenta mais uma vez,
 // dentro do limite total. Lança erro (sem a chave) em qualquer falha.
 export async function chamarGemini({
-  fotoBuffer, mimeType, descricao, chave, modelo, timeoutMs = TIMEOUT_MS, esperaMs = ESPERA_REPETIR_MS,
+  fotoBuffer, mimeType, descricao, prefeitura = 'sua cidade', chave, modelo,
+  timeoutMs = TIMEOUT_MS, esperaMs = ESPERA_REPETIR_MS,
 }) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent`;
-  const body = JSON.stringify(montarCorpo({ fotoBuffer, mimeType, descricao, modelo }));
+  const body = JSON.stringify(montarCorpo({ fotoBuffer, mimeType, descricao, modelo, prefeitura }));
   const limite = Date.now() + timeoutMs;
   const estourou = () => new Error(`sem resposta em ${timeoutMs / 1000} s`);
 

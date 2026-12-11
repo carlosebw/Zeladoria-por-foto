@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../../api/index.js';
-import { PREFEITURA, USE_MOCKS } from '../../constants.js';
+import { USE_MOCKS } from '../../constants.js';
 import { Erro, Logo } from '../../components/ui.jsx';
 
 // Tela de entrada da Gestão. As mensagens de erro (login_invalido, limite_login) vêm do back.
@@ -38,7 +38,7 @@ export default function Entrar() {
         <div className="entrar-marca">
           <Logo tamanho={34} subtitulo="Gestão" />
         </div>
-        <p className="dica">{PREFEITURA} · Secretaria de obras</p>
+        <p className="dica">Acesso das prefeituras · Secretaria de obras</p>
         {location.state?.motivo === 'sessao' && (
           <p className="aviso aviso-alerta" role="status">Sua sessão terminou. Entre de novo.</p>
         )}

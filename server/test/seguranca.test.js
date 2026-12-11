@@ -27,6 +27,7 @@ function envio(ip, extra = {}, i = 0) {
   f.append('descricao', 'Lixo acumulado');
   f.append('bairro', `Bairro de teste ${++bairros}`);
   f.append('consentimento_versao', 'v1-2026-12-11');
+  f.append('municipio_ibge', '4209102');
   for (const [k, v] of Object.entries(extra)) f.append(k, v);
   return fetch(`${app.base}/ocorrencias`, { method: 'POST', body: f, headers: deIp(ip) });
 }
@@ -37,7 +38,8 @@ test('login certo devolve token, usuario e expira_em em 8 horas', async () => {
   const r = await login({ usuario: 'admin', senha: SENHA_TESTE }, '10.0.0.1');
   assert.equal(r.status, 200);
   const j = await r.json();
-  assert.deepEqual(Object.keys(j), ['token', 'usuario', 'expira_em']);
+  assert.deepEqual(Object.keys(j), ['token', 'usuario', 'expira_em', 'prefeituras']);
+  assert.deepEqual(j.prefeituras.map((p) => p.ibge), ['4209102', '4202404']);
   assert.equal(j.usuario, 'admin');
   assert.ok(j.token.length >= 40);
   assert.match(j.expira_em, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}-03:00$/);
@@ -80,7 +82,8 @@ test('rotas da Gestão exigem token; rotas do cidadão continuam anônimas', asy
   for (const caminho of ['/ocorrencias', '/contratos', '/radar']) {
     assert.equal((await app.comLogin(caminho)).status, 200, caminho);
   }
-  assert.equal((await fetch(`${app.base}/meta`)).status, 200);
+  assert.equal((await fetch(`${app.base}/meta`, { headers: { 'X-Prefeitura': '4209102' } })).status, 200, 'meta sem login');
+  assert.equal((await fetch(`${app.base}/prefeituras`)).status, 200, 'lista de cidades sem login');
   assert.equal((await fetch(`${app.base}/saude`)).status, 200);
   assert.equal((await fetch(`${app.base}/protocolos/ZEL-AAAAAAAA`)).status, 404, 'protocolo: 404, nunca 401');
   assert.equal((await envio('10.1.0.1')).status, 201, 'POST do cidadão sem login');

@@ -107,24 +107,51 @@ Enquanto o back não existe, o mock do front guarda as ocorrências no `localSto
   - `vencido`: já venceu.
 - Datas: `AAAA-MM-DD`. Data e hora: ISO com fuso, por exemplo `2026-12-11T10:58:17-03:00`.
 - `dias_para_vencer` é calculado pelo back no dia da chamada, no fuso de Brasília.
-- Erro: status HTTP 4xx ou 5xx com corpo `{ "erro": "mensagem para a tela" }`. Alguns erros trazem também `"codigo"`, para a tela reagir sem depender do texto: `foto_invalida`, `limite_envios`, `login_invalido`, `limite_login`, `nao_autenticado`.
+- Erro: status HTTP 4xx ou 5xx com corpo `{ "erro": "mensagem para a tela" }`. Alguns erros trazem também `"codigo"`, para a tela reagir sem depender do texto: `foto_invalida`, `limite_envios`, `login_invalido`, `limite_login`, `nao_autenticado`, `prefeitura_invalida`, `sem_acesso_prefeitura`.
+
+### Várias prefeituras
+O produto atende várias prefeituras. Joinville é a primeira da demo. O cadastro fica em `server/config/prefeituras.json`, com `{ ibge, nome, uf, cnpj, fixture }`. `fixture` é o caminho do recorte do PNCP já baixado (a partir da raiz do repositório), ou `null` quando o recorte ainda não foi carregado. Hoje: Joinville (4209102, com recorte) e Blumenau (4202404, CNPJ 83108357000115, sem recorte).
+
+**Prefeitura ativa:** `GET /api/meta` e todas as rotas da Gestão recebem o cabeçalho `X-Prefeitura: <código IBGE>`. Sem ele ou com prefeitura que não está no cadastro: 400 `{ "erro": "...", "codigo": "prefeitura_invalida" }`. Na Gestão, prefeitura fora da lista do usuário: 403 `{ "erro": "Seu usuário não tem acesso a esta prefeitura.", "codigo": "sem_acesso_prefeitura" }`.
+
+**Recorte não carregado:** meta, contratos e radar respondem 200 com listas vazias e `"aviso": "Recorte do PNCP ainda não carregado para esta prefeitura."`. Com recorte, `aviso` vem `null`. A tela mostra o aviso no lugar das tabelas vazias.
+
+### `GET /api/prefeituras` (livre)
+A tela do cidadão usa para a pessoa escolher a cidade. Não traz CNPJ nem caminho de arquivo.
+```json
+[
+  { "ibge": "4209102", "nome": "Joinville", "uf": "SC", "contratos_carregados": true },
+  { "ibge": "4202404", "nome": "Blumenau", "uf": "SC", "contratos_carregados": false }
+]
+```
 
 ### Quem precisa de login
 | Rota | Acesso |
 |---|---|
 | `POST /api/ocorrencias`, `GET /api/protocolos/:protocolo` | Cidadão, anônimo |
-| `GET /api/meta`, `GET /api/saude`, `POST /api/login` | Livre |
-| `GET /api/ocorrencias`, `GET /api/ocorrencias/:id`, `PATCH /api/ocorrencias/:id`, `GET /api/contratos`, `GET /api/radar`, `GET /api/pncp/ao-vivo` | Gestão: exigem `Authorization: Bearer <token>` |
+| `GET /api/prefeituras`, `GET /api/saude`, `POST /api/login` | Livre |
+| `GET /api/meta` | Livre, com `X-Prefeitura` |
+| `GET /api/ocorrencias`, `GET /api/ocorrencias/:id`, `PATCH /api/ocorrencias/:id`, `GET /api/contratos`, `GET /api/radar`, `GET /api/pncp/ao-vivo` | Gestão: exigem `Authorization: Bearer <token>` e `X-Prefeitura` |
 
 ### `POST /api/login` (tela da Gestão)
 Recebe JSON:
 ```json
 { "usuario": "admin", "senha": "..." }
 ```
-Devolve o token, que vale 8 horas:
+Devolve o token, que vale 8 horas, e as prefeituras que o usuário pode ver:
 ```json
-{ "token": "2Qm9...43 caracteres", "usuario": "admin", "expira_em": "2026-12-11T21:30:00-03:00" }
+{
+  "token": "2Qm9...43 caracteres",
+  "usuario": "admin",
+  "expira_em": "2026-12-11T21:30:00-03:00",
+  "prefeituras": [
+    { "ibge": "4209102", "nome": "Joinville", "uf": "SC", "contratos_carregados": true },
+    { "ibge": "4202404", "nome": "Blumenau", "uf": "SC", "contratos_carregados": false }
+  ]
+}
 ```
+- Cada usuário de `data/usuarios.json` tem `prefeituras: [ibge]`. O `admin` recebe todas as do cadastro. Ao cadastrar uma prefeitura nova, rode `npm run criar-admin` de novo.
+- Usuário sem nenhuma prefeitura cadastrada: 403 `sem_acesso_prefeitura`.
 - Usuário ou senha errados: 401 `{ "erro": "Usuário ou senha inválidos.", "codigo": "login_invalido" }`.
 - Campo faltando: 400.
 - Depois de 5 tentativas erradas do mesmo IP em 15 minutos: 429 `{ "erro": "Muitas tentativas de login. Tente de novo em alguns minutos.", "codigo": "limite_login" }`, com o cabeçalho `Retry-After` em segundos. Enquanto durar, nem a senha certa entra.
@@ -174,9 +201,14 @@ O campo `regional` é sempre `null`, porque o PNCP não informa a regional. O fr
     "Só contratos publicados no PNCP no recorte. Contratos antigos podem não estar no PNCP.",
     "A relação entre tipo de problema e contrato é feita por palavras-chave, portanto aproximada.",
     "O PNCP não informa a regional de cada contrato."
-  ]
+  ],
+  "ibge": "4209102",
+  "uf": "SC",
+  "contratos_carregados": true,
+  "aviso": null
 }
 ```
+Prefeitura sem recorte: `janela`, `data_recorte`, `baixado_em` e `total_registros` vêm `null`, `contratos_carregados` vem `false` e `aviso` traz o texto de recorte não carregado.
 
 ### `GET /api/contratos?categoria=drenagem` (Gestão, exige login)
 Devolve só os contratos vigentes da categoria, agrupados por CNPJ e ordenados pelo fim da vigência. `categoria` é opcional: sem ela (`GET /api/contratos`), devolve todas as categorias e `"categoria": null`. Uma categoria fora da lista devolve 400.
@@ -194,12 +226,14 @@ Devolve só os contratos vigentes da categoria, agrupados por CNPJ e ordenados p
   ]
 }
 ```
+A resposta traz também `"aviso"`: `null` com recorte, ou o texto de recorte não carregado (aí `data_recorte` vem `null`, `total` 0 e `por_empresa` vazio).
+
 Uma categoria sem contrato devolve `"total": 0` e `"por_empresa": []`. O front mostra "não encontrado no PNCP".
 
 O mesmo CNPJ aparece com grafias diferentes no PNCP, como "KURCHAKI COMERCIO..." e "KURCHAKI COM...". O back agrupa pelo CNPJ e usa a grafia mais frequente, contada na fixture inteira, tanto no `nome` do grupo quanto no `empresa.nome` de cada contrato.
 
 ### `GET /api/radar` (Gestão, exige login)
-Traz uma linha por categoria, inclusive as que têm zero contratos.
+Traz uma linha por categoria, inclusive as que têm zero contratos, e `"aviso": null`. Prefeitura sem recorte: `"linhas": []`, `data_recorte` `null` e o aviso.
 ```json
 {
   "data_recorte": "2026-12-11",
@@ -219,7 +253,7 @@ Traz uma linha por categoria, inclusive as que têm zero contratos.
 ```
 
 ### `GET /api/pncp/ao-vivo` (Gestão, exige login)
-Faz uma chamada pequena ao PNCP (`pagina=1&tamanhoPagina=10`) com timeout de 15 s. Responde sempre 200: a falha vem no corpo, com `ok: false`.
+Faz uma chamada pequena ao PNCP (`pagina=1&tamanhoPagina=10`) com timeout de 15 s, usando o CNPJ da prefeitura ativa e a janela do recorte dela. Sem recorte, a janela vai de 1º de janeiro até hoje. Responde sempre 200: a falha vem no corpo, com `ok: false`.
 ```json
 { "ok": true, "total_registros": 2723, "ms": 700 }
 ```
@@ -232,6 +266,7 @@ Faz uma chamada pequena ao PNCP (`pagina=1&tamanhoPagina=10`) com timeout de 15 
 {
   "id": 1,
   "protocolo": "ZEL-7KQ2M9XA",
+  "municipio_ibge": "4209102",
   "criada_em": "2026-12-11T14:30:00-03:00",
   "atualizada_em": "2026-12-11T14:30:00-03:00",
   "foto": "data:image/jpeg;base64,...",
@@ -250,6 +285,7 @@ Faz uma chamada pequena ao PNCP (`pagina=1&tamanhoPagina=10`) com timeout de 15 
   "consentimento": { "versao": "v1-2026-12-11", "em": "2026-12-11T14:30:00-03:00" }
 }
 ```
+- `municipio_ibge` é a prefeitura escolhida pelo cidadão. A Gestão só vê as ocorrências da prefeitura ativa: detalhe e PATCH de outra prefeitura devolvem 404, e o contrato escolhido precisa ser do recorte dela.
 - `localizacao` é opcional (`null` quando o cidadão não usa o GPS).
 - `ia.confianca` vai de 0 a 1. Abaixo de 0,6 a tela mostra "revisar".
 - `confirmacoes` conta quantas outras pessoas relataram o mesmo problema (ver `POST /api/ocorrencias`).
@@ -270,16 +306,17 @@ Recebe `multipart/form-data` com:
 - `bairro`: obrigatório.
 - `endereco`: ponto de referência, opcional.
 - `consentimento_versao`: obrigatório.
+- `municipio_ibge`: obrigatório, de uma prefeitura de `GET /api/prefeituras`. Fora da lista: 400 `prefeitura_invalida`.
 - `lat`, `lng` e `precisao_m`: opcionais, todos juntos.
 
-O município é fixo (Joinville). Campo obrigatório faltando devolve 400. Foto que não mostra um problema na rua devolve 422 com `{ "erro": "...", "codigo": "foto_invalida" }`.
+Campo obrigatório faltando devolve 400. Foto que não mostra um problema na rua devolve 422 com `{ "erro": "...", "codigo": "foto_invalida" }`.
 
 Anti-spam, sem coletar dado do cidadão:
 - **Limite:** 5 envios por IP a cada 10 minutos, contando qualquer tentativa (inclusive as recusadas). Acima disso: 429 `{ "erro": "Muitos envios em pouco tempo. Tente de novo em alguns minutos.", "codigo": "limite_envios" }`, com `Retry-After`. O IP só fica na memória do back para a contagem: não vai para arquivo nem para log.
 - **Isca:** o formulário tem um campo `site` escondido. Pessoa não vê e não preenche. Se ele chegar preenchido, o back responde 201 com um protocolo falso e não grava nada.
 - **Proxy do Vite:** o back só enxerga o IP de cada celular se o proxy mandar o `X-Forwarded-For` (`xfwd: true` no `vite.config.js`). Sem isso, todos os envios parecem vir do mesmo IP e somam no mesmo limite.
 
-O back classifica e procura se o mesmo problema já está registrado: mesmo tipo (exceto `outros`), ainda aberto, criado nos últimos 7 dias, e mesmo bairro (sem acento e sem diferenciar maiúsculas) ou a até 150 m quando os dois têm localização.
+O back classifica e procura se o mesmo problema já está registrado: mesmo município, mesmo tipo (exceto `outros`), ainda aberto, criado nos últimos 7 dias, e mesmo bairro (sem acento e sem diferenciar maiúsculas) ou a até 150 m quando os dois têm localização.
 - **Se achar:** soma 1 em `confirmacoes` do registro que já existe, não grava a foto nova e devolve o protocolo dele com `"confirmacao": true`.
 - **Se não achar:** grava a ocorrência nova e devolve:
 ```json

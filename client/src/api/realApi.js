@@ -1,11 +1,13 @@
 // Cliente do back real (VITE_USE_MOCKS=false). Mesmas funções e formatos de mock/mockApi.js.
 // Rotas e JSONs: ETAPAS.md, seção 4. O proxy do Vite manda /api para http://localhost:3001.
 
-import { apagarSessao, avisarSessaoEncerrada, guardarSessao, lerSessao } from './sessao.js';
+import {
+  apagarSessao, avisarSessaoEncerrada, definirPrefeituraAtiva, guardarSessao, lerPrefeituraAtiva, lerSessao,
+} from './sessao.js';
 
-// `gestao: true` manda o token do login. Um 401 "nao_autenticado" apaga a sessão
-// e avisa a Gestão, que volta para a tela de login.
-async function chamar(caminho, { metodo = 'GET', json, form, gestao = false } = {}) {
+// `gestao: true` manda o token do login. `prefeitura: true` manda o X-Prefeitura da prefeitura
+// ativa da Gestão. Um 401 "nao_autenticado" apaga a sessão e avisa a Gestão, que volta ao login.
+async function chamar(caminho, { metodo = 'GET', json, form, gestao = false, prefeitura = gestao } = {}) {
   const opcoes = { method: metodo, headers: {} };
   if (json) {
     opcoes.headers['Content-Type'] = 'application/json';
@@ -15,6 +17,10 @@ async function chamar(caminho, { metodo = 'GET', json, form, gestao = false } = 
   if (gestao) {
     const sessao = lerSessao();
     if (sessao) opcoes.headers.Authorization = `Bearer ${sessao.token}`;
+  }
+  if (prefeitura) {
+    const ativa = lerPrefeituraAtiva();
+    if (ativa) opcoes.headers['X-Prefeitura'] = ativa.ibge;
   }
   let r;
   try {
@@ -36,27 +42,38 @@ async function chamar(caminho, { metodo = 'GET', json, form, gestao = false } = 
   return corpo;
 }
 
+// ---------------- Prefeituras ----------------
+
+// Esperado: [{ ibge, nome, uf, contratos_carregados }]. Pública: a tela do cidadão usa para escolher a cidade.
+export const listarPrefeituras = async () => (await chamar('/prefeituras')) || [];
+
+// Prefeitura ativa da Gestão e troca (a tela recarrega os dados depois de trocar).
+export const prefeituraAtiva = () => lerPrefeituraAtiva();
+export const trocarPrefeitura = (ibge) => definirPrefeituraAtiva(ibge);
+
 // ---------------- Login da Gestão ----------------
 
-// Esperado: { token, usuario, expira_em }. Erros: 401 login_invalido, 429 limite_login.
+// Esperado: { token, usuario, expira_em, prefeituras }. Erros: 401 login_invalido, 429 limite_login,
+// 403 sem_acesso_prefeitura.
 export async function entrar({ usuario, senha }) {
   const sessao = await chamar('/login', { metodo: 'POST', json: { usuario, senha } });
   guardarSessao(sessao);
-  return { usuario: sessao.usuario, expira_em: sessao.expira_em };
+  return { usuario: sessao.usuario, expira_em: sessao.expira_em, prefeituras: sessao.prefeituras };
 }
 
 export const sair = () => apagarSessao();
 export const sessaoAtual = () => lerSessao();
 
-// Esperado: { fonte, municipio, cnpj_orgao, janela, data_recorte, baixado_em, total_registros, limitacoes }
-export const obterMeta = () => chamar('/meta');
+// Esperado: { fonte, municipio, cnpj_orgao, janela, data_recorte, baixado_em, total_registros, limitacoes,
+//             ibge, uf, contratos_carregados, aviso }
+export const obterMeta = () => chamar('/meta', { prefeitura: true });
 
-// Esperado: { data_recorte, categoria, total, por_empresa: [{ cnpj, nome, contratos: [contrato] }] }
+// Esperado: { data_recorte, categoria, total, por_empresa: [{ cnpj, nome, contratos: [contrato] }], aviso }
 // Sem categoria, devolve todas.
 export const listarContratos = ({ categoria } = {}) =>
   chamar(categoria ? `/contratos?categoria=${encodeURIComponent(categoria)}` : '/contratos', { gestao: true });
 
-// Esperado: { data_recorte, limite_dias, linhas: [{ categoria, vigentes, vence_90d, valor_vigente, proximo_vencimento, empresas }] }
+// Esperado: { data_recorte, limite_dias, linhas: [{ categoria, vigentes, vence_90d, valor_vigente, proximo_vencimento, empresas }], aviso }
 export const obterRadar = () => chamar('/radar', { gestao: true });
 
 // Esperado: { ok: true, total_registros, ms } ou { ok: false, erro }
@@ -69,16 +86,17 @@ export async function consultarPncpAoVivo() {
 }
 
 // `foto` chega já preparada pela tela: { blob, dataUrl }, reduzida e sem EXIF.
-// `site` é a isca: campo escondido que pessoa não preenche. Vai sempre, normalmente vazio.
+// `municipioIbge` é a cidade escolhida pelo cidadão. `site` é a isca: campo escondido, normalmente vazio.
 // Esperado: { id, protocolo, confirmacao } (confirmacao = true quando o problema já estava registrado)
-// Erros: 422 foto_invalida, 429 limite_envios (a mensagem vem do back).
-export function criarOcorrencia({ foto, descricao, bairro, endereco, localizacao, consentimentoVersao, site = '' }) {
+// Erros: 422 foto_invalida, 429 limite_envios, 400 prefeitura_invalida (a mensagem vem do back).
+export function criarOcorrencia({ foto, descricao, bairro, endereco, localizacao, consentimentoVersao, municipioIbge, site = '' }) {
   const form = new FormData();
   form.append('foto', foto.blob, 'foto.jpg');
   form.append('descricao', descricao);
   form.append('bairro', bairro);
   form.append('endereco', endereco || '');
   form.append('consentimento_versao', consentimentoVersao);
+  form.append('municipio_ibge', municipioIbge || '');
   form.append('site', site);
   if (localizacao) {
     form.append('lat', String(localizacao.lat));
@@ -92,7 +110,7 @@ export function criarOcorrencia({ foto, descricao, bairro, endereco, localizacao
 export const consultarProtocolo = (protocolo) =>
   chamar(`/protocolos/${encodeURIComponent((protocolo || '').trim().toUpperCase())}`);
 
-// Esperado: [ocorrência]
+// Esperado: [ocorrência] da prefeitura ativa
 export const listarOcorrencias = () => chamar('/ocorrencias', { gestao: true });
 
 // Esperado: ocorrência ou null

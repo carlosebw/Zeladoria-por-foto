@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
 import { api } from '../../api/index.js';
 import { CONSENTIMENTO_TEXTO, CONSENTIMENTO_VERSAO } from '../../constants.js';
 import { Erro, Icone } from '../../components/ui.jsx';
@@ -35,6 +35,7 @@ function sobrePrecisao(m) {
 }
 
 export default function Registrar() {
+  const { cidade } = useOutletContext(); // escolhida na primeira tela do cidadão
   const [foto, setFoto] = useState(null); // { blob, dataUrl }
   const [descricao, setDescricao] = useState('');
   const [bairro, setBairro] = useState('');
@@ -175,6 +176,7 @@ export default function Registrar() {
         endereco,
         localizacao: local.estado === 'ok' ? local.valor : null,
         consentimentoVersao: CONSENTIMENTO_VERSAO,
+        municipioIbge: cidade.ibge,
         site,
       });
       setResultado(r);
@@ -208,6 +210,7 @@ export default function Registrar() {
   return (
     <form className="form-cidadao" onSubmit={enviar} noValidate>
       <h1>Registrar problema</h1>
+      <p className="dica">Vai para a Prefeitura de {cidade.nome}.</p>
 
       <input
         ref={inputFoto}

@@ -4,6 +4,7 @@ import { CATEGORIAS, PRIORIDADES, STATUS } from '../dominio.js';
 import { httpErro } from '../erros.js';
 import { triar } from '../ia/index.js';
 import { contratoExiste } from '../dados/contratos.js';
+import { buscarPrefeitura } from '../dados/prefeituras.js';
 import {
   registrarOcorrencia, buscarPorProtocolo, buscarPorId, listarOcorrencias, atualizarOcorrencia,
   protocoloFalso, proximoId,
@@ -29,11 +30,11 @@ function limitarEnvios(limitador) {
 }
 
 const MAX_FOTO = 8 * 1024 * 1024;
-const LIMITES_TEXTO = { descricao: 280, bairro: 80, endereco: 200, consentimento_versao: 40 };
+const LIMITES_TEXTO = { descricao: 280, bairro: 80, endereco: 200, consentimento_versao: 40, municipio_ibge: 7 };
 
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: MAX_FOTO, files: 1, fields: 10, fieldSize: 10 * 1024 },
+  limits: { fileSize: MAX_FOTO, files: 1, fields: 12, fieldSize: 10 * 1024 },
   fileFilter: (req, file, cb) =>
     file.mimetype && file.mimetype.startsWith('image/')
       ? cb(null, true)
@@ -82,7 +83,8 @@ function localizacao(body) {
 
 const CAMPOS_PATCH = ['tipo', 'prioridade', 'contrato_id', 'status_contrato', 'status'];
 
-function validarPatch(body) {
+// `fixture` é o recorte da prefeitura ativa: o contrato escolhido precisa ser dela.
+function validarPatch(body, fixture) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw httpErro(400, 'Envie um objeto JSON.');
   const chaves = Object.keys(body);
   const extras = chaves.filter((k) => !CAMPOS_PATCH.includes(k));
@@ -103,7 +105,7 @@ function validarPatch(body) {
   const temSit = 'status_contrato' in body;
   if (temId && body.contrato_id !== null) {
     // Escolheu um contrato: status_contrato vira "encontrado".
-    if (typeof body.contrato_id !== 'string' || !contratoExiste(body.contrato_id)) {
+    if (typeof body.contrato_id !== 'string' || !contratoExiste(fixture, body.contrato_id)) {
       throw httpErro(400, 'contrato_id não está no recorte do PNCP.');
     }
     if (temSit && body.status_contrato !== 'encontrado') {
@@ -134,7 +136,8 @@ function idDaRota(req) {
   return id;
 }
 
-export function rotasOcorrencias({ exigirLogin, limiteEnvios = LIMITE_ENVIOS }) {
+// `gestao` = login + prefeitura ativa (X-Prefeitura) + acesso do usuário a ela.
+export function rotasOcorrencias({ gestao, limiteEnvios = LIMITE_ENVIOS }) {
   const r = Router();
   const envios = criarLimitador(limiteEnvios);
 
@@ -149,19 +152,23 @@ export function rotasOcorrencias({ exigirLogin, limiteEnvios = LIMITE_ENVIOS }) 
     const mimeType = tipoReal(req.file.buffer);
     if (!mimeType) throw httpErro(400, 'A foto precisa ser uma imagem (JPEG, PNG ou WebP).');
     // Todos os campos são conferidos antes de gastar uma chamada à IA.
+    const prefeitura = buscarPrefeitura(texto(req.body, 'municipio_ibge'));
+    if (!prefeitura) throw httpErro(400, 'Cidade não atendida. Escolha uma cidade da lista.', 'prefeitura_invalida');
     const descricao = texto(req.body, 'descricao');
     const bairro = texto(req.body, 'bairro');
     const endereco = texto(req.body, 'endereco', { obrigatorio: false });
     const consentimentoVersao = texto(req.body, 'consentimento_versao');
     const local = localizacao(req.body);
 
-    const t = await triar({ fotoBuffer: req.file.buffer, mimeType, descricao });
+    const t = await triar({ fotoBuffer: req.file.buffer, mimeType, descricao, prefeitura: prefeitura.nome });
     if (t.foto_valida === false) {
       throw httpErro(422, 'Esta foto não parece mostrar um problema na rua. Tire outra foto do local.', 'foto_invalida');
     }
     const ia = { tipo: t.tipo, prioridade: t.prioridade, justificativa: t.justificativa, modo: t.modo, confianca: t.confianca };
     const foto = `data:${mimeType};base64,${req.file.buffer.toString('base64')}`;
-    const r = await registrarOcorrencia({ foto, descricao, bairro, endereco, localizacao: local, ia, consentimentoVersao });
+    const r = await registrarOcorrencia({
+      municipioIbge: prefeitura.ibge, foto, descricao, bairro, endereco, localizacao: local, ia, consentimentoVersao,
+    });
     res.status(r.confirmacao ? 200 : 201).json(r);
   });
 
@@ -180,19 +187,19 @@ export function rotasOcorrencias({ exigirLogin, limiteEnvios = LIMITE_ENVIOS }) 
     });
   });
 
-  // Tela do fiscal (exige login)
-  r.get('/ocorrencias', exigirLogin, (req, res) => res.json(listarOcorrencias()));
+  // Tela do fiscal: só as ocorrências da prefeitura ativa.
+  r.get('/ocorrencias', ...gestao, (req, res) => res.json(listarOcorrencias(req.prefeitura.ibge)));
 
-  r.get('/ocorrencias/:id', exigirLogin, (req, res) => {
-    const o = buscarPorId(idDaRota(req));
+  r.get('/ocorrencias/:id', ...gestao, (req, res) => {
+    const o = buscarPorId(idDaRota(req), req.prefeitura.ibge);
     if (!o) throw httpErro(404, 'Ocorrência não encontrada.');
     res.json(o);
   });
 
-  r.patch('/ocorrencias/:id', exigirLogin, async (req, res) => {
+  r.patch('/ocorrencias/:id', ...gestao, async (req, res) => {
     const id = idDaRota(req);
-    const mudancas = validarPatch(req.body);
-    res.json(await atualizarOcorrencia(id, mudancas));
+    const mudancas = validarPatch(req.body, req.fixture);
+    res.json(await atualizarOcorrencia(id, mudancas, req.prefeitura.ibge));
   });
 
   return r;

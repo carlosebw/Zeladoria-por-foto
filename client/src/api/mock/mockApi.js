@@ -10,7 +10,12 @@ import {
   fotoExemplo,
 } from './mockData.js';
 import { CATEGORIAS, LIMITACOES_PADRAO, STATUS, PRIORIDADES } from '../../constants.js';
-import { apagarSessao, guardarSessao, lerSessao } from '../sessao.js';
+import { apagarSessao, definirPrefeituraAtiva, guardarSessao, IBGE_PADRAO, lerPrefeituraAtiva, lerSessao } from '../sessao.js';
+import { AVISO_SEM_RECORTE, PREFEITURAS, buscar as buscarPrefeitura, resumo as resumoPrefeitura } from './prefeituras.js';
+
+// Prefeitura ativa da Gestão. Sem login (ex.: teste automático), vale Joinville.
+const ativa = () => buscarPrefeitura(lerPrefeituraAtiva()?.ibge || IBGE_PADRAO);
+const municipioDe = (o) => o.municipio_ibge || IBGE_PADRAO; // ocorrências antigas do localStorage eram de Joinville
 import {
   agoraISO,
   diasParaVencer,
@@ -54,6 +59,7 @@ function estadoInicial() {
       confirmacoes: s.confirmacoes,
       historico,
       consentimento: null,
+      municipio_ibge: IBGE_PADRAO,
       exemplo: true,
     };
   });
@@ -120,6 +126,7 @@ function classificar(descricao) {
 // Critério: mesmo tipo, ainda aberta, nos últimos 7 dias, e mesmo bairro ou a até 150 m.
 function acharDuplicada(ocorrencias, nova) {
   return ocorrencias.find((o) => {
+    if (municipioDe(o) !== nova.municipio_ibge) return false; // só no mesmo município
     if (o.status === 'resolvida') return false;
     if (categoriaEfetiva(o) !== nova.ia.tipo || nova.ia.tipo === 'outros') return false;
     if (diasEntre(o.criada_em.slice(0, 10), hojeISO()) > 7) return false;
@@ -176,18 +183,30 @@ function agruparPorEmpresa(contratos) {
 
 // ---------------- Público (metadados e contratos) ----------------
 
+export async function listarPrefeituras() {
+  await esperar(80);
+  return PREFEITURAS.map(resumoPrefeitura);
+}
+export const prefeituraAtiva = () => lerPrefeituraAtiva();
+export const trocarPrefeitura = (ibge) => definirPrefeituraAtiva(ibge);
+
 export async function obterMeta() {
   await esperar(80);
-  const m = FIXTURE_CONTRATOS.meta;
+  const p = ativa();
+  const m = p.contratos_carregados ? FIXTURE_CONTRATOS.meta : null;
   return {
-    fonte: m.fonte,
-    municipio: m.municipio,
-    cnpj_orgao: m.cnpj_orgao,
-    janela: m.janela,
-    data_recorte: m.data_recorte,
-    baixado_em: m.baixado_em,
-    total_registros: m.total_registros,
+    fonte: m?.fonte || 'PNCP, API de consulta de contratos',
+    municipio: p.nome,
+    cnpj_orgao: p.cnpj,
+    janela: m ? m.janela : null,
+    data_recorte: m ? m.data_recorte : null,
+    baixado_em: m ? m.baixado_em : null,
+    total_registros: m ? m.total_registros : null,
     limitacoes: LIMITACOES_PADRAO,
+    ibge: p.ibge,
+    uf: p.uf,
+    contratos_carregados: Boolean(m),
+    aviso: m ? null : AVISO_SEM_RECORTE,
     modo_demo: true,
   };
 }
@@ -195,17 +214,22 @@ export async function obterMeta() {
 export async function listarContratos({ categoria } = {}) {
   await esperar(150);
   if (categoria && !CATEGORIAS[categoria]) throw new Error('Categoria inválida.');
+  if (!ativa().contratos_carregados) {
+    return { data_recorte: null, categoria: categoria || null, total: 0, por_empresa: [], aviso: AVISO_SEM_RECORTE };
+  }
   const lista = contratosVigentes().filter((c) => !categoria || c.categoria === categoria);
   return {
     data_recorte: FIXTURE_CONTRATOS.meta.data_recorte,
     categoria: categoria || null,
     total: lista.length,
     por_empresa: agruparPorEmpresa(lista),
+    aviso: null,
   };
 }
 
 export async function obterRadar() {
   await esperar(150);
+  if (!ativa().contratos_carregados) return { data_recorte: null, limite_dias: 90, linhas: [], aviso: AVISO_SEM_RECORTE };
   const vigentes = contratosVigentes();
   const nomes = nomePorCnpj(vigentes);
   const linhas = Object.keys(CATEGORIAS)
@@ -221,14 +245,18 @@ export async function obterRadar() {
         empresas: [...new Set(lista.map((c) => nomes[c.empresa.cnpj]))],
       };
     });
-  return { data_recorte: FIXTURE_CONTRATOS.meta.data_recorte, limite_dias: 90, linhas };
+  return { data_recorte: FIXTURE_CONTRATOS.meta.data_recorte, limite_dias: 90, linhas, aviso: null };
 }
 
 // O PNCP aceita chamadas do navegador (CORS liberado), então esta chamada é real mesmo no modo demonstração.
+// Usa o CNPJ da prefeitura ativa; sem recorte, a janela vai de 1º de janeiro até hoje.
 export async function consultarPncpAoVivo() {
-  const m = FIXTURE_CONTRATOS.meta;
-  const [ini, fim] = m.janela.map((d) => d.replaceAll('-', ''));
-  const url = `https://pncp.gov.br/api/consulta/v1/contratos?dataInicial=${ini}&dataFinal=${fim}&cnpjOrgao=${m.cnpj_orgao}&pagina=1&tamanhoPagina=10`;
+  const p = ativa();
+  const m = p.contratos_carregados ? FIXTURE_CONTRATOS.meta : null;
+  const janela = m ? m.janela : [`${hojeISO().slice(0, 4)}-01-01`, hojeISO()];
+  const [ini, fim] = janela.map((d) => d.replaceAll('-', ''));
+  const url = `https://pncp.gov.br/api/consulta/v1/contratos?dataInicial=${ini}&dataFinal=${fim}&cnpjOrgao=${p.cnpj}&pagina=1&tamanhoPagina=10`;
+  const sufixo = m ? `Usando o cache de ${m.data_recorte.split('-').reverse().join('/')}.` : AVISO_SEM_RECORTE;
   const controle = new AbortController();
   const timer = setTimeout(() => controle.abort(), 15000);
   const inicio = performance.now();
@@ -239,7 +267,7 @@ export async function consultarPncpAoVivo() {
     return { ok: true, total_registros: j.totalRegistros, ms: Math.round(performance.now() - inicio) };
   } catch (e) {
     const motivo = e.name === 'AbortError' ? 'PNCP não respondeu em 15 s' : e.message;
-    return { ok: false, erro: `${motivo}. Usando o cache de ${m.data_recorte.split('-').reverse().join('/')}.` };
+    return { ok: false, erro: `${motivo}. ${sufixo}` };
   } finally {
     clearTimeout(timer);
   }
@@ -248,7 +276,7 @@ export async function consultarPncpAoVivo() {
 // ---------------- Cidadão ----------------
 
 // `foto` chega já preparada pela tela: { blob, dataUrl }, reduzida e sem EXIF.
-export async function criarOcorrencia({ foto, descricao, bairro, endereco, localizacao, consentimentoVersao, site = '' }) {
+export async function criarOcorrencia({ foto, descricao, bairro, endereco, localizacao, consentimentoVersao, municipioIbge, site = '' }) {
   await esperar(500);
   // Isca preenchida (robô): finge que deu certo e não grava nada, como o back.
   if (site.trim()) return { id: 0, protocolo: protocoloNovo(), confirmacao: false };
@@ -256,6 +284,11 @@ export async function criarOcorrencia({ foto, descricao, bairro, endereco, local
   if (!descricao?.trim()) throw new Error('Descreva o problema em poucas palavras.');
   if (!bairro?.trim()) throw new Error('Informe o bairro.');
   if (!consentimentoVersao) throw new Error('Confirme o aviso sobre a foto.');
+  if (!buscarPrefeitura(municipioIbge)) {
+    const e = new Error('Cidade não atendida. Escolha uma cidade da lista.');
+    e.codigo = 'prefeitura_invalida';
+    throw e;
+  }
 
   const triagem = classificar(descricao);
   if (!triagem.valida) {
@@ -266,7 +299,7 @@ export async function criarOcorrencia({ foto, descricao, bairro, endereco, local
 
   const estado = ler();
   const agora = agoraISO();
-  const nova = { ia: triagem.ia, bairro: bairro.trim(), localizacao: localizacao || null };
+  const nova = { municipio_ibge: municipioIbge, ia: triagem.ia, bairro: bairro.trim(), localizacao: localizacao || null };
 
   const mae = acharDuplicada(estado.ocorrencias, nova);
   if (mae) {
@@ -281,6 +314,7 @@ export async function criarOcorrencia({ foto, descricao, bairro, endereco, local
   estado.ocorrencias.unshift({
     id,
     protocolo,
+    municipio_ibge: municipioIbge,
     criada_em: agora,
     atualizada_em: agora,
     foto: foto.dataUrl,
@@ -330,8 +364,9 @@ export async function entrar({ usuario, senha }) {
     throw e;
   }
   const expira_em = new Date(Date.now() + 8 * 3600 * 1000).toISOString();
-  guardarSessao({ token: 'token-do-modo-demonstracao', usuario: 'admin', expira_em });
-  return { usuario: 'admin', expira_em };
+  const prefeituras = PREFEITURAS.map(resumoPrefeitura);
+  guardarSessao({ token: 'token-do-modo-demonstracao', usuario: 'admin', expira_em, prefeituras });
+  return { usuario: 'admin', expira_em, prefeituras };
 }
 
 export const sair = () => apagarSessao();
@@ -341,18 +376,18 @@ export const sessaoAtual = () => lerSessao();
 
 export async function listarOcorrencias() {
   await esperar(150);
-  return ler().ocorrencias;
+  return ler().ocorrencias.filter((o) => municipioDe(o) === ativa().ibge);
 }
 
 export async function obterOcorrencia(id) {
   await esperar(100);
-  return ler().ocorrencias.find((x) => x.id === Number(id)) || null;
+  return ler().ocorrencias.find((x) => x.id === Number(id) && municipioDe(x) === ativa().ibge) || null;
 }
 
 export async function atualizarOcorrencia(id, patch) {
   await esperar(200);
   const estado = ler();
-  const o = estado.ocorrencias.find((x) => x.id === Number(id));
+  const o = estado.ocorrencias.find((x) => x.id === Number(id) && municipioDe(x) === ativa().ibge);
   if (!o) throw new Error('Ocorrência não encontrada.');
   if (patch.tipo && !CATEGORIAS[patch.tipo]) throw new Error('Tipo inválido.');
   if (patch.prioridade && !PRIORIDADES[patch.prioridade]) throw new Error('Prioridade inválida.');
