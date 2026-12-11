@@ -90,26 +90,29 @@ export async function processarEnvio(fotoBuffer, body) {
   return gravarEnvio(await prepararEnvio(fotoBuffer, body));
 }
 
+// `fotoBuffer` null = enviada sem foto: a triagem usa só a descrição e `foto` fica null.
 export async function prepararEnvio(fotoBuffer, body) {
-  const mimeType = tipoReal(fotoBuffer);
-  if (!mimeType) throw httpErro(400, 'A foto precisa ser uma imagem (JPEG, PNG ou WebP).');
+  const mimeType = fotoBuffer ? tipoReal(fotoBuffer) : null;
+  if (fotoBuffer && !mimeType) throw httpErro(400, 'A foto precisa ser uma imagem (JPEG, PNG ou WebP).');
   // Todos os campos são conferidos antes de gastar uma chamada à IA.
   const prefeitura = buscarPrefeitura(texto(body, 'municipio_ibge'));
   if (!prefeitura) throw httpErro(400, 'Cidade não atendida. Escolha uma cidade da lista.', 'prefeitura_invalida');
-  const descricao = texto(body, 'descricao');
+  const descricaoOriginal = texto(body, 'descricao');
   const bairro = texto(body, 'bairro');
   const endereco = texto(body, 'endereco', { obrigatorio: false });
   const consentimentoVersao = texto(body, 'consentimento_versao');
   const local = localizacao(body);
 
-  const t = await triar({ fotoBuffer, mimeType, descricao, prefeitura: prefeitura.nome });
+  const t = await triar({ fotoBuffer, mimeType, descricao: descricaoOriginal, prefeitura: prefeitura.nome });
   if (t.foto_valida === false) {
     throw httpErro(422, 'Esta foto não parece mostrar um problema na rua. Tire outra foto do local.', 'foto_invalida');
   }
   const ia = {
     tipo: t.tipo, prioridade: t.prioridade, justificativa: t.justificativa, modo: t.modo, confianca: t.confianca, resumo: t.resumo,
   };
-  const foto = `data:${mimeType};base64,${fotoBuffer.toString('base64')}`;
+  const foto = fotoBuffer ? `data:${mimeType};base64,${fotoBuffer.toString('base64')}` : null;
+  // Só a versão sem dados pessoais é gravada; a descrição original não sai daqui.
+  const descricao = t.descricao_anonimizada;
   return { municipioIbge: prefeitura.ibge, foto, descricao, bairro, endereco, localizacao: local, ia, consentimentoVersao };
 }
 
@@ -182,8 +185,7 @@ export function rotasOcorrencias({ gestao, limiteEnvios = LIMITE_ENVIOS }) {
     if (typeof req.body?.site === 'string' && req.body.site.trim()) {
       return res.status(201).json({ id: proximoId(), protocolo: protocoloFalso(), confirmacao: false });
     }
-    if (!req.file) throw httpErro(400, 'Envie a foto no campo "foto".');
-    const r = await processarEnvio(req.file.buffer, req.body);
+    const r = await processarEnvio(req.file ? req.file.buffer : null, req.body);
     res.status(r.confirmacao ? 200 : 201).json(r);
   });
 

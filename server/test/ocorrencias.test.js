@@ -64,7 +64,6 @@ test('POST recusa envio inválido com 400 ou 413', async () => {
   const casos = [
     [{ foto: Buffer.from('não sou imagem') }, 400],
     [{ foto: Buffer.from('texto'), mime: 'text/plain' }, 400],
-    [{ foto: null }, 400],
     [{ descricao: 'x'.repeat(281) }, 400],
     [{ bairro: null }, 400],
     [{ consentimento_versao: null }, 400],
@@ -255,4 +254,27 @@ test('foto_valida false da IA devolve 422 foto_invalida e não grava nada', asyn
     delete process.env.IA_PROVEDOR;
     delete process.env.IA_API_KEY;
   }
+});
+
+test('envio sem foto: 201, foto null, confiança para revisar e duplicata com foto completa', async () => {
+  const r = await criar({ foto: null, descricao: 'Boca de lobo entupida na frente da padaria', bairro: 'Pirabeiraba' });
+  assert.equal(r.status, 201);
+  const { id, protocolo } = await r.json();
+  const o = await obter(id);
+  assert.equal(o.foto, null);
+  assert.ok(o.ia.confianca < 0.6);
+  assert.equal(o.ia.tipo, 'drenagem');
+  const dup = await criar({ descricao: 'Bueiro entupido', bairro: 'pirabeiraba' });
+  assert.deepEqual(await dup.json(), { id, protocolo, confirmacao: true });
+  const depois = await obter(id);
+  assert.equal(depois.confirmacoes, 1);
+  assert.match(depois.foto, /^data:image\/jpeg;base64,/, 'a confirmação com foto completa o registro');
+});
+
+test('descrição gravada sem telefone, e-mail, CPF nem placa', async () => {
+  const r = await criarJson({ descricao: 'Lixo na calçada. Falar com 47 98888-7777 ou ana@x.com, CPF 12345678909, carro BRA2E19', bairro: 'Vila Nova' });
+  const o = await obter(r.id);
+  assert.equal(o.descricao, 'Lixo na calçada. Falar com [removido] ou [removido], CPF [removido], carro [removido]');
+  assert.ok(!o.ia.resumo.includes('98888'));
+  assert.equal(o.ia.tipo, 'lixo');
 });

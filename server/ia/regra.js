@@ -9,15 +9,18 @@ export const CONFIANCA_REGRA = 0.5;
 //   mesmo que a descrição cite outra coisa ("placa jogada no mato").
 // - "calcada" vem antes de "buraco" para "buraco na calçada" cair em calçada, e não em calçamento de via.
 // - "mato" sozinho não é poda (o mato pode ser só o lugar); vale "mato alto" ou "roçada".
+// - "calcada" sozinha não vence lixo, entulho ou sacos: "sacos de lixo na calçada" é lixo.
+const LIXO = /\b(lixo|entulho|sacos?)\b/;
 const TIPOS = [
   ['outros', /\bplacas?\b/],
   ['drenagem', /\b(boca de lobo|bocas de lobo|bueiro|alaga)/],
   ['iluminacao', /\b(poste|lampada|escur)/],
-  ['calcada', /\bcalcada/],
+  ['calcada', (t) => /\bcalcada/.test(t) && !LIXO.test(t)],
   ['buraco', /\b(buraco|asfalto|lajota|calcamento)/],
-  ['lixo', /\b(lixo|entulho)/],
+  ['lixo', LIXO],
   ['poda', /\b(galho|arvore|mato alto|rocada)/],
 ];
+const casa = (regra, texto) => (typeof regra === 'function' ? regra(texto) : regra.test(texto));
 
 // Regra de prioridade do README: alta = risco à segurança, alagamento ou via bloqueada.
 const ALTA = /\b(alaga|fio|risco|acidente|perigo|bloque|interdit|cratera)/;
@@ -25,7 +28,7 @@ const BAIXA = /\b(pichac|estetic)/;
 
 export function triarPorRegra(descricao) {
   const texto = normalizar(descricao);
-  const achado = TIPOS.find(([, re]) => re.test(texto));
+  const achado = TIPOS.find(([, regra]) => casa(regra, texto));
   const tipo = achado ? achado[0] : 'outros';
   let prioridade = 'media';
   let justificativa = 'Classificado por regra a partir das palavras da descrição.';

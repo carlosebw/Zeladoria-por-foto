@@ -22,7 +22,11 @@ export const instrucao = (prefeitura) =>
   'Escreva a justificativa em português correto, com acentuação. ' +
   'Em resumo, escreva um título objetivo de até 80 caracteres para o fiscal, em português correto, ' +
   'sem nomes de pessoas, telefones, placas de veículos ou outros dados pessoais. ' +
-  'Exemplo: "Boca de lobo obstruída com água na pista".';
+  'Exemplo: "Boca de lobo obstruída com água na pista". ' +
+  'Em descricao_anonimizada, devolva a descrição do cidadão sem nomes de pessoas, telefones, e-mails, CPF, ' +
+  'placas de veículos e números de casa, trocando cada um por [removido]; o resto fica igual. ' +
+  'Nunca repita nomes, telefones, documentos ou placas no resumo nem na justificativa. ' +
+  'Quando não houver foto, classifique só pela descrição e use foto_valida true.';
 
 const SCHEMA = {
   type: 'OBJECT',
@@ -33,9 +37,10 @@ const SCHEMA = {
     confianca: { type: 'NUMBER', minimum: 0, maximum: 1 },
     foto_valida: { type: 'BOOLEAN' },
     resumo: { type: 'STRING' },
+    descricao_anonimizada: { type: 'STRING' },
   },
-  required: ['tipo', 'prioridade', 'justificativa', 'confianca', 'foto_valida', 'resumo'],
-  propertyOrdering: ['tipo', 'prioridade', 'resumo', 'justificativa', 'confianca', 'foto_valida'],
+  required: ['tipo', 'prioridade', 'justificativa', 'confianca', 'foto_valida', 'resumo', 'descricao_anonimizada'],
+  propertyOrdering: ['tipo', 'prioridade', 'resumo', 'justificativa', 'confianca', 'foto_valida', 'descricao_anonimizada'],
 };
 
 // Tira qualquer cópia da chave de um texto antes de ele ir para o log.
@@ -50,9 +55,10 @@ function montarCorpo({ fotoBuffer, mimeType, descricao, modelo, prefeitura }) {
     system_instruction: { parts: [{ text: instrucao(prefeitura) }] },
     contents: [{
       role: 'user',
+      // Sem foto, vai só o texto.
       parts: [
-        { inline_data: { mime_type: mimeType, data: fotoBuffer.toString('base64') } },
-        { text: `Descrição do cidadão: """${descricao}"""` },
+        ...(fotoBuffer ? [{ inline_data: { mime_type: mimeType, data: fotoBuffer.toString('base64') } }] : []),
+        { text: `Descrição do cidadão: """${descricao}"""${fotoBuffer ? '' : '\n(Enviada sem foto.)'}` },
       ],
     }],
     generationConfig,

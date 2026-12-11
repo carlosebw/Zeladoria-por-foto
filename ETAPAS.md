@@ -296,13 +296,14 @@ Faz uma chamada pequena ao PNCP (`pagina=1&tamanhoPagina=10`) com timeout de 15 
 - `tipo` e `prioridade` guardam a decisão do fiscal. Ficam `null` até ele confirmar. Enquanto isso, as telas usam a sugestão da IA.
 - `status_contrato` vale `null`, `encontrado` ou `nao_encontrado_no_pncp`.
 - O protocolo é `ZEL-` mais 8 caracteres aleatórios, para ninguém adivinhar o dos outros.
-- `foto` chega ao back já reduzida e sem EXIF. O front redesenha a imagem num canvas antes de enviar, o que apaga os metadados.
+- `foto` chega ao back já reduzida e sem EXIF. O front redesenha a imagem num canvas antes de enviar, o que apaga os metadados. Quando o cidadão envia sem foto, `foto` é `null` e a Gestão mostra "Enviada sem foto" no lugar da imagem.
+- `descricao` é gravada já sem dados pessoais: nomes de pessoas, telefones, e-mails, CPF, placas de veículo e números de casa viram `[removido]`. A IA devolve essa versão no campo `descricao_anonimizada` da mesma chamada, e o back passa por cima uma limpeza por expressão regular (telefone, e-mail, CPF, placa Mercosul e antiga). No modo `regra` vale só a expressão regular. A descrição original nunca é gravada.
 
 `modo` vale `"regra"` quando a IA falhou ou não há chave. Nesse caso o back classificou por palavras da descrição, e a tela do fiscal mostra isso.
 
 ### `POST /api/ocorrencias` (tela do cidadão)
 Recebe `multipart/form-data` com:
-- `foto`: imagem de até 8 MB.
+- `foto`: imagem de até 8 MB, opcional. Sem foto, a triagem usa só a descrição (IA só com texto, ou regra), `ia.confianca` fica no máximo em 0,55 para a ocorrência cair em "revisar" e a justificativa termina com "Registro sem foto: classificado só pelo texto."
 - `descricao`: até 280 caracteres.
 - `bairro`: obrigatório.
 - `endereco`: ponto de referência, opcional.
@@ -318,7 +319,7 @@ Anti-spam, sem coletar dado do cidadão:
 - **Proxy do Vite:** o back só enxerga o IP de cada celular se o proxy mandar o `X-Forwarded-For` (`xfwd: true` no `vite.config.js`). Sem isso, todos os envios parecem vir do mesmo IP e somam no mesmo limite.
 
 O back classifica e procura se o mesmo problema já está registrado: mesmo município, mesmo tipo (exceto `outros`), ainda aberto, criado nos últimos 7 dias, e mesmo bairro (sem acento e sem diferenciar maiúsculas) ou a até 150 m quando os dois têm localização.
-- **Se achar:** soma 1 em `confirmacoes` do registro que já existe, não grava a foto nova e devolve o protocolo dele com `"confirmacao": true`.
+- **Se achar:** soma 1 em `confirmacoes` do registro que já existe, não grava a foto nova (a não ser que o registro tenha chegado sem foto: aí a foto da confirmação o completa) e devolve o protocolo dele com `"confirmacao": true`.
 - **Se não achar:** grava a ocorrência nova e devolve:
 ```json
 { "id": 1, "protocolo": "ZEL-7KQ2M9XA", "confirmacao": false }

@@ -160,7 +160,7 @@ export default function OcorrenciaDetalhe() {
             ) : (
               <div className="sem-foto">
                 <Icone nome="semFoto" tamanho={32} />
-                <strong>{o.eliminado_em ? 'Foto eliminada pela política de retenção' : 'Registro enviado sem foto'}</strong>
+                <strong>{o.eliminado_em ? 'Foto eliminada pela política de retenção' : 'Enviada sem foto'}</strong>
                 {!o.eliminado_em && (
                   <span className="dica">A classificação usou só o texto. Confirme o tipo e, se precisar, peça uma vistoria antes de notificar.</span>
                 )}

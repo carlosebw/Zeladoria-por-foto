@@ -2,6 +2,7 @@ import { CATEGORIAS, PRIORIDADES } from '../dominio.js';
 
 export const MAX_JUSTIFICATIVA = 200;
 export const MAX_RESUMO = 80;
+export const MAX_DESCRICAO = 280;
 
 // Título de até 80 caracteres. Se a IA passar do limite, corta na última palavra inteira
 // (com reticências) em vez de descartar a classificação inteira.
@@ -44,6 +45,10 @@ export function validarTriagem(bruto) {
       confianca: Math.round(obj.confianca * 100) / 100,
       foto_valida: obj.foto_valida,
       resumo,
+      // Vazia ou ausente: null, e quem chama limpa a descrição original por regra.
+      descricao_anonimizada: typeof obj.descricao_anonimizada === 'string' && obj.descricao_anonimizada.trim()
+        ? obj.descricao_anonimizada.trim().slice(0, MAX_DESCRICAO)
+        : null,
     },
   };
 }

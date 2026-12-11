@@ -95,7 +95,7 @@ export function acharDuplicada(ocorrencias, nova, hoje = hojeBrasilia()) {
 }
 
 // Cria a ocorrência ou, se o mesmo problema já estiver registrado, soma uma confirmação
-// nele e não grava a foto nova. Devolve { id, protocolo, confirmacao }.
+// nele e não grava a foto nova (a não ser que a existente esteja sem foto). Devolve { id, protocolo, confirmacao }.
 export function registrarOcorrencia({ municipioIbge, foto, descricao, bairro, endereco, localizacao, ia, consentimentoVersao }) {
   return mudar((s) => {
     const agora = agoraIsoBrasilia();
@@ -103,6 +103,8 @@ export function registrarOcorrencia({ municipioIbge, foto, descricao, bairro, en
     if (existente) {
       existente.confirmacoes += 1;
       existente.atualizada_em = agora;
+      // Uma confirmação com foto completa um registro que chegou sem foto (igual ao mock).
+      if (!existente.foto && foto) existente.foto = foto;
       return { id: existente.id, protocolo: existente.protocolo, confirmacao: true };
     }
     const protocolo = novoProtocolo(new Set(s.ocorrencias.map((o) => o.protocolo)));
