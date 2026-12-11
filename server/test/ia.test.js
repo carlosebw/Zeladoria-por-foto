@@ -1,4 +1,4 @@
-// Triagem: validação da resposta e reserva por regra. Não chama o Gemini de verdade.
+// Triagem: validação da resposta, nova tentativa e reserva por regra. Não chama o Gemini de verdade.
 import test, { afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { validarTriagem } from '../ia/validar.js';
@@ -9,11 +9,12 @@ const CHAVE = 'chave-falsa-de-teste-123';
 const FOTO = Buffer.from([0xff, 0xd8, 0xff, 0xe0]);
 const fetchOriginal = globalThis.fetch;
 const avisoOriginal = console.warn;
+const BOA = { tipo: 'drenagem', prioridade: 'alta', justificativa: 'Boca de lobo obstruída com risco de alagamento.', confianca: 0.86, foto_valida: true };
 
 function ligarIa(respostaFalsa) {
   process.env.IA_PROVEDOR = 'gemini';
   process.env.IA_API_KEY = CHAVE;
-  process.env.IA_MODELO = 'gemini-2.5-flash';
+  process.env.IA_MODELO = 'gemini-3.5-flash-lite';
   globalThis.fetch = respostaFalsa;
 }
 const avisos = [];
@@ -27,23 +28,35 @@ afterEach(() => {
 });
 test.after(() => { console.warn = avisoOriginal; });
 
-const gemini = (texto, status = 200) => async () => new Response(
+const resposta = (obj, status = 200) => new Response(
   JSON.stringify(status === 200
-    ? { candidates: [{ content: { parts: [{ text: texto }] }, finishReason: 'STOP' }] }
-    : { error: { status: 'INVALID_ARGUMENT', message: `API key not valid: ${CHAVE}` } }),
+    ? { candidates: [{ content: { parts: [{ text: typeof obj === 'string' ? obj : JSON.stringify(obj) }] }, finishReason: 'STOP' }] }
+    : { error: { status: 'ERRO', message: `falhou para ${CHAVE}` } }),
   { status, headers: { 'Content-Type': 'application/json' } },
 );
+// Devolve as respostas na ordem e conta as chamadas.
+function sequencia(...respostas) {
+  const f = async () => respostas[Math.min(f.chamadas++, respostas.length - 1)]();
+  f.chamadas = 0;
+  return f;
+}
+const opcoes = { fotoBuffer: FOTO, mimeType: 'image/jpeg', descricao: 'Bueiro', esperaMs: 20 };
 
-test('validação aceita só valores das listas e justificativa até 200', () => {
-  assert.equal(validarTriagem('{"tipo":"drenagem","prioridade":"alta","justificativa":"ok"}').valida, true);
-  assert.equal(validarTriagem('{"tipo":"asfalto","prioridade":"alta","justificativa":"ok"}').valida, false);
-  assert.equal(validarTriagem('{"tipo":"lixo","prioridade":"urgente","justificativa":"ok"}').valida, false);
-  assert.equal(validarTriagem(JSON.stringify({ tipo: 'lixo', prioridade: 'baixa', justificativa: 'x'.repeat(201) })).valida, false);
-  assert.equal(validarTriagem('{"tipo":"lixo","prioridade":"baixa","justificativa":"  "}').valida, false);
+test('validação confere tipo, prioridade, justificativa, confianca e foto_valida', () => {
+  const ok = (o) => validarTriagem(JSON.stringify(o)).valida;
+  assert.equal(ok(BOA), true);
+  assert.equal(ok({ ...BOA, tipo: 'asfalto' }), false);
+  assert.equal(ok({ ...BOA, prioridade: 'urgente' }), false);
+  assert.equal(ok({ ...BOA, justificativa: 'x'.repeat(201) }), false);
+  assert.equal(ok({ ...BOA, justificativa: '  ' }), false);
+  assert.equal(ok({ ...BOA, confianca: 1.2 }), false);
+  assert.equal(ok({ ...BOA, confianca: '0.8' }), false);
+  assert.equal(ok({ ...BOA, foto_valida: 'sim' }), false);
   assert.equal(validarTriagem('não é json').valida, false);
+  assert.equal(validarTriagem(JSON.stringify({ ...BOA, confianca: 0.8567 })).triagem.confianca, 0.86);
 });
 
-test('regra segue as palavras combinadas', () => {
+test('regra segue as palavras combinadas, com confiança 0,5 e sem rejeitar foto', () => {
   const tipo = (d) => triarPorRegra(d).tipo;
   assert.equal(tipo('Boca de lobo entupida'), 'drenagem');
   assert.equal(tipo('Bueiro sem tampa'), 'drenagem');
@@ -54,50 +67,95 @@ test('regra segue as palavras combinadas', () => {
   assert.equal(tipo('Calçada quebrada'), 'calcada');
   assert.equal(tipo('Banco da praça pichado'), 'outros');
   assert.equal(triarPorRegra('Rua alagada').prioridade, 'alta');
+  const r = triarPorRegra('selfie');
+  assert.deepEqual([r.modo, r.confianca, r.foto_valida], ['regra', 0.5, true]);
 });
 
 test('sem chave usa regra, sem chamar a rede', async () => {
   globalThis.fetch = async () => { throw new Error('não deveria chamar'); };
-  const r = await triar({ fotoBuffer: FOTO, mimeType: 'image/jpeg', descricao: 'Poste apagado' });
+  const r = await triar({ ...opcoes, descricao: 'Poste apagado' });
   assert.deepEqual([r.tipo, r.modo], ['iluminacao', 'regra']);
 });
 
-test('resposta válida do Gemini vira modo "ia"', async () => {
-  ligarIa(gemini('{"tipo":"drenagem","prioridade":"alta","justificativa":"Boca de lobo obstruída com risco de alagamento."}'));
-  const r = await triar({ fotoBuffer: FOTO, mimeType: 'image/jpeg', descricao: 'qualquer' });
-  assert.deepEqual(r, { tipo: 'drenagem', prioridade: 'alta', justificativa: 'Boca de lobo obstruída com risco de alagamento.', modo: 'ia' });
+test('resposta válida do Gemini vira modo "ia" com confianca e foto_valida', async () => {
+  ligarIa(sequencia(() => resposta(BOA)));
+  assert.deepEqual(await triar(opcoes), { tipo: 'drenagem', prioridade: 'alta', justificativa: BOA.justificativa, modo: 'ia', confianca: 0.86, foto_valida: true });
 });
 
-test('resposta inválida, erro HTTP e timeout caem na regra sem vazar a chave', async () => {
-  avisos.length = 0;
-  ligarIa(gemini('{"tipo":"asfalto","prioridade":"alta","justificativa":"x"}'));
-  assert.equal((await triar({ fotoBuffer: FOTO, mimeType: 'image/jpeg', descricao: 'Bueiro' })).modo, 'regra');
+test('foto_valida false passa adiante para a rota recusar', async () => {
+  ligarIa(sequencia(() => resposta({ ...BOA, tipo: 'outros', foto_valida: false })));
+  const r = await triar(opcoes);
+  assert.deepEqual([r.modo, r.foto_valida], ['ia', false]);
+});
 
-  ligarIa(gemini('', 400));
-  assert.equal((await triar({ fotoBuffer: FOTO, mimeType: 'image/jpeg', descricao: 'Bueiro' })).modo, 'regra');
+test('503 ou 429 na primeira chamada: espera e tenta mais uma vez', async () => {
+  for (const status of [503, 429]) {
+    const f = sequencia(() => resposta(null, status), () => resposta(BOA));
+    ligarIa(f);
+    const r = await triar(opcoes);
+    assert.equal(r.modo, 'ia', `status ${status}`);
+    assert.equal(f.chamadas, 2);
+  }
+});
 
-  ligarIa((url, { signal }) => new Promise((_, rej) => signal.addEventListener('abort', () => rej(signal.reason))));
+test('503 duas vezes cai na regra, sem terceira tentativa', async () => {
+  const f = sequencia(() => resposta(null, 503));
+  ligarIa(f);
+  assert.equal((await triar(opcoes)).modo, 'regra');
+  assert.equal(f.chamadas, 2);
+});
+
+test('outros erros HTTP não repetem', async () => {
+  const f = sequencia(() => resposta(null, 400));
+  ligarIa(f);
+  assert.equal((await triar(opcoes)).modo, 'regra');
+  assert.equal(f.chamadas, 1);
+});
+
+test('a nova tentativa respeita o limite total', async () => {
+  // Limite de 300 ms e espera de 1 s: não sobra tempo para repetir.
+  const f = sequencia(() => resposta(null, 503), () => resposta(BOA));
+  ligarIa(f);
   const t0 = Date.now();
-  assert.equal((await triar({ fotoBuffer: FOTO, mimeType: 'image/jpeg', descricao: 'Bueiro', timeoutMs: 200 })).modo, 'regra');
-  assert.ok(Date.now() - t0 < 2000);
+  assert.equal((await triar({ ...opcoes, timeoutMs: 300, esperaMs: 1000 })).modo, 'regra');
+  assert.equal(f.chamadas, 1);
+  assert.ok(Date.now() - t0 < 1000);
 
-  assert.equal(avisos.length, 3);
-  assert.ok(avisos.every((a) => !a.includes(CHAVE)), 'a chave apareceu no log');
-  assert.ok(avisos[1].includes('[chave]'));
+  // Gemini que nunca responde: corta no limite.
+  ligarIa((url, { signal }) => new Promise((_, rej) => signal.addEventListener('abort', () => rej(signal.reason))));
+  const t1 = Date.now();
+  assert.equal((await triar({ ...opcoes, timeoutMs: 200 })).modo, 'regra');
+  assert.ok(Date.now() - t1 < 2000);
 });
 
-test('a chave vai só no cabeçalho, nunca na URL', async () => {
+test('resposta inválida cai na regra e nenhum log mostra a chave', async () => {
+  avisos.length = 0;
+  ligarIa(sequencia(() => resposta({ ...BOA, tipo: 'asfalto' })));
+  assert.equal((await triar(opcoes)).modo, 'regra');
+  ligarIa(sequencia(() => resposta(null, 400)));
+  assert.equal((await triar(opcoes)).modo, 'regra');
+  ligarIa(sequencia(() => resposta(null, 503)));
+  await triar(opcoes);
+  assert.ok(avisos.length >= 3);
+  assert.ok(avisos.every((a) => !a.includes(CHAVE)), 'a chave apareceu no log');
+  assert.ok(avisos.some((a) => a.includes('[chave]')));
+});
+
+test('a chave vai só no cabeçalho e o schema pede os 5 campos', async () => {
   let pedido;
-  ligarIa(async (url, opcoes) => {
-    pedido = { url: String(url), opcoes };
-    return gemini('{"tipo":"lixo","prioridade":"baixa","justificativa":"Lixo pontual."}')();
+  ligarIa(async (url, op) => {
+    pedido = { url: String(url), op };
+    return resposta(BOA);
   });
-  await triar({ fotoBuffer: FOTO, mimeType: 'image/jpeg', descricao: 'lixo' });
+  await triar(opcoes);
   assert.ok(!pedido.url.includes(CHAVE));
-  assert.equal(pedido.opcoes.headers['x-goog-api-key'], CHAVE);
-  const corpo = JSON.parse(pedido.opcoes.body);
+  assert.ok(pedido.url.includes('/models/gemini-3.5-flash-lite:generateContent'));
+  assert.equal(pedido.op.headers['x-goog-api-key'], CHAVE);
+  const corpo = JSON.parse(pedido.op.body);
+  const s = corpo.generationConfig.responseSchema;
   assert.equal(corpo.generationConfig.responseMimeType, 'application/json');
-  assert.deepEqual(corpo.generationConfig.responseSchema.properties.tipo.enum,
-    ['iluminacao', 'buraco', 'drenagem', 'lixo', 'poda', 'calcada', 'outros']);
+  assert.deepEqual(s.required, ['tipo', 'prioridade', 'justificativa', 'confianca', 'foto_valida']);
+  assert.deepEqual(s.properties.tipo.enum, ['iluminacao', 'buraco', 'drenagem', 'lixo', 'poda', 'calcada', 'outros']);
+  assert.deepEqual([s.properties.confianca.type, s.properties.foto_valida.type], ['NUMBER', 'BOOLEAN']);
   assert.equal(corpo.contents[0].parts[0].inline_data.mime_type, 'image/jpeg');
 });

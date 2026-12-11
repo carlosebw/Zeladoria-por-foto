@@ -39,6 +39,14 @@ test('contratos de drenagem no recorte batem com o README', () => {
   assert.ok(todos.every((c) => typeof c.dias_para_vencer === 'number' && c.situacao));
 });
 
+test('sem categoria devolve todas, com categoria null', () => {
+  const r = contratosDaCategoria(null, RECORTE);
+  assert.equal(r.categoria, null);
+  assert.equal(r.total, 95);
+  assert.equal(r.por_empresa.flatMap((g) => g.contratos).length, 95);
+  assert.equal(new Set(r.por_empresa.flatMap((g) => g.contratos.map((c) => c.categoria))).size, 3);
+});
+
 test('radar no recorte bate com o README', () => {
   const { linhas, limite_dias } = radar(RECORTE);
   assert.equal(limite_dias, 90);

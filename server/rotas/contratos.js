@@ -6,7 +6,10 @@ export function rotasContratos() {
   const r = Router();
 
   r.get('/contratos', (req, res) => {
-    const categoria = typeof req.query.categoria === 'string' ? req.query.categoria : '';
+    const bruto = req.query.categoria;
+    // Sem categoria (ou vazia): todas, com "categoria": null.
+    if (bruto === undefined || bruto === '') return res.json(contratosDaCategoria(null));
+    const categoria = typeof bruto === 'string' ? bruto : '';
     if (!CATEGORIAS.includes(categoria)) {
       return res.status(400).json({ erro: `Categoria inválida. Use uma destas: ${CATEGORIAS.join(', ')}.` });
     }

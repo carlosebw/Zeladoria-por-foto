@@ -6,11 +6,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomBytes, randomInt } from 'node:crypto';
 import { PRIORIDADES } from '../dominio.js';
-import { agoraIsoBrasilia } from './datas.js';
+import { agoraIsoBrasilia, hojeBrasilia, diasEntre } from './datas.js';
 import { httpErro } from '../erros.js';
+import { normalizar } from '../texto.js';
 
 const PADRAO = fileURLToPath(new URL('../../data/ocorrencias.json', import.meta.url));
 const arquivo = () => process.env.OCORRENCIAS_ARQUIVO || PADRAO;
+
+export const DUPLICATA_DIAS = 7;
+export const DUPLICATA_METROS = 150;
 
 let estado = null; // { proximo_id, ocorrencias: [] }
 let fila = Promise.resolve();
@@ -89,9 +93,43 @@ function novoProtocolo(existentes) {
   }
 }
 
-export function criarOcorrencia({ foto, descricao, bairro, endereco, ia }) {
+const tipoEfetivo = (o) => o.tipo ?? o.ia.tipo;
+
+// Distância em metros entre dois pontos (fórmula de haversine).
+export function distanciaMetros(a, b) {
+  const rad = (g) => (g * Math.PI) / 180;
+  const dLat = rad(b.lat - a.lat);
+  const dLng = rad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * 6_371_000 * Math.asin(Math.sqrt(h));
+}
+
+// Seção 4: mesmo tipo (exceto "outros"), ainda aberta, criada nos últimos 7 dias,
+// e mesmo bairro ou a até 150 m quando as duas têm localização. Vale a mais antiga.
+export function acharDuplicada(ocorrencias, nova, hoje = hojeBrasilia()) {
+  if (nova.tipo === 'outros') return null;
+  const bairro = normalizar(nova.bairro);
+  return ocorrencias.find((o) => {
+    if (o.status === 'resolvida') return false;
+    if (tipoEfetivo(o) !== nova.tipo) return false;
+    const dias = diasEntre(o.criada_em.slice(0, 10), hoje);
+    if (!(dias >= 0 && dias <= DUPLICATA_DIAS)) return false;
+    if (normalizar(o.bairro) === bairro) return true;
+    return Boolean(o.localizacao && nova.localizacao && distanciaMetros(o.localizacao, nova.localizacao) <= DUPLICATA_METROS);
+  }) || null;
+}
+
+// Cria a ocorrência ou, se o mesmo problema já estiver registrado, soma uma confirmação
+// nele e não grava a foto nova. Devolve { id, protocolo, confirmacao }.
+export function registrarOcorrencia({ foto, descricao, bairro, endereco, localizacao, ia, consentimentoVersao }) {
   return mudar((s) => {
     const agora = agoraIsoBrasilia();
+    const existente = acharDuplicada(s.ocorrencias, { tipo: ia.tipo, bairro, localizacao });
+    if (existente) {
+      existente.confirmacoes += 1;
+      existente.atualizada_em = agora;
+      return { id: existente.id, protocolo: existente.protocolo, confirmacao: true };
+    }
     const protocolo = novoProtocolo(new Set(s.ocorrencias.map((o) => o.protocolo)));
     const id = s.proximo_id++;
     s.ocorrencias.push({
@@ -103,14 +141,18 @@ export function criarOcorrencia({ foto, descricao, bairro, endereco, ia }) {
       descricao,
       bairro,
       endereco,
+      localizacao,
       status: 'recebida',
       ia,
       tipo: null,
       prioridade: null,
       contrato_id: null,
       status_contrato: null,
+      confirmacoes: 0,
+      historico: [{ status: 'recebida', em: agora }],
+      consentimento: { versao: consentimentoVersao, em: agora },
     });
-    return { id, protocolo };
+    return { id, protocolo, confirmacao: false };
   });
 }
 
@@ -130,15 +172,19 @@ export function listarOcorrencias() {
   );
 }
 
-// `mudancas` já validadas. O campo `ia` nunca é tocado.
+// `mudancas` já validadas. O campo `ia` nunca é tocado, e o histórico só cresce.
 export function atualizarOcorrencia(id, mudancas) {
   return mudar((s) => {
     const o = s.ocorrencias.find((x) => x.id === id);
     if (!o) throw httpErro(404, 'Ocorrência não encontrada.');
+    const agora = agoraIsoBrasilia();
+    if ('status' in mudancas && mudancas.status !== o.status) {
+      o.historico.push({ status: mudancas.status, em: agora });
+    }
     for (const campo of ['tipo', 'prioridade', 'contrato_id', 'status_contrato', 'status']) {
       if (campo in mudancas) o[campo] = mudancas[campo];
     }
-    o.atualizada_em = agoraIsoBrasilia();
+    o.atualizada_em = agora;
     return structuredClone(o);
   });
 }

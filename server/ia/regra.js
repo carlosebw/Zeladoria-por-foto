@@ -1,7 +1,8 @@
 // Classificação por palavras da descrição. Usada quando a IA não está disponível.
-// As regras são decisão do time e aproximadas.
+// As regras são decisão do time e aproximadas. Confiança fixa em 0,5 e nunca rejeita a foto.
+import { normalizar } from '../texto.js';
 
-const semAcento = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+export const CONFIANCA_REGRA = 0.5;
 
 // A primeira que casar vence. "calcada" vem antes de "buraco" para
 // "buraco na calçada" cair em calçada, e não em calçamento de via.
@@ -19,7 +20,7 @@ const ALTA = /\b(alaga|fio|risco|acidente|perigo|bloque|interdit|cratera)/;
 const BAIXA = /\b(pichac|estetic)/;
 
 export function triarPorRegra(descricao) {
-  const texto = semAcento(descricao);
+  const texto = normalizar(descricao);
   const achado = TIPOS.find(([, re]) => re.test(texto));
   const tipo = achado ? achado[0] : 'outros';
   let prioridade = 'media';
@@ -34,5 +35,5 @@ export function triarPorRegra(descricao) {
   if (tipo === 'outros') {
     justificativa = 'Classificado por regra: a descrição não indica um tipo conhecido.';
   }
-  return { tipo, prioridade, justificativa, modo: 'regra' };
+  return { tipo, prioridade, justificativa, modo: 'regra', confianca: CONFIANCA_REGRA, foto_valida: true };
 }

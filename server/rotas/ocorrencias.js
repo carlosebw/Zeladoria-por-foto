@@ -5,11 +5,11 @@ import { httpErro } from '../erros.js';
 import { triar } from '../ia/index.js';
 import { contratoExiste } from '../dados/contratos.js';
 import {
-  criarOcorrencia, buscarPorProtocolo, buscarPorId, listarOcorrencias, atualizarOcorrencia,
+  registrarOcorrencia, buscarPorProtocolo, buscarPorId, listarOcorrencias, atualizarOcorrencia,
 } from '../dados/ocorrencias.js';
 
 const MAX_FOTO = 8 * 1024 * 1024;
-const LIMITES_TEXTO = { descricao: 280, bairro: 80, endereco: 200 };
+const LIMITES_TEXTO = { descricao: 280, bairro: 80, endereco: 200, consentimento_versao: 40 };
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -40,11 +40,24 @@ function tipoReal(buf) {
   return null;
 }
 
-function texto(body, campo) {
+function texto(body, campo, { obrigatorio = true } = {}) {
   const v = typeof body?.[campo] === 'string' ? body[campo].trim() : '';
-  if (!v) throw httpErro(400, `Informe ${campo}.`);
+  if (!v && obrigatorio) throw httpErro(400, `Informe ${campo}.`);
   if (v.length > LIMITES_TEXTO[campo]) throw httpErro(400, `${campo} passa de ${LIMITES_TEXTO[campo]} caracteres.`);
   return v;
+}
+
+// lat, lng e precisao_m são opcionais, mas vêm os três juntos. Sem nenhum: null.
+function localizacao(body) {
+  const campos = ['lat', 'lng', 'precisao_m'];
+  const presentes = campos.filter((c) => typeof body?.[c] === 'string' && body[c].trim() !== '');
+  if (presentes.length === 0) return null;
+  if (presentes.length < campos.length) throw httpErro(400, 'Envie lat, lng e precisao_m juntos.');
+  const [lat, lng, precisao] = campos.map((c) => Number(body[c]));
+  if (!Number.isFinite(lat) || lat < -90 || lat > 90) throw httpErro(400, 'lat inválida.');
+  if (!Number.isFinite(lng) || lng < -180 || lng > 180) throw httpErro(400, 'lng inválida.');
+  if (!Number.isFinite(precisao) || precisao < 0) throw httpErro(400, 'precisao_m inválida.');
+  return { lat, lng, precisao_m: precisao };
 }
 
 const CAMPOS_PATCH = ['tipo', 'prioridade', 'contrato_id', 'status_contrato', 'status'];
@@ -109,21 +122,36 @@ export function rotasOcorrencias() {
     if (!req.file) throw httpErro(400, 'Envie a foto no campo "foto".');
     const mimeType = tipoReal(req.file.buffer);
     if (!mimeType) throw httpErro(400, 'A foto precisa ser uma imagem (JPEG, PNG ou WebP).');
+    // Todos os campos são conferidos antes de gastar uma chamada à IA.
     const descricao = texto(req.body, 'descricao');
     const bairro = texto(req.body, 'bairro');
-    const endereco = texto(req.body, 'endereco');
+    const endereco = texto(req.body, 'endereco', { obrigatorio: false });
+    const consentimentoVersao = texto(req.body, 'consentimento_versao');
+    const local = localizacao(req.body);
 
-    const ia = await triar({ fotoBuffer: req.file.buffer, mimeType, descricao });
+    const t = await triar({ fotoBuffer: req.file.buffer, mimeType, descricao });
+    if (t.foto_valida === false) {
+      throw httpErro(422, 'Esta foto não parece mostrar um problema na rua. Tire outra foto do local.', 'foto_invalida');
+    }
+    const ia = { tipo: t.tipo, prioridade: t.prioridade, justificativa: t.justificativa, modo: t.modo, confianca: t.confianca };
     const foto = `data:${mimeType};base64,${req.file.buffer.toString('base64')}`;
-    const criada = await criarOcorrencia({ foto, descricao, bairro, endereco, ia });
-    res.status(201).json(criada);
+    const r = await registrarOcorrencia({ foto, descricao, bairro, endereco, localizacao: local, ia, consentimentoVersao });
+    res.status(r.confirmacao ? 200 : 201).json(r);
   });
 
   r.get('/protocolos/:protocolo', (req, res) => {
     const p = String(req.params.protocolo || '').trim().toUpperCase();
     const o = /^ZEL-[A-Z0-9]{8}$/.test(p) ? buscarPorProtocolo(p) : null;
     if (!o) throw httpErro(404, 'Protocolo não encontrado.');
-    res.json({ protocolo: o.protocolo, status: o.status, atualizada_em: o.atualizada_em });
+    // Sem triagem, contrato, foto nem localização.
+    res.json({
+      protocolo: o.protocolo,
+      status: o.status,
+      criada_em: o.criada_em,
+      atualizada_em: o.atualizada_em,
+      historico: o.historico,
+      confirmacoes: o.confirmacoes,
+    });
   });
 
   // Tela do fiscal

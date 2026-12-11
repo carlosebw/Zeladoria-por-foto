@@ -51,11 +51,12 @@ export function agruparPorEmpresa(contratos) {
     .sort((a, b) => porFim(a.contratos[0], b.contratos[0]) || a.nome.localeCompare(b.nome, 'pt-BR'));
 }
 
+// `categoria` null = todas as categorias.
 export function contratosDaCategoria(categoria, hoje = hojeBrasilia()) {
-  const lista = contratosVigentes(hoje).filter((c) => c.categoria === categoria);
+  const lista = contratosVigentes(hoje).filter((c) => !categoria || c.categoria === categoria);
   return {
     data_recorte: lerFixture().meta.data_recorte,
-    categoria,
+    categoria: categoria || null,
     total: lista.length,
     por_empresa: agruparPorEmpresa(lista),
   };

@@ -25,7 +25,8 @@ export function criarApp() {
     if (err.type === 'entity.too.large') return res.status(413).json({ erro: 'Corpo da requisição grande demais.' });
     const status = err.status && err.status >= 400 && err.status < 600 ? err.status : 500;
     if (status >= 500) console.error(err);
-    res.status(status).json({ erro: status >= 500 ? 'Erro interno no servidor.' : err.message });
+    if (status >= 500) return res.status(status).json({ erro: 'Erro interno no servidor.' });
+    res.status(status).json(err.codigo ? { erro: err.message, codigo: err.codigo } : { erro: err.message });
   });
 
   return app;
