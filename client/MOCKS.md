@@ -27,6 +27,7 @@ O mock guarda tudo no navegador. Por isso o celular e o notebook não compartilh
 - `selfie`, `festa`, `comida`, `gato`, `cachorro` ou `churrasco`: a foto é recusada.
 - Mesmo tipo, mesmo bairro (ou até 150 m pelo GPS) e ainda aberta nos últimos 7 dias: vira confirmação do protocolo que já existe.
 - Para voltar ao estado inicial: botão "Reiniciar demonstração" no rodapé da Gestão.
+- Login da Gestão (`/gestao/entrar`): no modo demonstração, o usuário `admin` entra com qualquer senha. Com o back, vale a senha criada por `npm run criar-admin` em `server/`.
 
 ## Teste automático
 Dentro de `client/`, rode `npm run teste`. O script confere contratos, radar, criação, deduplicação, validações, mudança de status, a resposta pública do protocolo e a consulta ao vivo (precisa de internet).

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../../api/index.js';
+import { EVENTO_SESSAO_ENCERRADA } from '../../api/sessao.js';
 import { LIMITACOES_PADRAO, PREFEITURA, USE_MOCKS } from '../../constants.js';
 import { FaixaDemo, Icone, Logo, useMeta } from '../../components/ui.jsx';
 import { fmtData } from '../../utils.js';
@@ -25,7 +26,27 @@ export default function GestaoLayout() {
   const meta = useMeta();
   const agora = useRelogio();
   const navigate = useNavigate();
+  const location = useLocation();
   const [aoVivo, setAoVivo] = useState(null); // null | 'buscando' | resultado
+  const [encerrada, setEncerrada] = useState(false);
+  const sessao = api.sessaoAtual();
+
+  // O back recusou o token (vencido ou o back reiniciou). O realApi já apagou a sessão;
+  // aqui só marcamos o motivo, e a proteção abaixo leva para o login com o aviso.
+  useEffect(() => {
+    const aoEncerrar = () => setEncerrada(true);
+    window.addEventListener(EVENTO_SESSAO_ENCERRADA, aoEncerrar);
+    return () => window.removeEventListener(EVENTO_SESSAO_ENCERRADA, aoEncerrar);
+  }, []);
+
+  if (!sessao) {
+    return <Navigate to="/gestao/entrar" replace state={{ de: location.pathname, motivo: encerrada ? 'sessao' : undefined }} />;
+  }
+
+  function sair() {
+    api.sair();
+    navigate('/gestao/entrar', { replace: true });
+  }
 
   async function consultarPncp() {
     setAoVivo('buscando');
@@ -89,6 +110,14 @@ export default function GestaoLayout() {
                   : aoVivo.erro}
               </span>
             )}
+          </div>
+          <div className="gestao-sessao">
+            <span className="dica">
+              <Icone nome="usuarios" tamanho={16} /> {sessao.usuario}
+            </span>
+            <button type="button" className="btn btn-secundario btn-pequeno" onClick={sair}>
+              Sair
+            </button>
           </div>
         </header>
 

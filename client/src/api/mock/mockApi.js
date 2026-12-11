@@ -10,6 +10,7 @@ import {
   fotoExemplo,
 } from './mockData.js';
 import { CATEGORIAS, LIMITACOES_PADRAO, STATUS, PRIORIDADES } from '../../constants.js';
+import { apagarSessao, guardarSessao, lerSessao } from '../sessao.js';
 import {
   agoraISO,
   diasParaVencer,
@@ -247,8 +248,10 @@ export async function consultarPncpAoVivo() {
 // ---------------- Cidadão ----------------
 
 // `foto` chega já preparada pela tela: { blob, dataUrl }, reduzida e sem EXIF.
-export async function criarOcorrencia({ foto, descricao, bairro, endereco, localizacao, consentimentoVersao }) {
+export async function criarOcorrencia({ foto, descricao, bairro, endereco, localizacao, consentimentoVersao, site = '' }) {
   await esperar(500);
+  // Isca preenchida (robô): finge que deu certo e não grava nada, como o back.
+  if (site.trim()) return { id: 0, protocolo: protocoloNovo(), confirmacao: false };
   if (!foto?.dataUrl) throw new Error('Tire ou escolha uma foto do problema.');
   if (!descricao?.trim()) throw new Error('Descreva o problema em poucas palavras.');
   if (!bairro?.trim()) throw new Error('Informe o bairro.');
@@ -315,6 +318,24 @@ export async function consultarProtocolo(protocolo) {
     confirmacoes: o.confirmacoes,
   };
 }
+
+// ---------------- Login da Gestão ----------------
+
+// Modo demonstração: aceita o usuário admin com qualquer senha.
+export async function entrar({ usuario, senha }) {
+  await esperar(250);
+  if ((usuario || '').trim() !== 'admin' || !senha) {
+    const e = new Error('Usuário ou senha inválidos.');
+    e.codigo = 'login_invalido';
+    throw e;
+  }
+  const expira_em = new Date(Date.now() + 8 * 3600 * 1000).toISOString();
+  guardarSessao({ token: 'token-do-modo-demonstracao', usuario: 'admin', expira_em });
+  return { usuario: 'admin', expira_em };
+}
+
+export const sair = () => apagarSessao();
+export const sessaoAtual = () => lerSessao();
 
 // ---------------- Gestão ----------------
 

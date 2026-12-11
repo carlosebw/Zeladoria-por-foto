@@ -9,6 +9,7 @@ import Ocorrencias from './pages/gestao/Ocorrencias.jsx';
 import OcorrenciaDetalhe from './pages/gestao/OcorrenciaDetalhe.jsx';
 import Contratos from './pages/gestao/Contratos.jsx';
 import Radar from './pages/gestao/Radar.jsx';
+import Entrar from './pages/gestao/Entrar.jsx';
 
 export default function App() {
   return (
@@ -21,7 +22,8 @@ export default function App() {
         <Route path="/protocolo/:codigo" element={<Acompanhar />} />
       </Route>
 
-      {/* Olho Vivo Gestão (notebook) */}
+      {/* Olho Vivo Gestão (notebook). O layout manda para /gestao/entrar quem não fez login. */}
+      <Route path="/gestao/entrar" element={<Entrar />} />
       <Route path="/gestao" element={<GestaoLayout />}>
         <Route index element={<Painel />} />
         <Route path="ocorrencias" element={<Ocorrencias />} />

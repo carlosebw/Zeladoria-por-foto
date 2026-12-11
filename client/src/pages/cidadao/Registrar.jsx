@@ -19,6 +19,7 @@ export default function Registrar() {
   const [erro, setErro] = useState('');
   const [resultado, setResultado] = useState(null);
   const [ouvindo, setOuvindo] = useState(false);
+  const [site, setSite] = useState(''); // isca anti-spam: pessoa não vê nem preenche
   const inputFoto = useRef(null);
   const reconhecimento = useRef(null);
 
@@ -91,10 +92,14 @@ export default function Registrar() {
         endereco,
         localizacao: local.estado === 'ok' ? local.valor : null,
         consentimentoVersao: CONSENTIMENTO_VERSAO,
+        site,
       });
       setResultado(r);
     } catch (err) {
-      setErro(err.message);
+      // 429 limite_envios e 422 foto_invalida: a mensagem do back já explica o que fazer.
+      // O formulário fica preenchido para a pessoa tentar de novo depois.
+      if (err.codigo === 'limite_envios') setErro(err.message || 'Muitos envios em pouco tempo. Tente de novo em alguns minutos.');
+      else setErro(err.message || 'Não foi possível enviar. Tente de novo.');
     } finally {
       setEnviando(false);
     }
@@ -193,6 +198,14 @@ export default function Registrar() {
           </button>
         )}
         {local.estado === 'erro' && <span className="dica">{local.msg}</span>}
+      </div>
+
+      {/* Isca anti-spam: fora da tela, fora do Tab e escondida do leitor de tela. Só robô preenche. */}
+      <div className="isca" aria-hidden="true">
+        <label>
+          Site
+          <input name="site" type="text" tabIndex={-1} autoComplete="off" value={site} onChange={(e) => setSite(e.target.value)} />
+        </label>
       </div>
 
       <label className="aceite">
