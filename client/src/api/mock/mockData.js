@@ -1,118 +1,171 @@
 // ============================================================
-// DADOS MOCKADOS. Nada aqui é real. Veja client/MOCKS.md.
-// Todo item que imita dado do PNCP leva `mock: true` e aparece
-// na tela com a etiqueta "dado de exemplo".
+// DADOS DO MODO DEMONSTRAÇÃO. Veja client/MOCKS.md.
+// - Contratos: REAIS, tirados do PNCP por scripts/gerar-fixture-pncp.ps1.
+// - Ocorrências, fotos e classificação: de exemplo.
 // ============================================================
+import FIXTURE from './contratos_joinville_2026.json';
 
-// MOCK-1: municípios de SC. Os nomes e códigos IBGE são reais, mas a lista é parcial.
-// Real: GET /api/ibge/ufs/SC/municipios (back, que consulta a API do IBGE).
-export const MUNICIPIOS_MOCK = {
-  SC: [
-    { ibge: '4201406', nome: 'Araranguá' },
-    { ibge: '4202404', nome: 'Blumenau' },
-    { ibge: '4205407', nome: 'Florianópolis' },
-    { ibge: '4209102', nome: 'Joinville' },
-  ],
-};
+export const FIXTURE_CONTRATOS = FIXTURE;
 
-// MOCK-2: municípios que aparecem no seletor do painel (os dois da demo).
-export const MUNICIPIOS_PAINEL_MOCK = [
-  { ibge: '4205407', nome: 'Florianópolis' },
-  { ibge: '4201406', nome: 'Araranguá' },
+// MOCK-1: classificação por regras de palavras na descrição. Real: IA no back.
+// A ordem importa: a primeira regra que casar vence.
+export const REGRAS_TRIAGEM = [
+  {
+    categoria: 'drenagem',
+    re: /boca de lobo|bueiro|alag|enchent|drenag|galeria|agua parada|escoamento|esgoto pluvial/,
+    prioridade: 'media',
+    justificativa: 'Problema na rede de drenagem: pode causar alagamento quando chover.',
+  },
+  {
+    categoria: 'iluminacao',
+    re: /poste|lampada|luminaria|iluminacao|apagad|escuro|sem luz/,
+    prioridade: 'media',
+    justificativa: 'Falha de iluminação pública reduz a segurança à noite.',
+  },
+  {
+    categoria: 'calcada',
+    re: /calcada|passeio|meio.?fio/,
+    prioridade: 'baixa',
+    justificativa: 'Calçada danificada dificulta a passagem de pedestres.',
+  },
+  {
+    categoria: 'buraco',
+    re: /buraco|asfalto|cratera|lajota|paralelep|calcamento|pavimento|afundad/,
+    prioridade: 'media',
+    justificativa: 'Dano no calçamento da via pode causar acidentes e piora com o tempo.',
+  },
+  {
+    categoria: 'poda',
+    re: /arvore|galho|poda|mato|rocada|vegetacao|capim/,
+    prioridade: 'baixa',
+    justificativa: 'Vegetação sem manutenção atrapalha a via ou a visibilidade.',
+  },
+  {
+    categoria: 'lixo',
+    re: /lixo|entulho|residuo|descarte|sujeira/,
+    prioridade: 'baixa',
+    justificativa: 'Descarte irregular atrai pragas e suja o espaço público.',
+  },
 ];
 
-// MOCK-3: contratações. Só Araranguá/iluminação tem registro, para reproduzir o caso da demo.
-// Os textos e links são de exemplo. Real: tabela `contratacao` preenchida pela coleta do PNCP.
-export const CONTRATACOES_MOCK = {
-  '4201406:iluminacao': {
-    situacao: 'licitacao_em_andamento',
-    tipo: 'licitacao',
-    objeto: '[EXEMPLO] Aquisição de luminárias públicas LED para a rede de iluminação pública',
-    trechoCasado: 'luminárias públicas LED',
-    link: 'https://pncp.gov.br/app/editais',
-    consultadoEm: '2025-01-01T12:00:00.000Z',
-    mock: true,
-  },
-};
+// Palavras que sobem a prioridade para alta (risco à segurança, alagamento ou via bloqueada).
+export const PALAVRAS_RISCO = /risco|perigo|acidente|bloque|interdit|crianca|escola|hospital|fiacao|caindo|caiu|invadindo|alagando|idoso|cadeirante/;
 
-// MOCK-4: fotos de exemplo geradas como SVG. Real: fotos de /seed/fotos, borradas pelo back.
-function placeholderFoto(rotulo, cor) {
+// Palavras que fazem o mock recusar a foto. Real: decisão da IA (foto não é problema urbano).
+export const PALAVRAS_FOTO_INVALIDA = /selfie|festa|comida|gato|cachorro|churrasco/;
+
+// MOCK-2: fotos de exemplo geradas em SVG. Real: foto enviada pelo cidadão.
+const COR = {
+  drenagem: '#1E5A8A',
+  buraco: '#6B4F2E',
+  calcada: '#7A6455',
+  poda: '#2F6B4A',
+  iluminacao: '#3B4A6B',
+  lixo: '#5A6B2F',
+  outros: '#64748B',
+};
+export function fotoExemplo(categoria, rotulo) {
   const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480">` +
-    `<rect width="100%" height="100%" fill="${cor}"/>` +
-    `<text x="50%" y="46%" font-family="sans-serif" font-size="28" fill="#fff" text-anchor="middle">FOTO DE EXEMPLO</text>` +
-    `<text x="50%" y="56%" font-family="sans-serif" font-size="22" fill="#fff" text-anchor="middle">${rotulo}</text>` +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420">` +
+    `<rect width="100%" height="100%" fill="${COR[categoria] || COR.outros}"/>` +
+    `<text x="50%" y="45%" font-family="sans-serif" font-size="26" fill="#fff" text-anchor="middle">FOTO DE EXEMPLO</text>` +
+    `<text x="50%" y="56%" font-family="sans-serif" font-size="20" fill="#fff" text-anchor="middle">${rotulo}</text>` +
     `</svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
 
-const COR = {
-  iluminacao: '#5b6b8a',
-  buraco: '#7a5c3e',
-  lixo: '#5f7a4a',
-  poda: '#3f7a5f',
-  calcada: '#8a6b5b',
-  outros: '#666666',
-};
-
-const diasAtras = (d) => new Date(Date.now() - d * 86400000).toISOString();
-
-function mk(id, ibge, descricao, cat, prio, status, dias, extra = {}) {
-  const pendente = extra.pendente === true;
-  return {
-    id,
-    protocolo: `ZEL-EXEMPLO${String(id).padStart(2, '0')}`,
-    municipioIbge: ibge,
-    descricao,
-    fotoUrl: placeholderFoto(cat, COR[cat]),
-    status,
-    criadaEm: diasAtras(dias),
-    atualizadaEm: diasAtras(dias),
-    triagemPendente: pendente,
-    triagem: {
-      categoriaIa: pendente ? 'outros' : cat,
-      prioridadeIa: pendente ? 'media' : prio,
-      justificativaIa: pendente
-        ? 'Triagem pendente: resposta da IA inválida. Análise manual necessária.'
-        : extra.justificativa || 'Justificativa de exemplo da IA.',
-      categoriaFinal: null,
-      prioridadeFinal: null,
-      modo: 'simulado',
-      revisada: false,
-    },
-  };
-}
-
-// MOCK-5: ocorrências iniciais. Real: tabelas `ocorrencia` e `triagem`, criadas pelo fluxo do cidadão e pelo seed.
-export function OCORRENCIAS_SEED() {
-  const F = '4205407';
-  const A = '4201406';
-  return [
-    mk(1, F, 'Buraco grande na rua, carros desviam para a contramão.', 'buraco', 'alta', 'recebida', 1, { justificativa: 'Buraco profundo em via com tráfego, risco de acidente.' }),
-    mk(2, F, 'Asfalto afundado perto da escola.', 'buraco', 'alta', 'em_analise', 3, { justificativa: 'Afundamento perto de escola aumenta o risco.' }),
-    mk(3, F, 'Buraco pequeno na esquina.', 'buraco', 'media', 'recebida', 5, { justificativa: 'Buraco raso, sem risco imediato.' }),
-    mk(4, F, 'Lixo acumulado na calçada há uma semana.', 'lixo', 'media', 'recebida', 6, { justificativa: 'Acúmulo de lixo atrai pragas, sem bloqueio de via.' }),
-    mk(5, F, 'Entulho jogado no terreno baldio.', 'lixo', 'baixa', 'encaminhada', 9, { justificativa: 'Descarte irregular sem risco imediato.' }),
-    mk(6, F, 'Galho grande ameaça cair na fiação.', 'poda', 'alta', 'recebida', 2, { justificativa: 'Galho próximo da fiação pode causar queda de energia.' }),
-    mk(7, F, 'Foto sem descrição clara.', 'outros', 'media', 'recebida', 0, { pendente: true }),
-    mk(8, A, 'Poste apagado na rua principal do bairro.', 'iluminacao', 'alta', 'recebida', 1, { justificativa: 'Poste apagado em via principal prejudica a segurança à noite.' }),
-    mk(9, A, 'Duas lâmpadas queimadas na praça.', 'iluminacao', 'media', 'em_analise', 4, { justificativa: 'Iluminação parcial na praça, uso noturno reduzido.' }),
-    mk(10, A, 'Calçada quebrada em frente ao posto de saúde.', 'calcada', 'media', 'recebida', 7, { justificativa: 'Calçada quebrada dificulta acesso de idosos e cadeirantes.' }),
-  ];
-}
-
-// MOCK-6: regras da triagem simulada. Real: provedor de visão no back (ou triagem fixa do modo simulado).
-export const REGRAS_TRIAGEM_MOCK = [
-  { re: /poste|luz|lampada|luminaria|escuro|apagad/, categoria: 'iluminacao', prioridade: 'alta', justificativa: 'Falha de iluminação pública afeta a segurança à noite.' },
-  { re: /buraco|asfalto|cratera|via afundada/, categoria: 'buraco', prioridade: 'alta', justificativa: 'Buraco em via pública pode causar acidentes.' },
-  { re: /lixo|entulho|sujeira|residuo/, categoria: 'lixo', prioridade: 'media', justificativa: 'Acúmulo de lixo atrai pragas e prejudica a limpeza urbana.' },
-  { re: /arvore|galho|poda|mato/, categoria: 'poda', prioridade: 'media', justificativa: 'Vegetação fora de controle pode atrapalhar a via ou a fiação.' },
-  { re: /calcada|passeio/, categoria: 'calcada', prioridade: 'baixa', justificativa: 'Calçada danificada dificulta a circulação de pedestres.' },
+// MOCK-3: ocorrências iniciais (de exemplo). Real: data/ocorrencias.json no back.
+// `diasAtras` e os passos do histórico são convertidos em datas reais ao criar o estado.
+export const OCORRENCIAS_SEED = [
+  {
+    id: 1,
+    protocolo: 'ZEL-EXEMPLO1',
+    diasAtras: 2,
+    descricao: 'Boca de lobo entupida, a água está invadindo a calçada quando chove.',
+    bairro: 'Iririú',
+    endereco: 'Em frente ao ponto de ônibus',
+    status: 'em_analise',
+    passos: [['recebida', 2], ['em_analise', 1]],
+    confirmacoes: 3,
+    ia: { tipo: 'drenagem', prioridade: 'alta', justificativa: 'Boca de lobo obstruída com risco de alagamento.', modo: 'regra', confianca: 0.86 },
+  },
+  {
+    id: 2,
+    protocolo: 'ZEL-EXEMPLO2',
+    diasAtras: 4,
+    descricao: 'Lajotas soltas no meio da rua, carros desviando.',
+    bairro: 'Costa e Silva',
+    endereco: 'Perto da escola',
+    status: 'recebida',
+    passos: [['recebida', 4]],
+    confirmacoes: 1,
+    ia: { tipo: 'buraco', prioridade: 'alta', justificativa: 'Calçamento solto em via com tráfego, perto de escola.', modo: 'regra', confianca: 0.84 },
+  },
+  {
+    id: 3,
+    protocolo: 'ZEL-EXEMPLO3',
+    diasAtras: 1,
+    descricao: 'Poste apagado na esquina, rua muito escura à noite.',
+    bairro: 'Aventureiro',
+    endereco: 'Esquina com a praça',
+    status: 'recebida',
+    passos: [['recebida', 1]],
+    confirmacoes: 0,
+    ia: { tipo: 'iluminacao', prioridade: 'media', justificativa: 'Falha de iluminação pública reduz a segurança à noite.', modo: 'regra', confianca: 0.78 },
+  },
+  {
+    id: 4,
+    protocolo: 'ZEL-EXEMPLO4',
+    diasAtras: 6,
+    descricao: 'Mato alto na margem da via, cobrindo a placa de pare.',
+    bairro: 'Floresta',
+    endereco: 'Margem da avenida',
+    status: 'encaminhada',
+    passos: [['recebida', 6], ['em_analise', 5], ['encaminhada', 4]],
+    confirmacoes: 2,
+    tipo: 'poda',
+    prioridade: 'media',
+    contrato_id: '83169623000110-2-000138/2026',
+    status_contrato: 'encontrado',
+    ia: { tipo: 'poda', prioridade: 'baixa', justificativa: 'Vegetação sem manutenção atrapalha a via ou a visibilidade.', modo: 'regra', confianca: 0.72 },
+  },
+  {
+    id: 5,
+    protocolo: 'ZEL-EXEMPLO5',
+    diasAtras: 3,
+    descricao: 'Calçada quebrada, idosos tropeçando.',
+    bairro: 'Centro',
+    endereco: 'Em frente à farmácia',
+    status: 'recebida',
+    passos: [['recebida', 3]],
+    confirmacoes: 0,
+    ia: { tipo: 'calcada', prioridade: 'alta', justificativa: 'Calçada danificada com risco de queda para idosos.', modo: 'regra', confianca: 0.81 },
+  },
+  {
+    id: 6,
+    protocolo: 'ZEL-EXEMPLO6',
+    diasAtras: 10,
+    descricao: 'Entulho descartado na beira da rua.',
+    bairro: 'Itaum',
+    endereco: 'Terreno ao lado do mercado',
+    status: 'resolvida',
+    passos: [['recebida', 10], ['em_analise', 9], ['encaminhada', 8], ['resolvida', 5]],
+    confirmacoes: 0,
+    tipo: 'lixo',
+    prioridade: 'baixa',
+    status_contrato: 'nao_encontrado_no_pncp',
+    ia: { tipo: 'lixo', prioridade: 'baixa', justificativa: 'Descarte irregular atrai pragas e suja o espaço público.', modo: 'regra', confianca: 0.74 },
+  },
+  {
+    id: 7,
+    protocolo: 'ZEL-EXEMPLO7',
+    diasAtras: 0,
+    descricao: 'Tem alguma coisa estranha na rua.',
+    bairro: 'Glória',
+    endereco: '',
+    status: 'recebida',
+    passos: [['recebida', 0]],
+    confirmacoes: 0,
+    ia: { tipo: 'outros', prioridade: 'media', justificativa: 'A descrição não permite identificar o tipo de problema com segurança.', modo: 'regra', confianca: 0.3 },
+  },
 ];
-// Palavras que fazem o mock devolver foto_valida = false. Real: decisão da IA.
-export const PALAVRAS_FOTO_INVALIDA_MOCK = /selfie|festa|comida|gato|cachorro|churrasco/;
-// Palavra que faz o mock devolver "triagem pendente". Real: JSON inválido ou erro da IA.
-export const PALAVRA_PENDENTE_MOCK = /pendente/;
-
-// MOCK-7: senha do painel no modo mock. Real: senha do .env do back (questão aberta 1).
-export const SENHA_PAINEL_MOCK = 'demo';

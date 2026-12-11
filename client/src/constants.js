@@ -1,15 +1,21 @@
 export const USE_MOCKS = import.meta.env.VITE_USE_MOCKS !== 'false';
 
+export const PREFEITURA = 'Prefeitura de Joinville';
+export const MUNICIPIO = 'Joinville';
+
+// Valores fixos do formato de troca (ETAPAS.md, seção 4).
 export const CATEGORIAS = {
-  iluminacao: 'Iluminação',
-  buraco: 'Buraco',
-  lixo: 'Lixo',
-  poda: 'Poda',
+  drenagem: 'Drenagem',
+  buraco: 'Buraco e calçamento',
   calcada: 'Calçada',
+  poda: 'Poda e roçada',
+  iluminacao: 'Iluminação',
+  lixo: 'Lixo e entulho',
   outros: 'Outros',
 };
 
 export const PRIORIDADES = { alta: 'Alta', media: 'Média', baixa: 'Baixa' };
+export const PESO_PRIORIDADE = { alta: 0, media: 1, baixa: 2 };
 
 export const STATUS = {
   recebida: 'Recebida',
@@ -19,19 +25,23 @@ export const STATUS = {
 };
 export const STATUS_ORDEM = ['recebida', 'em_analise', 'encaminhada', 'resolvida'];
 
-export const SITUACOES = {
-  contrato_vigente: 'Contrato vigente',
-  licitacao_em_andamento: 'Licitação em andamento',
-  sem_contratacao: 'Sem contratação publicada',
+export const SITUACOES_CONTRATO = {
+  vigente: 'Vigente',
+  vence_90d: 'Vence em 90 dias',
+  vencido: 'Vencido',
+  sem_contrato: 'Sem contrato no PNCP',
 };
 
-// Limite de "muitas ocorrências" para destacar lacuna (R4.4). O valor real vem do back (resumo.limite).
-export const LIMITE_LACUNA_PADRAO = 3;
+// Abaixo deste valor, a classificação vai para revisão humana (governança: acurácia).
+export const CONFIANCA_MINIMA = 0.6;
 
-// Texto exigido pelo pedido (R4.6). Manter idêntico.
-export const LIMITACAO =
-  'Nem todo município publica suas contratações no PNCP e a relação categoria x contrato é feita por palavras-chave, portanto aproximada.';
+// Versão do texto de consentimento mostrado ao cidadão (governança: consentimento versionado).
+export const CONSENTIMENTO_VERSAO = 'v1-2026-12-11';
+export const CONSENTIMENTO_TEXTO =
+  'Confirmo que a foto mostra só o problema na rua, sem rostos, placas ou dados pessoais. Sei que a localização e os metadados da foto não são publicados.';
 
-export const UFS = [
-  'AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO',
+export const LIMITACOES_PADRAO = [
+  'Só contratos publicados no PNCP no recorte. Contratos antigos podem não estar no PNCP.',
+  'A relação entre tipo de problema e contrato é feita por palavras-chave, portanto aproximada.',
+  'O PNCP não informa a regional de cada contrato.',
 ];
