@@ -15,6 +15,12 @@ export function contratosVigentes(hoje = hojeBrasilia()) {
     .filter((c) => Number.isFinite(c.dias_para_vencer) && c.dias_para_vencer >= 0);
 }
 
+let ids = null;
+export function contratoExiste(idPncp) {
+  if (!ids) ids = new Set(lerFixture().contratos.map((c) => c.id_pncp));
+  return ids.has(idPncp);
+}
+
 const porFim = (a, b) =>
   a.vigencia_fim.localeCompare(b.vigencia_fim) || a.id_pncp.localeCompare(b.id_pncp);
 

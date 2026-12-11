@@ -1,0 +1,38 @@
+// Classificação por palavras da descrição. Usada quando a IA não está disponível.
+// As regras são decisão do time e aproximadas.
+
+const semAcento = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+// A primeira que casar vence. "calcada" vem antes de "buraco" para
+// "buraco na calçada" cair em calçada, e não em calçamento de via.
+const TIPOS = [
+  ['drenagem', /\b(boca de lobo|bocas de lobo|bueiro|alaga)/],
+  ['iluminacao', /\b(poste|lampada|escur)/],
+  ['calcada', /\bcalcada/],
+  ['buraco', /\b(buraco|asfalto|lajota|calcamento)/],
+  ['lixo', /\b(lixo|entulho)/],
+  ['poda', /\b(galho|arvore|mato\b|rocada)/],
+];
+
+// Regra de prioridade do README: alta = risco à segurança, alagamento ou via bloqueada.
+const ALTA = /\b(alaga|fio|risco|acidente|perigo|bloque|interdit|cratera)/;
+const BAIXA = /\b(pichac|estetic)/;
+
+export function triarPorRegra(descricao) {
+  const texto = semAcento(descricao);
+  const achado = TIPOS.find(([, re]) => re.test(texto));
+  const tipo = achado ? achado[0] : 'outros';
+  let prioridade = 'media';
+  let justificativa = 'Classificado por regra a partir das palavras da descrição.';
+  if (ALTA.test(texto)) {
+    prioridade = 'alta';
+    justificativa = 'Classificado por regra: a descrição indica risco, alagamento ou via bloqueada.';
+  } else if (BAIXA.test(texto)) {
+    prioridade = 'baixa';
+    justificativa = 'Classificado por regra: a descrição indica problema estético.';
+  }
+  if (tipo === 'outros') {
+    justificativa = 'Classificado por regra: a descrição não indica um tipo conhecido.';
+  }
+  return { tipo, prioridade, justificativa, modo: 'regra' };
+}

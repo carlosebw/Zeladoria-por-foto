@@ -21,6 +21,18 @@ export function diasEntre(de, ate) {
   return Math.round((diaUtc(ate) - diaUtc(de)) / DIA_MS);
 }
 
+// Data e hora atuais em Brasília, ISO com fuso. Ex.: 2026-12-11T14:30:00-03:00
+export function agoraIsoBrasilia(agora = new Date()) {
+  const partes = new Intl.DateTimeFormat('en-CA', {
+    timeZone: FUSO, year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+    timeZoneName: 'longOffset',
+  }).formatToParts(agora);
+  const p = Object.fromEntries(partes.map((x) => [x.type, x.value]));
+  const fuso = p.timeZoneName.replace('GMT', '') || '+00:00';
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}${fuso}`;
+}
+
 export function situacaoPorDias(dias) {
   if (dias < 0) return 'vencido';
   if (dias <= LIMITE_DIAS) return 'vence_90d';
