@@ -95,7 +95,7 @@ test('ocorrência gravada no formato da seção 4', async () => {
   assert.deepEqual(o.ia, {
     tipo: 'drenagem', prioridade: 'alta',
     justificativa: 'Classificado por regra: a descrição indica risco, alagamento ou via bloqueada.',
-    modo: 'regra', confianca: 0.5,
+    modo: 'regra', confianca: 0.5, resumo: 'Rua alagada depois da chuva, carros parados',
   });
   assert.deepEqual([o.tipo, o.prioridade, o.contrato_id, o.status_contrato, o.confirmacoes], [null, null, null, null, 0]);
   assert.deepEqual(o.historico, [{ status: 'recebida', em: o.criada_em }]);
@@ -238,7 +238,7 @@ test('foto_valida false da IA devolve 422 foto_invalida e não grava nada', asyn
   globalThis.fetch = (url, opcoes) => (String(url).includes('generativelanguage')
     ? Promise.resolve(new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify({
       tipo: 'outros', prioridade: 'baixa', justificativa: 'A foto mostra um prato de comida, não um problema urbano.',
-      confianca: 0.95, foto_valida: false,
+      confianca: 0.95, foto_valida: false, resumo: 'Foto de prato de comida, sem problema urbano',
     }) }] } }] }), { status: 200, headers: { 'Content-Type': 'application/json' } }))
     : fetchReal(url, opcoes));
   try {

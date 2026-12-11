@@ -93,6 +93,9 @@ export function reiniciarDemo() {
 
 // ---------------- Classificação (simula a IA) ----------------
 
+// Como no back em modo regra: os primeiros 80 caracteres da descrição.
+const resumoDe = (d) => (d || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+
 function classificar(descricao) {
   const texto = semAcento(descricao);
   if (PALAVRAS_FOTO_INVALIDA.test(texto)) return { valida: false };
@@ -107,6 +110,7 @@ function classificar(descricao) {
         justificativa: 'A descrição não permite identificar o tipo de problema com segurança.',
         modo: 'regra',
         confianca: 0.3,
+        resumo: resumoDe(descricao),
       },
     };
   }
@@ -118,6 +122,7 @@ function classificar(descricao) {
       justificativa: risco ? `${regra.justificativa} Há sinal de risco na descrição.` : regra.justificativa,
       modo: 'regra',
       confianca: risco ? 0.86 : 0.74,
+      resumo: resumoDe(descricao),
     },
   };
 }

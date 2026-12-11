@@ -29,7 +29,10 @@ export async function triar({ fotoBuffer, mimeType, descricao, prefeitura = 'sua
     const r = validarTriagem(texto);
     if (!r.valida) throw new Error(`resposta inválida: ${r.motivo}`);
     const t = r.triagem;
-    return { tipo: t.tipo, prioridade: t.prioridade, justificativa: t.justificativa, modo: 'ia', confianca: t.confianca, foto_valida: t.foto_valida };
+    return {
+      tipo: t.tipo, prioridade: t.prioridade, justificativa: t.justificativa, modo: 'ia',
+      confianca: t.confianca, foto_valida: t.foto_valida, resumo: t.resumo,
+    };
   } catch (e) {
     console.warn(`[ia] usando regra: ${e.message}`);
     return triarPorRegra(descricao);

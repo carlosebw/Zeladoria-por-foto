@@ -35,5 +35,7 @@ export function triarPorRegra(descricao) {
   if (tipo === 'outros') {
     justificativa = 'Classificado por regra: a descrição não indica um tipo conhecido.';
   }
-  return { tipo, prioridade, justificativa, modo: 'regra', confianca: CONFIANCA_REGRA, foto_valida: true };
+  // Sem IA, o resumo são os primeiros 80 caracteres da descrição do cidadão.
+  const resumo = (descricao || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  return { tipo, prioridade, justificativa, modo: 'regra', confianca: CONFIANCA_REGRA, foto_valida: true, resumo };
 }

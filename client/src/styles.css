@@ -185,6 +185,8 @@ textarea { resize: vertical; }
 .gestao-cabecalho .dica { text-transform: none; }
 .gestao-orgao { color: var(--marinho); font-size: 1.02rem; }
 .gestao-sessao { display: flex; align-items: center; gap: 10px; }
+.ocorrencia-titulo { display: flex; flex-direction: column; gap: 2px; min-width: 220px; max-width: 360px; }
+.ocorrencia-titulo strong { color: var(--marinho); font-weight: 600; line-height: 1.3; }
 .gestao-prefeitura { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .seletor-prefeitura select { padding: 4px 8px; font-size: 0.85rem; width: auto; }
 .oculto-visual { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

@@ -1,6 +1,17 @@
 import { CATEGORIAS, PRIORIDADES } from '../dominio.js';
 
 export const MAX_JUSTIFICATIVA = 200;
+export const MAX_RESUMO = 80;
+
+// Título de até 80 caracteres. Se a IA passar do limite, corta na última palavra inteira
+// (com reticências) em vez de descartar a classificação inteira.
+export function cortarResumo(texto) {
+  const t = (texto || '').replace(/\s+/g, ' ').trim();
+  if (t.length <= MAX_RESUMO) return t;
+  const corte = t.slice(0, MAX_RESUMO - 1);
+  const espaco = corte.lastIndexOf(' ');
+  return `${(espaco > 40 ? corte.slice(0, espaco) : corte).replace(/[\s,.;:–-]+$/, '')}…`;
+}
 
 // Confere a resposta da IA. Devolve { valida, triagem } ou { valida: false, motivo }.
 export function validarTriagem(bruto) {
@@ -22,6 +33,8 @@ export function validarTriagem(bruto) {
     return { valida: false, motivo: 'confianca fora de 0 a 1' };
   }
   if (typeof obj.foto_valida !== 'boolean') return { valida: false, motivo: 'foto_valida não é booleano' };
+  const resumo = typeof obj.resumo === 'string' ? cortarResumo(obj.resumo) : '';
+  if (!resumo) return { valida: false, motivo: 'resumo vazio' };
   return {
     valida: true,
     triagem: {
@@ -30,6 +43,7 @@ export function validarTriagem(bruto) {
       justificativa,
       confianca: Math.round(obj.confianca * 100) / 100,
       foto_valida: obj.foto_valida,
+      resumo,
     },
   };
 }

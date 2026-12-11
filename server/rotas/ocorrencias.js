@@ -164,7 +164,9 @@ export function rotasOcorrencias({ gestao, limiteEnvios = LIMITE_ENVIOS }) {
     if (t.foto_valida === false) {
       throw httpErro(422, 'Esta foto não parece mostrar um problema na rua. Tire outra foto do local.', 'foto_invalida');
     }
-    const ia = { tipo: t.tipo, prioridade: t.prioridade, justificativa: t.justificativa, modo: t.modo, confianca: t.confianca };
+    const ia = {
+      tipo: t.tipo, prioridade: t.prioridade, justificativa: t.justificativa, modo: t.modo, confianca: t.confianca, resumo: t.resumo,
+    };
     const foto = `data:${mimeType};base64,${req.file.buffer.toString('base64')}`;
     const r = await registrarOcorrencia({
       municipioIbge: prefeitura.ibge, foto, descricao, bairro, endereco, localizacao: local, ia, consentimentoVersao,

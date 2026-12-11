@@ -105,7 +105,7 @@ export default function Ocorrencias() {
           <table className="tabela">
             <thead>
               <tr>
-                <th>Protocolo</th>
+                <th>Ocorrência</th>
                 <th>Tipo</th>
                 <th>Bairro</th>
                 <th>Prioridade</th>
@@ -125,7 +125,11 @@ export default function Ocorrencias() {
               )}
               {lista.map((o) => (
                 <tr key={o.id} className="clicavel" onClick={() => navigate(`/gestao/ocorrencias/${o.id}`)}>
-                  <td className="mono">{o.protocolo}</td>
+                  <td className="ocorrencia-titulo">
+                    {/* Resumo da triagem como título; registros antigos sem resumo usam a descrição. */}
+                    <strong>{o.ia?.resumo || (o.descricao || '').slice(0, 80) || categoriaNome(categoriaEfetiva(o))}</strong>
+                    <span className="mono dica">{o.protocolo}</span>
+                  </td>
                   <td>
                     {categoriaNome(categoriaEfetiva(o))}
                     {precisaRevisao(o) && (

@@ -9,7 +9,7 @@ const CHAVE = 'chave-falsa-de-teste-123';
 const FOTO = Buffer.from([0xff, 0xd8, 0xff, 0xe0]);
 const fetchOriginal = globalThis.fetch;
 const avisoOriginal = console.warn;
-const BOA = { tipo: 'drenagem', prioridade: 'alta', justificativa: 'Boca de lobo obstruída com risco de alagamento.', confianca: 0.86, foto_valida: true };
+const BOA = { tipo: 'drenagem', prioridade: 'alta', justificativa: 'Boca de lobo obstruída com risco de alagamento.', confianca: 0.86, foto_valida: true, resumo: 'Boca de lobo obstruída com água na pista' };
 
 function ligarIa(respostaFalsa) {
   process.env.IA_PROVEDOR = 'gemini';
@@ -53,6 +53,11 @@ test('validação confere tipo, prioridade, justificativa, confianca e foto_vali
   assert.equal(ok({ ...BOA, confianca: '0.8' }), false);
   assert.equal(ok({ ...BOA, foto_valida: 'sim' }), false);
   assert.equal(validarTriagem('não é json').valida, false);
+  assert.equal(ok({ ...BOA, resumo: '  ' }), false);
+  assert.equal(ok({ ...BOA, resumo: undefined }), false);
+  const longo = validarTriagem(JSON.stringify({ ...BOA, resumo: 'Boca de lobo totalmente obstruída por folhas e lixo, com água acumulando na pista e na calçada' })).triagem.resumo;
+  assert.ok(longo.length <= 80, longo);
+  assert.ok(longo.endsWith('…'));
   assert.equal(validarTriagem(JSON.stringify({ ...BOA, confianca: 0.8567 })).triagem.confianca, 0.86);
 });
 
@@ -69,6 +74,9 @@ test('regra segue as palavras combinadas, com confiança 0,5 e sem rejeitar foto
   assert.equal(triarPorRegra('Rua alagada').prioridade, 'alta');
   const r = triarPorRegra('selfie');
   assert.deepEqual([r.modo, r.confianca, r.foto_valida], ['regra', 0.5, true]);
+  const d = 'Boca de lobo entupida na esquina da escola, a água já invade a calçada e a pista da rua toda';
+  assert.equal(triarPorRegra(d).resumo, d.slice(0, 80));
+  assert.equal(triarPorRegra('  Poste   apagado ').resumo, 'Poste apagado');
 });
 
 test('sem chave usa regra, sem chamar a rede', async () => {
@@ -79,7 +87,7 @@ test('sem chave usa regra, sem chamar a rede', async () => {
 
 test('resposta válida do Gemini vira modo "ia" com confianca e foto_valida', async () => {
   ligarIa(sequencia(() => resposta(BOA)));
-  assert.deepEqual(await triar(opcoes), { tipo: 'drenagem', prioridade: 'alta', justificativa: BOA.justificativa, modo: 'ia', confianca: 0.86, foto_valida: true });
+  assert.deepEqual(await triar(opcoes), { tipo: 'drenagem', prioridade: 'alta', justificativa: BOA.justificativa, modo: 'ia', confianca: 0.86, foto_valida: true, resumo: BOA.resumo });
 });
 
 test('foto_valida false passa adiante para a rota recusar', async () => {
@@ -154,7 +162,9 @@ test('a chave vai só no cabeçalho e o schema pede os 5 campos', async () => {
   const corpo = JSON.parse(pedido.op.body);
   const s = corpo.generationConfig.responseSchema;
   assert.equal(corpo.generationConfig.responseMimeType, 'application/json');
-  assert.deepEqual(s.required, ['tipo', 'prioridade', 'justificativa', 'confianca', 'foto_valida']);
+  assert.deepEqual(s.required, ['tipo', 'prioridade', 'justificativa', 'confianca', 'foto_valida', 'resumo']);
+  assert.equal(s.properties.resumo.type, 'STRING');
+  assert.match(corpo.system_instruction.parts[0].text, /resumo.*até 80 caracteres/);
   assert.deepEqual(s.properties.tipo.enum, ['iluminacao', 'buraco', 'drenagem', 'lixo', 'poda', 'calcada', 'outros']);
   assert.deepEqual([s.properties.confianca.type, s.properties.foto_valida.type], ['NUMBER', 'BOOLEAN']);
   assert.equal(corpo.contents[0].parts[0].inline_data.mime_type, 'image/jpeg');

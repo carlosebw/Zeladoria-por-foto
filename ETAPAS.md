@@ -275,7 +275,7 @@ Faz uma chamada pequena ao PNCP (`pagina=1&tamanhoPagina=10`) com timeout de 15 
   "endereco": "Rua ..., altura do nº ...",
   "localizacao": { "lat": -26.30441, "lng": -48.84612, "precisao_m": 12 },
   "status": "recebida",
-  "ia": { "tipo": "drenagem", "prioridade": "alta", "justificativa": "Boca de lobo obstruída com risco de alagamento.", "modo": "ia", "confianca": 0.86 },
+  "ia": { "tipo": "drenagem", "prioridade": "alta", "justificativa": "Boca de lobo obstruída com risco de alagamento.", "modo": "ia", "confianca": 0.86, "resumo": "Boca de lobo obstruída com água na pista" },
   "tipo": null,
   "prioridade": null,
   "contrato_id": null,
@@ -288,6 +288,7 @@ Faz uma chamada pequena ao PNCP (`pagina=1&tamanhoPagina=10`) com timeout de 15 
 - `municipio_ibge` é a prefeitura escolhida pelo cidadão. A Gestão só vê as ocorrências da prefeitura ativa: detalhe e PATCH de outra prefeitura devolvem 404, e o contrato escolhido precisa ser do recorte dela.
 - `localizacao` é opcional (`null` quando o cidadão não usa o GPS).
 - `ia.confianca` vai de 0 a 1. Abaixo de 0,6 a tela mostra "revisar".
+- `ia.resumo` é um título objetivo de até 80 caracteres para o fiscal, sem dados pessoais. A lista de ocorrências da Gestão usa como título de cada linha. A IA o escreve; se ela passar de 80 caracteres, o back corta na última palavra inteira, com reticências. No modo `regra`, o resumo são os primeiros 80 caracteres da descrição do cidadão.
 - `confirmacoes` conta quantas outras pessoas relataram o mesmo problema (ver `POST /api/ocorrencias`).
 - `historico` só recebe novos passos. Cada mudança de `status` acrescenta `{ status, em }`, e nenhum passo é apagado.
 - `consentimento` guarda a versão do aviso que o cidadão aceitou.

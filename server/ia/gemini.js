@@ -17,7 +17,10 @@ export const instrucao = (prefeitura) =>
   // Acréscimo para os campos novos da seção 4:
   'Em confianca, informe de 0 a 1 o quanto você tem certeza da classificação. ' +
   'Use foto_valida false quando a foto não mostrar um problema urbano. ' +
-  'Escreva a justificativa em português correto, com acentuação.';
+  'Escreva a justificativa em português correto, com acentuação. ' +
+  'Em resumo, escreva um título objetivo de até 80 caracteres para o fiscal, em português correto, ' +
+  'sem nomes de pessoas, telefones, placas de veículos ou outros dados pessoais. ' +
+  'Exemplo: "Boca de lobo obstruída com água na pista".';
 
 const SCHEMA = {
   type: 'OBJECT',
@@ -27,9 +30,10 @@ const SCHEMA = {
     justificativa: { type: 'STRING' },
     confianca: { type: 'NUMBER', minimum: 0, maximum: 1 },
     foto_valida: { type: 'BOOLEAN' },
+    resumo: { type: 'STRING' },
   },
-  required: ['tipo', 'prioridade', 'justificativa', 'confianca', 'foto_valida'],
-  propertyOrdering: ['tipo', 'prioridade', 'justificativa', 'confianca', 'foto_valida'],
+  required: ['tipo', 'prioridade', 'justificativa', 'confianca', 'foto_valida', 'resumo'],
+  propertyOrdering: ['tipo', 'prioridade', 'resumo', 'justificativa', 'confianca', 'foto_valida'],
 };
 
 // Tira qualquer cópia da chave de um texto antes de ele ir para o log.
