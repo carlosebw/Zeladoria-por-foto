@@ -91,6 +91,35 @@ export function prepararFoto(arquivo, maximo = 1024) {
   });
 }
 
+// Remove da descrição dados pessoais fáceis de reconhecer (LGPD: necessidade e prevenção).
+// Nomes de pessoas não são detectados com segurança por regra: o aviso pede para não escrever.
+const PADROES_PESSOAIS = [
+  { tipo: 'CPF', re: /\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g },
+  { tipo: 'e-mail', re: /\b[\w.+-]+@[\w-]+\.[\w.]+\b/gi },
+  { tipo: 'telefone', re: /(?:\(?\b\d{2}\)?\s?)?\b9?\d{4}[-\s]?\d{4}\b/g },
+  { tipo: 'placa', re: /\b[A-Z]{3}-?\d[A-Z0-9]\d{2}\b/gi },
+];
+
+export function mascararDadosPessoais(texto) {
+  let saida = texto || '';
+  const encontrados = [];
+  for (const { tipo, re } of PADROES_PESSOAIS) {
+    saida = saida.replace(re, () => {
+      encontrados.push(tipo);
+      return `[${tipo} removido]`;
+    });
+  }
+  return { texto: saida, encontrados };
+}
+
+// Localização do problema com 4 casas decimais (cerca de 11 m): basta para achar o local e expõe menos.
+export const arredondarCoordenada = (v) => Math.round(v * 10000) / 10000;
+
+export function somarDias(isoData, dias) {
+  const [y, m, d] = isoData.slice(0, 10).split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + dias)).toISOString().slice(0, 10);
+}
+
 export async function copiarTexto(texto) {
   try {
     await navigator.clipboard.writeText(texto);

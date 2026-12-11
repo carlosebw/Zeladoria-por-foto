@@ -41,6 +41,12 @@ export const REGRAS_TRIAGEM = [
     justificativa: 'Vegetação sem manutenção atrapalha a via ou a visibilidade.',
   },
   {
+    categoria: 'sinalizacao',
+    re: /placa de (pare|transito|sinaliz|rua)|placa caid|placa torta|sinaliza|faixa de pedestre|pintura da faixa/,
+    prioridade: 'media',
+    justificativa: 'Sinalização danificada ou ausente confunde motoristas e pedestres.',
+  },
+  {
     categoria: 'lixo',
     re: /lixo|entulho|residuo|descarte|sujeira/,
     prioridade: 'baixa',
@@ -56,6 +62,7 @@ export const PALAVRAS_FOTO_INVALIDA = /selfie|festa|comida|gato|cachorro|churras
 
 // MOCK-2: fotos de exemplo geradas em SVG. Real: foto enviada pelo cidadão.
 const COR = {
+  sinalizacao: '#8A6B1E',
   drenagem: '#1E5A8A',
   buraco: '#6B4F2E',
   calcada: '#7A6455',
@@ -167,5 +174,18 @@ export const OCORRENCIAS_SEED = [
     passos: [['recebida', 0]],
     confirmacoes: 0,
     ia: { tipo: 'outros', prioridade: 'media', justificativa: 'A descrição não permite identificar o tipo de problema com segurança.', modo: 'regra', confianca: 0.3 },
+  },
+  {
+    id: 8,
+    protocolo: 'ZEL-EXEMPLO8',
+    diasAtras: 1,
+    semFoto: true,
+    descricao: 'Placa de pare caída no cruzamento, motoristas não estão parando.',
+    bairro: 'Boa Vista',
+    endereco: 'Cruzamento perto do mercado',
+    status: 'recebida',
+    passos: [['recebida', 1]],
+    confirmacoes: 1,
+    ia: { tipo: 'sinalizacao', prioridade: 'alta', justificativa: 'Sinalização de parada ausente em cruzamento, com risco de acidente. Registro sem foto.', modo: 'regra', confianca: 0.6 },
   },
 ];

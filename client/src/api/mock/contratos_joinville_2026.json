@@ -12,11 +12,11 @@
                  "data_recorte":  "2026-12-11",
                  "baixado_em":  "2026-12-11T10:58:17-03:00",
                  "total_registros":  2723,
-                 "total_fixture":  95,
+                 "total_fixture":  116,
                  "descartados":  {
                                      "nao_pessoa_juridica":  24,
-                                     "sem_categoria":  2595,
-                                     "material":  4,
+                                     "sem_categoria":  2573,
+                                     "material":  5,
                                      "obra":  0,
                                      "manual":  4,
                                      "vencido":  1
@@ -586,6 +586,60 @@
                           "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1835"
                       },
                       {
+                          "id_pncp":  "83169623000110-2-001273/2026",
+                          "numero":  "477/2026",
+                          "objeto":  "Contratação de empresas especializadas para execução de serviço contínuo de engenharia de manutenção corretiva em vias públicas do Município de Joinville pavimentadas com revestimento asfáltico, divididas em 06 (seis) lotes.",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "INFRASUL - INFRAESTRUTURA E EMPREENDIMENTOS LTDA",
+                                          "cnpj":  "03094645000129"
+                                      },
+                          "valor":  3645900,
+                          "vigencia_inicio":  "2026-06-03",
+                          "vigencia_fim":  "2027-08-03",
+                          "compra_id_pncp":  "83169623000110-1-000034/2026",
+                          "trecho_casado":  "manutenção corretiva em vias",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1273"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001274/2026",
+                          "numero":  "472/2026",
+                          "objeto":  "contratação de empresas especializadas para execução de serviço contínuo de engenharia de manutenção corretiva em vias públicas do Município de Joinville pavimentadas com revestimento asfáltico, divididas em 06 (seis) lotes.",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "ACACIA ENGENHARIA LTDA",
+                                          "cnpj":  "09116134000147"
+                                      },
+                          "valor":  3698960,
+                          "vigencia_inicio":  "2026-06-03",
+                          "vigencia_fim":  "2027-08-03",
+                          "compra_id_pncp":  "83169623000110-1-000034/2026",
+                          "trecho_casado":  "manutenção corretiva em vias",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1274"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001275/2026",
+                          "numero":  "473/2026",
+                          "objeto":  "contratação de empresas especializadas para execução de serviço contínuo de engenharia de manutenção corretiva em vias públicas do Município de Joinville pavimentadas com revestimento asfáltico, divididas em 06 (seis) lotes.",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "ACACIA ENGENHARIA LTDA",
+                                          "cnpj":  "09116134000147"
+                                      },
+                          "valor":  2347670,
+                          "vigencia_inicio":  "2026-06-03",
+                          "vigencia_fim":  "2027-08-03",
+                          "compra_id_pncp":  "83169623000110-1-000034/2026",
+                          "trecho_casado":  "manutenção corretiva em vias",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1275"
+                      },
+                      {
                           "id_pncp":  "83169623000110-2-001837/2026",
                           "numero":  "857/2026",
                           "objeto":  "Contratação de serviço de manutenção do calçamento de vias pavimentadas com lajotas, paralelepípedo ou bloco retangular de concreto e meio-fio, executado por equipes simultâneas, na área de abrangência da Unidade Regional",
@@ -674,6 +728,96 @@
                           "compra_id_pncp":  "83169623000110-1-000143/2024",
                           "trecho_casado":  "manutenção do calçamento",
                           "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1900"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001251/2026",
+                          "numero":  "469/2026",
+                          "objeto":  "contratação de empresas especializadas para execução de serviço contínuo de engenharia de manutenção corretiva em vias públicas do Município de Joinville pavimentadas com revestimento asfáltico, divididas em 06 (seis) lotes.",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "T.E.S TECNOLOGIA DE SOLOS LTDA",
+                                          "cnpj":  "01967685000102"
+                                      },
+                          "valor":  2279800,
+                          "vigencia_inicio":  "2026-06-11",
+                          "vigencia_fim":  "2027-08-11",
+                          "compra_id_pncp":  "83169623000110-1-000034/2026",
+                          "trecho_casado":  "manutenção corretiva em vias",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1251"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001252/2026",
+                          "numero":  "470/2026",
+                          "objeto":  "contratação de empresas especializadas para execução de serviço contínuo de engenharia de manutenção corretiva em vias públicas do Município de Joinville pavimentadas com revestimento asfáltico, divididas em 06 (seis) lotes.",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "T.E.S TECNOLOGIA DE SOLOS LTDA",
+                                          "cnpj":  "01967685000102"
+                                      },
+                          "valor":  2279800,
+                          "vigencia_inicio":  "2026-06-11",
+                          "vigencia_fim":  "2027-08-11",
+                          "compra_id_pncp":  "83169623000110-1-000034/2026",
+                          "trecho_casado":  "manutenção corretiva em vias",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1252"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-001253/2026",
+                          "numero":  "471/2026",
+                          "objeto":  "contratação de empresas especializadas para execução de serviço contínuo de engenharia de manutenção corretiva em vias públicas do Município de Joinville pavimentadas com revestimento asfáltico, divididas em 06 (seis) lotes.",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "T.E.S TECNOLOGIA DE SOLOS LTDA",
+                                          "cnpj":  "01967685000102"
+                                      },
+                          "valor":  2299400,
+                          "vigencia_inicio":  "2026-06-11",
+                          "vigencia_fim":  "2027-08-11",
+                          "compra_id_pncp":  "83169623000110-1-000034/2026",
+                          "trecho_casado":  "manutenção corretiva em vias",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/1253"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-002583/2026",
+                          "numero":  "1165/2026",
+                          "objeto":  "Contratação de serviços de manutenção de calçamento, por registro de preços.",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "VMT SERVIÇOS LTDA",
+                                          "cnpj":  "06910596000143"
+                                      },
+                          "valor":  714719.88,
+                          "vigencia_inicio":  "2026-11-09",
+                          "vigencia_fim":  "2027-11-09",
+                          "compra_id_pncp":  "83169623000110-1-000394/2026",
+                          "trecho_casado":  "manutenção de calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/2583"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-002618/2026",
+                          "numero":  "1166/2026",
+                          "objeto":  "Contratação de serviços de manutenção de calçamento, por registro de preços.",
+                          "categoria":  "buraco",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "VMT SERVIÇOS LTDA",
+                                          "cnpj":  "06910596000143"
+                                      },
+                          "valor":  352038.68,
+                          "vigencia_inicio":  "2026-11-11",
+                          "vigencia_fim":  "2027-11-11",
+                          "compra_id_pncp":  "83169623000110-1-000394/2026",
+                          "trecho_casado":  "manutenção de calçamento",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/2618"
                       },
                       {
                           "id_pncp":  "83169623000110-2-000088/2026",
@@ -1736,6 +1880,240 @@
                           "compra_id_pncp":  "83169623000110-1-000350/2025",
                           "trecho_casado":  "roçada",
                           "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/138"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000199/2026",
+                          "numero":  "118/2026",
+                          "objeto":  "Contratação de empresa para prestação de serviços de instalação, retirada, recuperação, reposicionamento, remoção de obstáculos e limpeza da sinalização indicativa do tipo semipórtico tubular instalados no município de Joinville.",
+                          "categoria":  "sinalizacao",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "TOTTAL SINALIZACAO LTDA",
+                                          "cnpj":  "29039646000164"
+                                      },
+                          "valor":  55854.72,
+                          "vigencia_inicio":  "2026-02-09",
+                          "vigencia_fim":  "2027-02-09",
+                          "compra_id_pncp":  "83169623000110-1-000176/2024",
+                          "trecho_casado":  "sinalização indicativa",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/199"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000245/2026",
+                          "numero":  "108/2026",
+                          "objeto":  "Contratação de empresa especializada no serviço de confecção e instalação de placas de sinalização, por sistema de registro de preços.",
+                          "categoria":  "sinalizacao",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "FGS COMERCIAL LTDA",
+                                          "cnpj":  "39988022000147"
+                                      },
+                          "valor":  161.7,
+                          "vigencia_inicio":  "2026-02-12",
+                          "vigencia_fim":  "2027-02-12",
+                          "compra_id_pncp":  "83169623000110-1-000053/2025",
+                          "trecho_casado":  "placas de sinalização",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/245"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000356/2026",
+                          "numero":  "204/2026",
+                          "objeto":  "Contratação de empresa especializada no serviço de confecção e instalação de placas de sinalização, por sistema de registro de preços.",
+                          "categoria":  "sinalizacao",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "GREEN MULTI COMERCIAL E SERVICOS LTDA",
+                                          "cnpj":  "46161419000126"
+                                      },
+                          "valor":  10475,
+                          "vigencia_inicio":  "2026-03-02",
+                          "vigencia_fim":  "2027-03-02",
+                          "compra_id_pncp":  "83169623000110-1-000053/2025",
+                          "trecho_casado":  "placas de sinalização",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/356"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000358/2026",
+                          "numero":  "198/2026",
+                          "objeto":  "Contratação de empresa especializada no serviço de confecção e instalação de placas de sinalização, por sistema de registro de preços.",
+                          "categoria":  "sinalizacao",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "COMERCIAL E DISTRIBUIDORA PIANCO LTDA",
+                                          "cnpj":  "21668414000163"
+                                      },
+                          "valor":  9355.2,
+                          "vigencia_inicio":  "2026-03-02",
+                          "vigencia_fim":  "2027-03-02",
+                          "compra_id_pncp":  "83169623000110-1-000053/2025",
+                          "trecho_casado":  "placas de sinalização",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/358"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000355/2026",
+                          "numero":  "199/2026",
+                          "objeto":  "Contratação de empresa especializada no serviço de confecção e instalação de placas de sinalização, por sistema de registro de preços.",
+                          "categoria":  "sinalizacao",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "GREEN MULTI COMERCIAL E SERVICOS LTDA",
+                                          "cnpj":  "46161419000126"
+                                      },
+                          "valor":  596,
+                          "vigencia_inicio":  "2026-03-03",
+                          "vigencia_fim":  "2027-03-03",
+                          "compra_id_pncp":  "83169623000110-1-000053/2025",
+                          "trecho_casado":  "placas de sinalização",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/355"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000388/2026",
+                          "numero":  "196/2026",
+                          "objeto":  "Contratação de empresa especializada no serviço de confecção e instalação de placas de sinalização, por sistema de registro de preços.",
+                          "categoria":  "sinalizacao",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "GUERRA COMERCIO E SERVICOS LTDA",
+                                          "cnpj":  "58600411000106"
+                                      },
+                          "valor":  644.4,
+                          "vigencia_inicio":  "2026-03-06",
+                          "vigencia_fim":  "2027-03-06",
+                          "compra_id_pncp":  "83169623000110-1-000053/2025",
+                          "trecho_casado":  "placas de sinalização",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/388"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000417/2026",
+                          "numero":  "227/2026",
+                          "objeto":  "Contratação de empresa para prestação de serviços de instalação, retirada, recuperação, reposicionamento, remoção de obstáculos e limpeza da sinalização indicativa do tipo semipórtico tubular instalados no município de Joinville.",
+                          "categoria":  "sinalizacao",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "TOTTAL SINALIZACAO LTDA",
+                                          "cnpj":  "29039646000164"
+                                      },
+                          "valor":  28590.66,
+                          "vigencia_inicio":  "2026-03-13",
+                          "vigencia_fim":  "2027-03-13",
+                          "compra_id_pncp":  "83169623000110-1-000176/2024",
+                          "trecho_casado":  "sinalização indicativa",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/417"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000427/2026",
+                          "numero":  "236/2026",
+                          "objeto":  "Contratação de empresa especializada no serviço de confecção e instalação de placas de sinalização, por sistema de registro de preços.",
+                          "categoria":  "sinalizacao",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "FGS COMERCIAL LTDA",
+                                          "cnpj":  "39988022000147"
+                                      },
+                          "valor":  1921,
+                          "vigencia_inicio":  "2026-03-16",
+                          "vigencia_fim":  "2027-03-16",
+                          "compra_id_pncp":  "83169623000110-1-000053/2025",
+                          "trecho_casado":  "placas de sinalização",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/427"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000488/2026",
+                          "numero":  "271/2026",
+                          "objeto":  "Contratação de empresa especializada no serviço de confecção e instalação de placas de sinalização, por sistema de registro de preços.",
+                          "categoria":  "sinalizacao",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "GREEN MULTI COMERCIAL E SERVICOS LTDA",
+                                          "cnpj":  "46161419000126"
+                                      },
+                          "valor":  4399.5,
+                          "vigencia_inicio":  "2026-03-25",
+                          "vigencia_fim":  "2027-03-25",
+                          "compra_id_pncp":  "83169623000110-1-000053/2025",
+                          "trecho_casado":  "placas de sinalização",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/488"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000498/2026",
+                          "numero":  "273/2026",
+                          "objeto":  "Contratação de empresa especializada no serviço de confecção e instalação de placas de sinalização, por sistema de registro de preços.",
+                          "categoria":  "sinalizacao",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "COMERCIAL E DISTRIBUIDORA PIANCO LTDA",
+                                          "cnpj":  "21668414000163"
+                                      },
+                          "valor":  14077.2,
+                          "vigencia_inicio":  "2026-03-26",
+                          "vigencia_fim":  "2027-03-26",
+                          "compra_id_pncp":  "83169623000110-1-000053/2025",
+                          "trecho_casado":  "placas de sinalização",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/498"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000505/2026",
+                          "numero":  "275/2026",
+                          "objeto":  "Contratação de empresa especializada no serviço de confecção e instalação de placas de sinalização, por sistema de registro de preços.",
+                          "categoria":  "sinalizacao",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "GREEN MULTI COMERCIAL E SERVICOS LTDA",
+                                          "cnpj":  "46161419000126"
+                                      },
+                          "valor":  3440.5,
+                          "vigencia_inicio":  "2026-03-27",
+                          "vigencia_fim":  "2027-03-27",
+                          "compra_id_pncp":  "83169623000110-1-000053/2025",
+                          "trecho_casado":  "placas de sinalização",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/505"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000535/2026",
+                          "numero":  "270/2026",
+                          "objeto":  "Contratação de empresa especializada no serviço de confecção e instalação de placas de sinalização, por sistema de registro de preços.",
+                          "categoria":  "sinalizacao",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "FGS COMERCIAL LTDA",
+                                          "cnpj":  "39988022000147"
+                                      },
+                          "valor":  719.96,
+                          "vigencia_inicio":  "2026-04-01",
+                          "vigencia_fim":  "2027-04-01",
+                          "compra_id_pncp":  "83169623000110-1-000053/2025",
+                          "trecho_casado":  "placas de sinalização",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/535"
+                      },
+                      {
+                          "id_pncp":  "83169623000110-2-000534/2026",
+                          "numero":  "274/2026",
+                          "objeto":  "Contratação de empresa especializada no serviço de confecção e instalação de placas de sinalização, por sistema de registro de preços.",
+                          "categoria":  "sinalizacao",
+                          "natureza":  "servico",
+                          "regional":  null,
+                          "empresa":  {
+                                          "nome":  "GUERRA COMERCIO E SERVICOS LTDA",
+                                          "cnpj":  "58600411000106"
+                                      },
+                          "valor":  1064.4,
+                          "vigencia_inicio":  "2026-04-02",
+                          "vigencia_fim":  "2027-04-02",
+                          "compra_id_pncp":  "83169623000110-1-000053/2025",
+                          "trecho_casado":  "placas de sinalização",
+                          "link":  "https://pncp.gov.br/app/contratos/83169623000110/2026/534"
                       }
                   ]
 }

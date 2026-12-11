@@ -80,7 +80,8 @@ $reObra = 'execu[cç][aã]o (de|da) (obra|pavimenta)|Pavimenta[cç][aã]o .* da 
 # Categorias do front. A ordem importa: a primeira que casar vence.
 $categorias = [ordered]@{
   drenagem   = 'reparos? em redes? de drenagem|manuten[cç][aã]o (de|da|das) (rede|redes|galerias?) de drenagem|limpeza de (bocas? de lobo|galerias)'
-  buraco     = 'manuten[cç][aã]o do cal[cç]amento|tapa.?buraco|recapeamento|manuten[cç][aã]o de vias'
+  buraco     = 'manuten[cç][aã]o (do|de) cal[cç]amento|manuten[cç][aã]o corretiva em vias|tapa.?buraco|recapeamento|manuten[cç][aã]o de vias'
+  sinalizacao = 'placas de sinaliza[cç][aã]o|sinaliza[cç][aã]o (vi[aá]ria|indicativa|vertical|horizontal)'
   calcada    = 'passeios?|cal[cç]adas?|meio.?fio'
   poda       = 'poda|ro[cç]ada|supress[aã]o de [aá]rvores|arboriza'
   iluminacao = 'ilumina[cç][aã]o p[uú]blica|luminot[eé]cnic'
